@@ -12,7 +12,7 @@ const LEADERS = [
       ["Why the claim?", "It's the moment that matters. Every HR head we spoke to before we started ended up there."],
       ["What's next?", "Making benefits effortless for HR teams, and covering millions more people."],
     ] },
-  { name: "Saurabh Arora", title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [717, 662], he: true,
+  { name: "Saurabh Arora", title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
     say: [
       "My team takes the forms, couriers and follow-up calls out of insurance and turns them into a few taps in the app.",
       "Most claims now go through without anyone touching them.",
