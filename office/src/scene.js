@@ -18,7 +18,7 @@ function drawFloors(view) {
   // room floors a touch cooler than the passage
   for (const r of ROOMS) poly(g, floorRect(r.x0, r.y0, r.x1, r.y1), r.kind === "solid" ? "#d6d3cd" : "#e3e6e8", null);
   // names on the floor: each team's area, big; each room, small
-  for (const z of ZONES) if (!z.small) { const [x0, y0, x1, y1] = z.rects[0]; floorText(z.name, (x0 + x1) / 2, z.pods.length ? y1 - 9 : (y0 + y1) / 2, Math.min(10, (x1 - x0) / (z.name.length * .62)), z.col); }
+  for (const z of ZONES) if (!z.small && z.labelAt) { const [x0, , x1] = z.rects[0]; floorText(z.name, ...z.labelAt, Math.min(9, (x1 - x0) / (z.name.length * .62)), z.col); }
   for (const r of ROOMS) if (r.x1 - r.x0 > 38) floorText(r.name, (r.x0 + r.x1) / 2, r.y1 - 6, 3.4, "#6b6b6e");
   floorText("Reception", (RECEPTION[0] + RECEPTION[2]) / 2 + 14, RECEPTION[3] - 10, 6, "#b07a4a");
   floorText("Pantry", (PANTRY[0] + PANTRY[2]) / 2, PANTRY[3] - 6, 6, "#b07a4a");
@@ -189,18 +189,24 @@ function addRoom(r) {
     const [x, y] = w >= dd ? [cx - 8, cy] : [cx, cy - 8];
     addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
-    const tw = Math.max(16, w - 26), td = Math.max(12, dd - 26), x0 = cx - tw / 2, y0 = cy - td / 2;
+    // a table sized to the room's seats (2P, 4P ... 18P), with a chair or two a side rather than a crowd
+    const cap = +(r.name.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = Math.max(1, Math.min(4, Math.round(cap / 4)));
+    const along = w >= dd, len = perSide * 13 + 6, dep = 12;
+    const tw = Math.min(w - 16, along ? len : dep), td = Math.min(dd - 16, along ? dep : len), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
+    const top = r.kind === "cabin" ? "#c98a5a" : r.name.startsWith("18P") ? "#a8724f" : "#ffffff";
     addItem(cx + cy, x0, y0, x0 + tw, y0 + td, 16, () => {
       [[x0 + 2, y0 + 2], [x0 + tw - 2, y0 + 2], [x0 + 2, y0 + td - 2], [x0 + tw - 2, y0 + td - 2]].forEach(([x, y]) => seg(g, iso(x, y, 0), iso(x, y, 14.5), INK_LINE, .6));
-      box(g, x0, y0, 14.5, x0 + tw, y0 + td, 16, { top: r.n === 1 ? "#a8724f" : "#ffffff", left: PAL.wallShade, right: PAL.wallShade });
-      if (r.n % 3 === 0) plant(g, cx, cy, 16, .45, "succulent", "white");
+      box(g, x0, y0, 14.5, x0 + tw, y0 + td, 16, { top, left: PAL.wallShade, right: PAL.wallShade });
+      if (r.kind === "cabin") lbox(g, (u, v, z = 0) => [cx + u, y0 + 2 + v, z], -5, 0, 16, 5, 1, 23, { top: "#2b2b2e", left: "#1d1d20", right: "#242428" });
+      else if (r.n % 2) plant(g, cx, cy, 16, .4, "succulent", "white");
     });
-    const along = tw >= td;
-    for (let k = 0; k < Math.max(1, Math.floor((along ? tw : td) / 11)); k++) {
-      const u = (along ? x0 : y0) + 6 + k * 11;
-      const pts = along ? [[u, y0 - 4, "y"], [u, y0 + td + 4, "y"]] : [[x0 - 4, u, "x"], [x0 + tw + 4, u, "x"]];
-      pts.forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, r.n % 2 ? "#3a3a3c" : PAL.coral, f)));
+    const span = along ? tw : td, gap = span / perSide;
+    for (let k = 0; k < perSide; k++) {
+      const u = (along ? x0 : y0) + gap * (k + .5);
+      const pts = along ? [[u, y0 - 5, "y"], [u, y0 + td + 5, "y"]] : [[x0 - 5, u, "x"], [x0 + tw + 5, u, "x"]];
+      // a cabin has its own chair behind the desk and one for a visitor
+      (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral, f)));
     }
   }
 }

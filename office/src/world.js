@@ -61,7 +61,9 @@ const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 
 // desks: pods of four, two each side of a low divider
 const DESKS = [];
 ZONES.forEach((z, zi) => z.pods.forEach(([a, b], pi) => {
-  const [cx, cy] = pw(a, b);
+  let [cx, cy] = pw(a, b);
+  // keep pods clear of the columns: slide along the row, away from the column
+  for (const [px, py] of PILLARS) if (Math.abs(px - cx) < 40 && Math.abs(py - cy) < 22) cx = px + (cx >= px ? 40 : -40);
   for (const [u, f, back] of [[-14, "S", true], [14, "S", true], [-14, "N", false], [14, "N", false]]) {
     const y = f === "S" ? cy - 7 : cy + 7;
     DESKS.push({ x: cx + u, y, f, w: 27, bar: zi, i: pi, back, zone: z, L: deskSpace(cx + u, y, f) });
@@ -109,6 +111,18 @@ function buildGrid() {
   for (const d of DESKS) { const a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); blockRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])); }
   for (const [x, y] of PILLARS) blockRect(x - 5, y - 5, x + 5, y + 5);
   for (const f of FURNITURE) if (f.block) blockRect(...f.block);
+  // fill the slivers between furniture you could step into and get stuck in: any open cell without
+  // enough open neighbours is closed off, twice over
+  for (let pass = 0; pass < 2; pass++) {
+    const shut = [];
+    for (let gy = 1; gy < GH - 1; gy++) for (let gx = 1; gx < GW - 1; gx++) {
+      const i = gy * GW + gx; if (blocked[i]) continue;
+      let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!blocked[i + dy * GW + dx]) n++;
+      const across = (!blocked[i - 1] && !blocked[i + 1]) || (!blocked[i - GW] && !blocked[i + GW]);
+      if (n < 5 && !across) shut.push(i);
+    }
+    shut.forEach(i => { blocked[i] = 1; });
+  }
 }
 // the gap in a room's wall, as a rectangle that crosses the wall
 function doorOf(r) {
@@ -119,7 +133,7 @@ function doorOf(r) {
   return { x0: r.x1 - 4, x1: r.x1 + 4, y0: cy - w / 2, y1: cy + w / 2, side: "E" };
 }
 const free = (x, y) => { const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); return gx >= 0 && gy >= 0 && gx < GW && gy < GH && !blocked[gy * GW + gx]; };
-const canStand = (x, y, r = 2.6) => free(x - r, y - r) && free(x + r, y - r) && free(x - r, y + r) && free(x + r, y + r);
+const canStand = (x, y, r = 2.2) => free(x - r, y - r) && free(x + r, y - r) && free(x - r, y + r) && free(x + r, y + r);
 // shortest walk on the grid (A*, eight ways), then straightened where the way is clear
 function findPath(sx, sy, tx, ty) {
   const s = Math.floor(sy / CELL) * GW + Math.floor(sx / CELL);
@@ -168,6 +182,16 @@ function clearLine(a, b) {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5);
   for (let i = 1; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (!canStand(x, y, 2.2)) return false; }
   return true;
+}
+// the most open spot in a rectangle: free to stand on and as far as possible from desks and columns
+function openSpot([x0, y0, x1, y1], avoid) {
+  let best = null, bd = -1;
+  for (let y = y0 + 8; y <= y1 - 8; y += 4) for (let x = x0 + 8; x <= x1 - 8; x += 4) {
+    if (!canStand(x, y, 4)) continue;
+    const d = Math.min(...avoid.map(([ax, ay]) => Math.hypot(ax - x, (ay - y) * 1.4)), 60) + (y - y0) / (y1 - y0) * 4;
+    if (d > bd) { bd = d; best = [x, y]; }
+  }
+  return best || [(x0 + x1) / 2, (y0 + y1) / 2];
 }
 // which area a point is in: a room, reception, a pantry, a team's area, or the passage
 function zoneAt(x, y) {

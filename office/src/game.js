@@ -146,6 +146,8 @@ BOARD_DESKS.forEach(d => {
 DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now)));
 buildPlants();
 buildGrid();
+// each team's name goes in the most open part of its area, which is also where fast travel puts you
+ZONES.forEach(z => { const avoid = [...DESKS.filter(d => d.zone === z).map(d => [d.x, d.y]), ...PILLARS, ...FURNITURE.map(f => [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2])]; z.labelAt = openSpot(z.rects[0], avoid.length ? avoid : [[-999, -999]]); });
 // the shelf, print and clock sit against walls you stand in front of; make sure their stand spots are free
 EGGS.forEach(e => { if (!canStand(...e.stand)) { const i = nearestFree(...e.stand); if (i >= 0) e.stand = [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2]; } });
 NPCS.forEach(m => { if (!canStand(...m.stand)) { const i = nearestFree(...m.stand); if (i >= 0) m.stand = [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2]; } });
@@ -177,6 +179,14 @@ function walkTo(x, y, then) {
   if (!ME.path && !then) bump();
 }
 function bump() { const el = $("hint"); el.textContent = "Can't get there"; el.hidden = false; clearTimeout(bump.t); bump.t = setTimeout(() => { el.hidden = true; }, 1000); }
+// on a corner, try the nearby directions so a key press slides you round it instead of stopping dead
+function turnAround(vx, vy, s) {
+  for (const a of [.5, -.5, 1, -1, 1.35, -1.35]) {
+    const c = Math.cos(a), sn = Math.sin(a), ux = vx * c - vy * sn, uy = vx * sn + vy * c;
+    if (canStand(ME.x + ux * s, ME.y + uy * s)) { ME.x += ux * s; ME.y += uy * s; return true; }
+  }
+  return false;
+}
 const faceOf = (vx, vy) => Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? "E" : "W") : (vy > 0 ? "S" : "N");
 function step(dt) {
   if (dlg.open || document.querySelector(".poplayer > [role=dialog]")) { ME.moving = false; return; }
@@ -196,6 +206,7 @@ function step(dt) {
   if (canStand(nx, ny)) { ME.x = nx; ME.y = ny; }
   else if (canStand(nx, ME.y)) ME.x = nx;
   else if (canStand(ME.x, ny)) ME.y = ny;
+  else if (!ME.path && turnAround(vx, vy, s)) {}
   else if (ME.path) {
     // wedged on a corner while following a path: skip to the next point, or call it arrived
     ME.path.shift();
@@ -403,18 +414,26 @@ mini.addEventListener("click", e => {
 /* ---------- Go to: a list of places, and you walk there ---------- */
 const PLACES = [
   ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["18P board room", B.x0 + 40, B.y0 + 7],
-  ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => { const [x0, y0, x1, y1] = z.rects[z.rects.length > 1 && z.name === "CS" ? 1 : 0]; return [z.name, (x0 + x1) / 2, y1 + 10]; }),
-  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2, r.y1 + 8])(ROOMS.find(r => r.name === "HR cabin"))],
+  ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => [z.name, ...z.labelAt]),
+  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.name === "HR cabin"))],
 ];
-$("gotoMenu").innerHTML = PLACES.map(([n], i) => `<button type="button" role="menuitem" data-i="${i}">${n}</button>`).join("");
-function setGoto(open) { $("gotoMenu").hidden = !open; $("gotoBtn").setAttribute("aria-expanded", String(open)); }
-$("gotoBtn").onclick = e => { e.stopPropagation(); setGoto($("gotoMenu").hidden); };
-$("gotoMenu").onclick = e => {
+// fast travel: the bar along the bottom drops you straight into any area
+const zoneCol = n => (ZONES.find(z => z.name === n) || {}).col || "#b07a4a";
+$("travel").innerHTML = PLACES.map(([n], i) => `<button type="button" data-i="${i}"><i style="background:${zoneCol(n)}"></i>${n}</button>`).join("");
+$("travel").onclick = e => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
-  const [name, x, y] = PLACES[+b.dataset.i]; setGoto(false); closeDlg(); closePopups();
-  walkTo(x, y, () => toast(`You're at ${name}`)); toast(`Walking to ${name}`);
+  e.stopPropagation(); travelTo(+b.dataset.i);
 };
-document.addEventListener("click", e => { if (!e.target.closest(".goto")) setGoto(false); });
+function travelTo(i) {
+  const [name, x, y] = PLACES[i];
+  closeDlg(); closePopups();
+  let [tx, ty] = [x, y];
+  if (!canStand(tx, ty)) { const c = nearestFree(tx, ty); if (c >= 0) [tx, ty] = [(c % GW) * CELL + 2, Math.floor(c / GW) * CELL + 2]; }
+  ME.x = tx; ME.y = ty; ME.path = null; pending = null; keys.clear();
+  const p = iso(ME.x, ME.y, 16); cam.x = p[0]; cam.y = p[1];
+  const f = $("fade"); f.hidden = true; void f.offsetWidth; f.hidden = false; clearTimeout(travelTo.t); travelTo.t = setTimeout(() => { f.hidden = true; }, 500);
+  [...$("travel").children].forEach((c, k) => c.setAttribute("aria-current", String(k === i)));
+}
 
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 // only one popup is open at a time; this closes whichever it is and says whether there was one
