@@ -466,6 +466,13 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
 .chip svg { width: 16px; height: 16px; flex: none; }
 .chip b { font-weight: 400 !important; color: #d6545a; }
 .where { background: #fffbe9; }
+.goto { position: relative; }
+.goto .btn { display: inline-flex; align-items: center; gap: 8px; }
+.goto .btn svg { width: 13px; height: 13px; fill: currentColor; }
+.gotomenu { position: absolute; top: calc(100% + 10px); left: 0; z-index: 9; width: 230px; max-height: min(70vh, 460px); overflow-y: auto; background: #fff; border: 1px solid #3a3a3c; box-shadow: 2px 2px 0 #cfd6e2, 4px 4px 0 #cfd6e2, 4px 4px 0 1px #3a3a3c; padding: 6px; display: grid; gap: 2px; }
+.gotomenu[hidden] { display: none; }
+.gotomenu button { text-align: left; padding: 8px 10px; border: 0; background: none; color: #2b2b2d; cursor: pointer; font: 400 14px/1.2 var(--font-label); }
+.gotomenu button:hover, .gotomenu button:focus-visible { background: #f3f7fb; outline: none; }
 .mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 168px; height: 140px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
 .mini canvas { width: 100%; height: 100%; display: block; }
 .mini span { position: absolute; left: 6px; bottom: 4px; font: 400 10px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: #6b6b6e; pointer-events: none; }
@@ -515,6 +522,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
 <div class="hud">
   <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
   <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg>Easter eggs <b id="eggCount">0/10</b></span>
+  <div class="goto"><button class="btn" id="gotoBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gotoMenu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4zm0 5.6A1.6 1.6 0 1 1 7 3.4a1.6 1.6 0 0 1 0 3.2z"/></svg><span>Go to</span></button><div class="gotomenu" id="gotoMenu" role="menu" aria-label="Go to a place" hidden></div></div>
   <span class="chip where" id="where">Reception</span>
 </div>
 <div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map</span></div>
@@ -534,14 +542,14 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
     <div class="brand"><img class="logo-src" alt="Plum"><h1 id="introTitle">Plum <em>Office</em></h1></div>
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
-    <p>This is our real office in Bengaluru, room by room. Walk around, say hi to the team, and they'll tell you what they do and how we do it.</p>
+    <p>This is our office, drawn from our floor plan. Walk around, say hi to the team, and they'll tell you what they do and how we do it.</p>
     <p>There are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
     <div class="keys">
       <span class="key-only"><kbd>Arrow keys or WASD</kbd><span>Walk around (or click where you want to go)</span>
       <kbd>Space</kbd><span>Talk to someone, or look at something</span></span>
       <span class="touch-only"><kbd>Tap</kbd><span>Tap the floor to walk there</span>
       <kbd>Tap</kbd><span>Tap someone to talk, or something to look at it</span></span>
-      <kbd>Map</kbd><span>Tap the map in the corner to walk there</span>
+      <kbd>Go to</kbd><span>Pick a place and you'll walk there, or tap the map in the corner</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -579,8 +587,8 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
    camera scales and moves that frame to follow you. */
 const $ = id => document.getElementById(id);
 const K = 0.9, WH = 56;
-const OX = 804 * K + 40, OY = WH * K + 40;
-const LW = Math.ceil((972 + 804) * K + 80), LH = Math.ceil((972 + 804) * K / 2 + WH * K + 80);
+const OX = 987 * K + 40, OY = WH * K + 40;
+const LW = Math.ceil((724 + 987) * K + 80), LH = Math.ceil((724 + 987) * K / 2 + WH * K + 80);
 const iso = (x, y, z = 0) => [OX + (x - y) * K, OY + (x + y) * K / 2 - z * K];
 const unIso = (sx, sy) => { const a = (sx - OX) / K, b = (sy - OY) * 2 / K; return [(a + b) / 2, (b - a) / 2]; };
 let SC = 4;   // resolution of the crayon layer, per logical pixel; follows the zoom
@@ -2488,65 +2496,77 @@ document.body.insertAdjacentHTML("beforeend", `<style>${CAL_CSS}${WALL_CSS}${BOA
 *, *::before, *::after { font-weight: 400 !important; }
 .menu .brand h1, .menu .brand h1 em, .intro .brand h1, .intro .brand h1 em { font-weight: 700 !important; }</style>`);
 
-/* ---------- The world: Plum's office, from the meeting-spaces floor plan ----------
-   Everything is placed in the floor plan's own pixels and scaled by PS, which puts the plan's desk
-   rows at the size of the furniture. x runs right along the plan, y down it, z up. */
-const PS = 1.2, PX0 = 60, PY0 = 55;
+/* ---------- The world: Plum's office, from the February 2026 layout ----------
+   Everything is placed in the layout's own page coordinates and scaled by PS. The office is the north
+   wing (pantry, cabins, Rollover and Fresh BDR desks) above the main floor (reception, the meeting-room
+   block, the board room, the pantry and each team's area). Desks are suggested, not counted: a few
+   pods per team, enough to read as that team's area. x runs right along the plan, y down it, z up. */
+const PS = 1.2, PX0 = 387, PY0 = 35;
 const pw = (x, y) => [(x - PX0) * PS, (y - PY0) * PS];
 const prect = (x0, y0, x1, y1) => { const [a, b] = pw(x0, y0), [c, d] = pw(x1, y1); return [a, b, c, d]; };
-const WX = 972, WY = 804;
+const WX = 724, WY = 987;
 
-// the two floors; Office 1 has a light well cut from its right side and the pantry up top
-const OFFICE1 = [[298, 107], [628, 107], [628, 55], [870, 55], [870, 298], [743, 298], [743, 628], [870, 628], [870, 725], [298, 725]].map(p => pw(...p));
-const OFFICE2 = [[62, 107], [298, 107], [298, 555], [62, 555]].map(p => pw(...p));
-const FLOORS = [OFFICE1, OFFICE2];
-// the marble at reception and in the pantry; the rest is carpet
-const RECEPTION = prect(298, 627, 373, 725), PANTRY = prect(628, 55, 870, 107);
+// the floor: one outline, the north wing on top of the main floor, the core (lifts, stairs, AHU) cut out
+const FLOOR = [[490, 35], [990, 35], [990, 640], [965, 640], [965, 857], [797, 857], [797, 717], [490, 717], [490, 857], [387, 857], [387, 550], [437, 550], [437, 440], [450, 440], [450, 415], [387, 415], [387, 300], [490, 300]].map(p => pw(...p));
+const FLOORS = [FLOOR];
+const RECEPTION = prect(387, 302, 450, 395), PANTRY = prect(690, 550, 770, 605), NPANTRY = prect(490, 38, 565, 77), NRECEPTION = prect(490, 215, 547, 300);
 
-// meeting rooms from the plan's key: number, name, rectangle and the side the door is on
+/* Rooms: glass with concrete pillars, a door on one side. kind: meet (table and chairs), booth (a
+   phone booth), cabin (a desk), odc (a team room with desks), solid (a closed room you can't enter). */
 const ROOMS = [
-  [34, "Fig", 62, 130, 115, 187, "E"], [33, "Berry", 62, 187, 115, 224, "E"],
-  [28, "Watermelon", 245, 323, 298, 400, "W"], [29, "Papaya", 245, 400, 298, 446, "W"], [30, "Acorn", 245, 461, 298, 501, "W"],
-  [32, "Cashew", 152, 503, 190, 555, "N"], [31, "Olive", 190, 503, 226, 555, "N"],
-  [17, "Chamomile", 298, 516, 337, 570, "E"], [16, "Chia A", 337, 540, 363, 570, "N"], [15, "Chia B", 363, 540, 390, 570, "N"],
-  [13, "Almond", 298, 570, 352, 627, "S"], [14, "Walnut", 352, 570, 390, 627, "S"], [18, "Avocado", 373, 663, 411, 723, "N"],
-  [10, "Sesame C", 413, 538, 452, 566, "W"], [11, "Sesame B", 413, 566, 452, 592, "W"], [12, "Sesame A", 413, 592, 452, 619, "W"],
-  [4, "Orange", 413, 330, 465, 382, "N"], [6, "Kale", 465, 330, 498, 382, "N"], [3, "Jackfruit", 498, 330, 551, 414, "N"],
-  [7, "Sesame D", 413, 382, 446, 414, "W"], [5, "Spinach", 446, 382, 498, 414, "S"],
-  [2, "Blueberry", 413, 437, 461, 510, "N"], [1, "Pumpkin", 461, 437, 615, 510, "N"], [8, "Flax G", 615, 437, 643, 467, "E"], [9, "Flax F", 615, 467, 643, 495, "E"],
-  [19, "Flax A", 462, 642, 490, 676, "N"], [20, "Flax B", 490, 642, 518, 676, "N"], [21, "Flax C", 518, 642, 546, 676, "N"], [22, "Flax D", 546, 642, 573, 676, "N"], [23, "Flax E", 573, 642, 601, 676, "N"],
-  [24, "Brocolli", 551, 676, 601, 723, "E"],
-  [25, "Sesame E", 743, 263, 770, 298, "N"], [26, "Sesame F", 770, 263, 797, 298, "N"], [27, "Sesame G", 797, 263, 825, 298, "N"],
-].map(([n, name, a, b, c, d, door]) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n, name, x0, y0, x1, y1, door }; });
+  // north wing
+  ["Server room", 490, 100, 547, 140, "E", "solid"], ["Manager cabin", 490, 140, 547, 175, "E", "cabin"], ["4P meeting room", 490, 175, 547, 215, "E", "meet"],
+  ["4P meeting room", 549, 240, 592, 298, "N", "meet"], ["6P meeting room", 610, 240, 662, 298, "N", "meet"], ["10P meeting room", 662, 240, 745, 298, "N", "meet"],
+  ["4P meeting room", 857, 40, 900, 88, "S", "meet"], ["HR cabin", 900, 40, 985, 88, "S", "cabin"],
+  // main floor, by reception
+  ["2P meeting room", 387, 395, 450, 415, "N", "meet"], ["6P meeting room", 488, 305, 540, 355, "E", "meet"], ["2P meeting room", 488, 355, 540, 395, "E", "meet"],
+  // the meeting-room block below the long passage
+  ["Phone booth", 490, 412, 517, 445, "S", "booth"], ["Phone booth", 517, 412, 543, 445, "S", "booth"], ["Phone booth", 543, 412, 570, 445, "S", "booth"],
+  ["Store room", 570, 412, 600, 445, "S", "solid"], ["4P meeting room", 600, 412, 652, 455, "S", "meet"],
+  ["10P ODC 02", 490, 448, 597, 500, "W", "odc"], ["11P ODC 01", 490, 500, 597, 555, "W", "odc"],
+  ["18P board room", 600, 460, 667, 610, "E", "meet"],
+  ["Standing booth", 667, 412, 700, 445, "S", "booth"], ["4P meeting room", 700, 412, 765, 450, "S", "meet"],
+  ["2P meeting room", 667, 455, 715, 500, "W", "meet"], ["2P meeting room", 715, 455, 767, 500, "E", "meet"], ["8P meeting room", 667, 500, 767, 548, "E", "meet"],
+  // the column of standing booths and the meeting room on the left
+  ["Standing booth", 437, 445, 470, 474, "E", "booth"], ["Standing booth", 437, 474, 470, 503, "E", "booth"], ["Standing booth", 437, 503, 470, 532, "E", "booth"], ["Standing booth", 437, 532, 470, 561, "E", "booth"],
+  ["4P meeting room", 387, 552, 437, 600, "E", "meet"],
+  // EPD's booths
+  ["Standing booth", 797, 720, 830, 752, "E", "booth"], ["Standing booth", 797, 752, 830, 784, "E", "booth"],
+].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, x0, y0, x1, y1, door, kind }; });
 
-// the grey bars on the plan are rows of desks, back to back
-const BARS = [
-  // Office 2
-  [130, 107, 141, 195], [158, 107, 175, 195], [200, 107, 218, 182], [248, 145, 266, 182], [280, 107, 297, 142],
-  [62, 270, 115, 290], [141, 270, 224, 290], [62, 312, 115, 330], [141, 312, 224, 330], [62, 352, 115, 370], [141, 352, 224, 370],
-  [62, 393, 115, 411], [141, 393, 224, 411], [62, 433, 115, 451], [141, 433, 224, 451], [62, 475, 115, 487], [141, 475, 224, 485],
-  [244, 200, 297, 212], [244, 230, 297, 250], [244, 270, 297, 290], [244, 303, 297, 322],
-  // Office 1, the column down the left
-  [300, 188, 381, 199], [300, 225, 381, 246], [300, 270, 381, 290], [300, 318, 381, 338], [300, 364, 381, 385], [300, 410, 381, 431], [300, 457, 381, 478],
-  // the middle
-  [413, 230, 422, 305], [450, 230, 470, 305], [493, 230, 515, 305], [438, 160, 461, 207], [484, 107, 505, 178], [530, 107, 552, 178], [578, 107, 600, 178],
-  // the right
-  [630, 128, 708, 140], [630, 171, 708, 193], [630, 218, 708, 240], [630, 265, 708, 287], [645, 312, 708, 334], [645, 360, 708, 380], [645, 452, 708, 474],
-  [725, 132, 738, 243], [763, 143, 786, 243], [809, 148, 832, 243],
-  [600, 528, 622, 620], [646, 528, 668, 620], [693, 500, 708, 620],
-  [664, 648, 685, 723], [709, 648, 730, 723], [758, 648, 779, 723], [806, 648, 827, 723],
-];
-// desks along each bar: pairs facing each other across the bar, 32 wide
+// each team's area, coloured as on the layout, with a few pods of desks to suggest it
+const ZONES = [
+  { name: "CS", col: "#e8457d", rects: [[560, 40, 845, 95]], pods: [[620, 66], [720, 66], [800, 66]] },
+  { name: "Rollover + BDR", col: "#6b4fe0", rects: [[600, 105, 770, 215], [755, 232, 875, 298]], pods: [[640, 140], [715, 185], [810, 265]] },
+  { name: "Fresh + BDR", col: "#d9b81e", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
+  { name: "Collab", col: "#c7b04a", rects: [[838, 105, 884, 200]], pods: [], collab: true },
+  { name: "Ent Sales", col: "#d93ad0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
+  { name: "Abhishek & Jose", col: "#3fb950", rects: [[938, 270, 988, 298]], pods: [], small: true },
+  { name: "CS", col: "#e8457d", rects: [[592, 305, 893, 395], [790, 415, 868, 600]], pods: [[650, 350], [745, 350], [840, 350], [828, 470], [828, 555]] },
+  { name: "Collab / deep work", col: "#9aa0a6", rects: [[895, 305, 988, 395]], pods: [], collab: true },
+  { name: "Insurance Partnerships", col: "#3fb950", rects: [[885, 418, 985, 452]], pods: [[935, 436]] },
+  { name: "ENT AM", col: "#2ea043", rects: [[885, 455, 985, 563]], pods: [[915, 485], [955, 535]] },
+  { name: "Marketing", col: "#2b2b2e", rects: [[885, 565, 985, 600], [905, 640, 962, 700]], pods: [[935, 582], [935, 670]] },
+  { name: "Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
+  { name: "SMB & MM", col: "#8b1a1a", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
+  { name: "Non EB", col: "#3fb950", rects: [[600, 625, 665, 700]], pods: [[632, 662]] },
+  { name: "H&W", col: "#2bb7da", rects: [[685, 625, 750, 700]], pods: [[717, 662]] },
+  { name: "EPD", col: "#f29b17", rects: [[755, 625, 902, 700], [840, 717, 962, 855]], pods: [[790, 662], [865, 662], [900, 760], [900, 830]] },
+].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
+// big concrete columns, where the layout has them
+const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
+
+// desks: pods of four, two each side of a low divider
 const DESKS = [];
-BARS.forEach(([a, b, c, d], bi) => {
-  const [x0, y0, x1, y1] = prect(a, b, c, d), horiz = x1 - x0 >= y1 - y0;
-  const len = horiz ? x1 - x0 : y1 - y0, n = Math.max(1, Math.round(len / 32)), w = len / n, mid = horiz ? (y0 + y1) / 2 : (x0 + x1) / 2;
-  for (let i = 0; i < n; i++) {
-    const along = (horiz ? x0 : y0) + w * (i + .5);
-    const pair = horiz ? [[along, mid - 7, "S"], [along, mid + 7, "N"]] : [[mid - 7, along, "E"], [mid + 7, along, "W"]];
-    pair.forEach(([x, y, f], k) => DESKS.push({ x, y, f, w: Math.min(32, w - 1), bar: bi, i, back: k === 0, L: deskSpace(x, y, f) }));
+ZONES.forEach((z, zi) => z.pods.forEach(([a, b], pi) => {
+  const [cx, cy] = pw(a, b);
+  for (const [u, f, back] of [[-14, "S", true], [14, "S", true], [-14, "N", false], [14, "N", false]]) {
+    const y = f === "S" ? cy - 7 : cy + 7;
+    DESKS.push({ x: cx + u, y, f, w: 27, bar: zi, i: pi, back, zone: z, L: deskSpace(cx + u, y, f) });
   }
-});
+}));
+// the north wing's Abhishek & Jose share a pair of desks
+{ const [cx, cy] = pw(963, 287); for (const u of [-14, 14]) DESKS.push({ x: cx + u, y: cy - 7, f: "S", w: 27, bar: 5, i: 0, back: true, zone: ZONES[5], L: deskSpace(cx + u, cy - 7, "S") }); }
 DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, -15); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
@@ -2575,24 +2595,22 @@ function buildGrid() {
     // a cell counts as floor only when its whole area is inside, so you can't brush through a wall
     blocked[gy * GW + gx] = [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].every(([a, b]) => onFloor(x + a, y + b)) ? 0 : 1;
   }
-  // the wall between the two offices, open only at the passage
-  const [dx] = pw(298, 0), [, p0] = pw(0, 155), [, p1] = pw(0, 185), [, top] = pw(0, 107), [, bot] = pw(0, 555);
-  blockRect(dx - 2, top, dx + 1, p0); blockRect(dx - 2, p1, dx + 1, bot);
-  // room walls, with a door
   for (const r of ROOMS) {
     const t = 2;
     blockRect(r.x0 - 1, r.y0 - 1, r.x1 + 1, r.y0 + t); blockRect(r.x0 - 1, r.y1 - t, r.x1 + 1, r.y1 + 1);
     blockRect(r.x0 - 1, r.y0 - 1, r.x0 + t, r.y1 + 1); blockRect(r.x1 - t, r.y0 - 1, r.x1 + 1, r.y1 + 1);
+    if (r.kind === "solid") { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
     const d = doorOf(r);
     clearRect(d.x0, d.y0, d.x1, d.y1);
     r.table && blockRect(...r.table.box);
   }
   for (const d of DESKS) { const a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); blockRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])); }
+  for (const [x, y] of PILLARS) blockRect(x - 5, y - 5, x + 5, y + 5);
   for (const f of FURNITURE) if (f.block) blockRect(...f.block);
 }
 // the gap in a room's wall, as a rectangle that crosses the wall
 function doorOf(r) {
-  const w = 12, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  const w = Math.min(12, (r.door === "N" || r.door === "S" ? r.x1 - r.x0 : r.y1 - r.y0) - 6), cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.door === "N") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y0 - 4, y1: r.y0 + 4, side: "N" };
   if (r.door === "S") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y1 - 4, y1: r.y1 + 4, side: "S" };
   if (r.door === "W") return { x0: r.x0 - 4, x1: r.x0 + 4, y0: cy - w / 2, y1: cy + w / 2, side: "W" };
@@ -2611,7 +2629,7 @@ function findPath(sx, sy, tx, ty) {
   const push = (f, i) => { heap.push([f, i]); let k = heap.length - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
   let n = 0;
-  while (heap.length && n++ < 60000) {
+  while (heap.length && n++ < 80000) {
     const [, i] = pop();
     if (done[i]) continue; done[i] = 1;
     if (i === t) break;
@@ -2627,7 +2645,7 @@ function findPath(sx, sy, tx, ty) {
   if (!done[t]) return null;
   const cells = []; for (let i = t; i >= 0; i = from[i]) { cells.push(i); if (i === s) break; }
   cells.reverse();
-  let pts = cells.map(i => [(i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2]);
+  const pts = cells.map(i => [(i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2]);
   pts[pts.length - 1] = blocked[Math.floor(ty / CELL) * GW + Math.floor(tx / CELL)] ? pts[pts.length - 1] : [tx, ty];
   // string-pull: skip ahead to the furthest point in a clear straight line
   const out = [[sx, sy]];
@@ -2637,7 +2655,7 @@ function findPath(sx, sy, tx, ty) {
 }
 function nearestFree(x, y) {
   const gx0 = Math.floor(x / CELL), gy0 = Math.floor(y / CELL);
-  for (let r = 1; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+  for (let r = 1; r < 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const gx = gx0 + dx, gy = gy0 + dy; if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
     if (!blocked[gy * GW + gx]) return gy * GW + gx;
@@ -2649,6 +2667,16 @@ function clearLine(a, b) {
   for (let i = 1; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (!canStand(x, y, 2.2)) return false; }
   return true;
 }
+// which area a point is in: a room, reception, a pantry, a team's area, or the passage
+function zoneAt(x, y) {
+  const r = ROOMS.find(o => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1);
+  if (r) return r.name;
+  const inR = ([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1;
+  if (inR(RECEPTION) || inR(NRECEPTION)) return "Reception";
+  if (inR(PANTRY) || inR(NPANTRY)) return "Pantry";
+  const z = ZONES.find(z => z.rects.some(rr => inR([rr[0] - 8, rr[1] - 8, rr[2] + 8, rr[3] + 8])));
+  return z ? z.name : "Passage";
+}
 
 /* ---------- Drawing the office: floors, walls, glass rooms, desks and the festive bits ---------- */
 const CARPET = "#e7e4de", CARPET_DARK = "#d9d6cf", MARBLE = "#f5eee2", GLASS_TINT = "rgba(206,228,240,.22)", FRAME = "#2b2b2e";
@@ -2657,18 +2685,30 @@ function textOnY(y, x0, z, fn) { const [ex, ey] = iso(x0, y, z); g.save(); g.tra
 function textOnX(x, y0, z, fn) { const [ex, ey] = iso(x, y0, z); g.save(); g.transform(K, -K / 2, 0, K, ex, ey); fn(); g.restore(); }
 const at = (dx, dy, fn) => { g.save(); g.translate((dx - dy) * K, (dx + dy) * K / 2); fn(); g.restore(); };   // draw something made for another spot, moved
 
-// the floor: carpet, darker under the desks, marble at reception and in the pantry, and the light well
+// the floor: carpet, each team's area tinted in its colour with its name on the floor, marble at
+// reception and in the pantries
 function drawFloors(view) {
   for (const f of FLOORS) poly(g, f.map(([x, y]) => iso(x, y)), CARPET, INK_LINE, .5);
-  // darker carpet under each row of desks, as in the office
-  for (const [a, b, c, d] of BARS) { const [x0, y0, x1, y1] = prect(a, b, c, d), h = x1 - x0 >= y1 - y0; poly(g, floorRect(x0 - (h ? 2 : 20), y0 - (h ? 20 : 2), x1 + (h ? 2 : 20), y1 + (h ? 20 : 2)), CARPET_DARK, null); }
-  for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY]) {
+  for (const z of ZONES) for (const [x0, y0, x1, y1] of z.rects) { poly(g, floorRect(x0, y0, x1, y1), hexA(z.col, .1), null); dashRect(x0, y0, x1, y1, hexA(z.col, .55)); }
+  for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) {
     poly(g, floorRect(x0, y0, x1, y1), MARBLE, INK_LINE, .35);
     for (let x = x0 + 16; x < x1; x += 16) seg(g, iso(x, y0), iso(x, y1), "rgba(200,180,150,.45)", .25);
     for (let y = y0 + 16; y < y1; y += 16) seg(g, iso(x0, y), iso(x1, y), "rgba(200,180,150,.45)", .25);
   }
-  // room floors a touch cooler than the corridor
-  for (const r of ROOMS) poly(g, floorRect(r.x0, r.y0, r.x1, r.y1), "#e1e4e6", null);
+  // room floors a touch cooler than the passage
+  for (const r of ROOMS) poly(g, floorRect(r.x0, r.y0, r.x1, r.y1), r.kind === "solid" ? "#d6d3cd" : "#e3e6e8", null);
+  // names on the floor: each team's area, big; each room, small
+  for (const z of ZONES) if (!z.small) { const [x0, y0, x1, y1] = z.rects[0]; floorText(z.name, (x0 + x1) / 2, z.pods.length ? y1 - 9 : (y0 + y1) / 2, Math.min(10, (x1 - x0) / (z.name.length * .62)), z.col); }
+  for (const r of ROOMS) if (r.x1 - r.x0 > 38) floorText(r.name, (r.x0 + r.x1) / 2, r.y1 - 6, 3.4, "#6b6b6e");
+  floorText("Reception", (RECEPTION[0] + RECEPTION[2]) / 2 + 14, RECEPTION[3] - 10, 6, "#b07a4a");
+  floorText("Pantry", (PANTRY[0] + PANTRY[2]) / 2, PANTRY[3] - 6, 6, "#b07a4a");
+}
+function dashRect(x0, y0, x1, y1, col) { g.save(); g.setLineDash([2, 1.6]); poly(g, floorRect(x0, y0, x1, y1), null, col, .5); g.restore(); }
+// text lying on the floor, running along x
+function floorText(s, x, y, size, col) {
+  const [ex, ey] = iso(x, y, .1); g.save(); g.transform(K, K / 2, -K, K / 2, ex, ey);
+  g.fillStyle = col; g.font = `400 ${size}px Passenger Sans, Figtree, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.globalAlpha = .85; g.fillText(s.toUpperCase(), 0, 0); g.restore();
 }
 /* Outer walls stand on the back edges only (the far side and the left), so you can see in.
    Windows run along them with snow coming down outside. */
@@ -2680,11 +2720,7 @@ function wallsFromFloor(pts) {
     if (a[0] === b[0] && b[1] < a[1]) WALLS.push({ axis: "x", at: a[0], from: b[1], to: a[1] });   // a west edge, the floor to its right
   }
 }
-wallsFromFloor(OFFICE1); wallsFromFloor(OFFICE2);
-// Office 2's east edge is the wall shared with Office 1: drawn low, as a partition, with the passage open
-const PARTITION = (() => { const [x] = pw(298, 0); return [[x, pw(0, 107)[1], pw(0, 155)[1]], [x, pw(0, 185)[1], pw(0, 555)[1]]]; })();
-// the left wall of Office 1 is outside wall only below Office 2; above that it's the partition
-for (const w of WALLS) if (w.axis === "x" && Math.abs(w.at - PARTITION[0][0]) < .5) w.from = pw(0, 555)[1];
+FLOORS.forEach(wallsFromFloor);
 const WIN_H = [16, 46];
 function drawWalls(now) {
   for (const w of WALLS) {
@@ -2692,11 +2728,11 @@ function drawWalls(now) {
     const H = WH;
     if (w.axis === "y") {
       box(g, w.from, w.at - 3, 0, w.to, w.at, H, { top: "#ffffff", left: PAL.wallShade, right: "#ffffff" }, .45);
-      for (let x = w.from + 10; x + 30 < w.to; x += 44) windowY(w.at, x, x + 30, now);
+      // only the far side of the building has windows; the other walls back onto the lifts, stairs and next door
+      if (w.at < 1) for (let x = w.from + 10; x + 30 < w.to; x += 44) windowY(w.at, x, x + 30, now);
       lightsY(w.at, w.from, w.to, now);
     } else {
       box(g, w.at - 3, w.from, 0, w.at, w.to, H, { top: "#ffffff", left: "#ffffff", right: PAL.wallShade }, .45);
-      for (let y = w.from + 10; y + 30 < w.to; y += 44) windowX(w.at, y, y + 30, now);
       lightsX(w.at, w.from, w.to, now);
     }
   }
@@ -2773,7 +2809,7 @@ function glassRun(axis, at, from, to, door) {
     const segs = []; let s = a;
     for (const [d0, d1] of cuts) { if (d1 <= s || d0 >= b) continue; if (d0 > s) segs.push([s, d0]); s = Math.max(s, d1); }
     if (s < b) segs.push([s, b]);
-    return { a, b, segs, post: k % 3 === 0, last: k === parts.length - 1 };
+    return { a, b, segs, post: k === 0 || (k % 4 === 0 && parts.length - k > 2), last: k === parts.length - 1 };
   });
 }
 function paneY(y, x0, x1, h, frosted) {
@@ -2786,8 +2822,22 @@ function paneX(x, y0, y1, h, frosted) {
   if (frosted) { poly(g, quadX(x, y0, y1, 9, 15), "rgba(255,255,255,.55)", null); for (let y = y0 + 1.2; y < y1 - .6; y += 2.4) { const p = iso(x, y, 12 + ((y * 7) % 3 - 1)); g.fillStyle = "rgba(120,130,140,.35)"; g.fillRect(p[0] - .35, p[1] - .35, .7, .7); } }
   seg(g, iso(x, y0, h), iso(x, y1, h), FRAME, .7); seg(g, iso(x, y0, 0), iso(x, y1, 0), FRAME, .7);
 }
-const post = (x, y, h) => seg(g, iso(x, y, 0), iso(x, y, h), FRAME, 1.1);
+// the glass meets at concrete posts, as in the office
+const CONCRETE = { top: "#d9d6d0", left: "#c4c0b8", right: "#b3afa7" };
+const post = (x, y, h) => box(g, x - 1.6, y - 1.6, 0, x + 1.6, y + 1.6, h + .5, CONCRETE, .4);
+// a full-height column from the layout
+function pillar(x, y) { box(g, x - 4.5, y - 4.5, 0, x + 4.5, y + 4.5, WH, CONCRETE, .45); seg(g, iso(x + 4.5, y + 4.5, 2), iso(x + 4.5, y + 4.5, WH - 2), "rgba(255,255,255,.35)", .5); }
 function addRoom(r) {
+  if (r.kind === "solid") {
+    // a closed room: plain walls, its name on the front
+    const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+    addItem(cx + cy, r.x0, r.y0, r.x1, r.y1, GH_ROOM, () => {
+      box(g, r.x0, r.y0, 0, r.x1, r.y1, GH_ROOM, { top: "#e9e6e0", left: "#f3f1ec", right: "#dedad3" }, .45);
+      [[r.x0, r.y1], [r.x1, r.y1], [r.x1, r.y0]].forEach(([x, y]) => post(x, y, GH_ROOM));
+      textOnY(r.y1 + .1, r.x0 + 3, 20, () => { g.fillStyle = "#6b6b6e"; g.font = "400 3.2px Passenger Sans, Figtree, sans-serif"; g.fillText(r.name.toUpperCase(), 0, 0); });
+    });
+    return;
+  }
   const d = doorOf(r), h = GH_ROOM;
   const doorY = d.side === "N" || d.side === "S" ? [d.x0, d.x1] : null, doorX = d.side === "W" || d.side === "E" ? [d.y0, d.y1] : null;
   // back walls (north and west), drawn before what's inside
@@ -2812,11 +2862,12 @@ function addRoom(r) {
   });
   // a table and chairs inside, sized to the room
   const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
-  if (Math.min(w, dd) < 40) {
-    // a small booth: a round table and two chairs
-    r.table = { box: [cx - 5, cy - 5, cx + 5, cy + 5] };
-    addItem(cx + cy, cx - 5, cy - 5, cx + 5, cy + 5, 16, () => { ellipseFloor(g, cx, cy, 3, 0, null); seg(g, iso(cx, cy, 0), iso(cx, cy, 15), INK_LINE, .7); ellipseFloor(g, cx, cy, 6, 15, "#ffffff"); });
-    [[cx - 9, cy, "x"], [cx + 9, cy, "x"]].forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, "#3a3a3c", f)));
+  if (r.kind === "booth" || Math.min(w, dd) < 34) {
+    // a booth: a small round table and one chair
+    r.table = { box: [cx - 4, cy - 4, cx + 4, cy + 4] };
+    addItem(cx + cy, cx - 5, cy - 5, cx + 5, cy + 5, 16, () => { ellipseFloor(g, cx, cy, 2.5, 0, null); seg(g, iso(cx, cy, 0), iso(cx, cy, 15), INK_LINE, .7); ellipseFloor(g, cx, cy, 4.5, 15, "#ffffff"); });
+    const [x, y] = w >= dd ? [cx - 8, cy] : [cx, cy - 8];
+    addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
     const tw = Math.max(16, w - 26), td = Math.max(12, dd - 26), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
@@ -2945,83 +2996,102 @@ function starShape(cx, cy, r, col) {
 const [PX0w, PY0w, PX1w, PY1w] = PANTRY;
 const MAROON = "#7a2433";
 function buildPantry() {
-  const cx0 = PX0w + 18, cx1 = PX0w + 150;
-  furn(cx0, PY0w, cx1, PY0w + 12, 50, () => {
-    box(g, cx0, PY0w, 0, cx1, PY0w + 12, 22, { top: "#f6f2ea", left: MAROON, right: shade(MAROON, .85) });
+  const cx0 = PX0w + 4, cx1 = PX0w + 62;
+  furn(cx0, PY0w + 1, cx1, PY0w + 12, 30, () => {
+    box(g, cx0, PY0w + 1, 0, cx1, PY0w + 12, 22, { top: "#f6f2ea", left: MAROON, right: shade(MAROON, .85) });
     for (let x = cx0 + 12; x < cx1; x += 12) seg(g, iso(x, PY0w + 12.05, 1), iso(x, PY0w + 12.05, 21), shade(MAROON, .7), .35);
-    box(g, cx0, PY0w, 36, cx1, PY0w + 7, 52, { top: "#ffffff", left: MAROON, right: shade(MAROON, .85) });
-    for (let x = cx0 + 16; x < cx1; x += 16) seg(g, iso(x, PY0w + 7.05, 37), iso(x, PY0w + 7.05, 51), shade(MAROON, .7), .35);
     // cups stacked on the counter, the coffee machine and the snack boxes
-    for (let k = 0; k < 6; k++) cylinder(g, cx0 + 4 + k * 3, PY0w + 4, 22, 25, 1.2, "#ffffff", .3);
-    drawEspresso(g, cx0 + 30, PY0w + 1.5);
-    SNACK_BOXES.forEach(([, , k], i) => at(cx0 + 60 + i * 7 - 4, PY0w, () => drawSnack(g, 0, 22, PAL[k], i)));
+    for (let k = 0; k < 4; k++) cylinder(g, cx0 + 3 + k * 3, PY0w + 5, 22, 25, 1.2, "#ffffff", .3);
+    drawEspresso(g, cx0 + 16, PY0w + 2.5);
+    SNACK_BOXES.forEach(([, , k], i) => at(cx0 + 32 + i * 5.5 - 4, PY0w + 1.5, () => drawSnack(g, 0, 22, PAL[k], i)));
   }, { depth: cx0 + PY0w + 8 });
   // the water cooler at the end of the counter
-  furn(cx1 + 4, PY0w + 2, cx1 + 12, PY0w + 10, 38, () => at(cx1 + 4 - 92, PY0w, () => drawCooler(g)), { depth: cx1 + PY0w + 6 });
-  // the long oval table with its stools, as in the photo
-  const tx = PX0w + 60, ty = PY0w + 34, tw = 90, td = 16;
+  furn(cx1 + 4, PY0w + 3, cx1 + 12, PY0w + 11, 38, () => at(cx1 + 4 - 92, PY0w + 1, () => drawCooler(g)), { depth: cx1 + PY0w + 8 });
+  // the oval table with its stools, as in the photo
+  const tx = PX0w + 12, ty = PY0w + 34, tw = 66, td = 14;
   const mid = tx + tw / 2 + ty + td / 2;
   furn(tx, ty, tx + tw, ty + td, 22, () => {
-    seg(g, iso(tx + tw / 2, ty + td / 2, 0), iso(tx + tw / 2, ty + td / 2, 20), INK_LINE, .5);
     box(g, tx + 8, ty + 4, 0, tx + tw - 8, ty + td - 4, 20, { top: "#ffffff", left: "#f3f1ec", right: "#e6e3dc" }, .35);
     const pts = [];
     for (let k = 0; k <= 32; k++) { const a = k / 32 * Math.PI * 2, x = tx + tw / 2 + Math.cos(a) * tw / 2, y = ty + td / 2 + Math.sin(a) * td / 2; pts.push(iso(x, y, 21)); }
     poly(g, pts, "#b8784a", INK_LINE, .4);
     cylinder(g, tx + tw * .7, ty + td / 2, 21, 26, 1, "#9a9a9c", .3);
   }, { depth: mid });
-  for (let k = 0; k < 4; k++) [[tx + 14 + k * 20, ty - 6, -200], [tx + 14 + k * 20, ty + td + 6, 200]].forEach(([x, y, dd]) => furn(x - 3, y - 3, x + 3, y + 3, 14, () => {
-    [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([a, b]) => seg(g, iso(x + a, y + b, 0), iso(x + a * .7, y + b * .7, 12), "#ffffff", 1.1));
-    cylinder(g, x, y, 12, 13.6, 3, "#e2a23b", .35);
-  }, { depth: mid + dd + x * .01 }));
-  // a New Year banner over the pantry
-  addItem(PX0w + PY0w + 40, PX0w + 20, PY0w, PX0w + 130, PY0w, WH, now => {
-    const x0 = PX0w + 30, x1 = PX0w + 140, z = 52;
-    let prev = null;
-    for (let i = 0; i <= 14; i++) {
-      const x = x0 + (x1 - x0) * i / 14, zz = z - Math.sin(i / 14 * Math.PI) * 4, p = iso(x, PY0w + .3, zz);
+  for (let k = 0; k < 3; k++) [[tx + 13 + k * 20, ty - 6, -200], [tx + 13 + k * 20, ty + td + 6, 200]].forEach(([x, y, dd]) => furn(x - 3, y - 3, x + 3, y + 3, 14, () => stoolWhite(x, y), { depth: mid + dd + x * .01 }));
+}
+function stoolWhite(x, y) {
+  [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([a, b]) => seg(g, iso(x + a, y + b, 0), iso(x + a * .7, y + b * .7, 12), "#ffffff", 1.1));
+  cylinder(g, x, y, 12, 13.6, 3, "#e2a23b", .35);
+}
+// the north wing: a small pantry with a high table, and its own front desk
+function buildNorth() {
+  const [x0, y0, x1, y1] = NPANTRY;
+  furn(x0 + 4, y0 + 1, x0 + 50, y0 + 11, 30, () => {
+    box(g, x0 + 4, y0 + 1, 0, x0 + 50, y0 + 11, 22, { top: "#f6f2ea", left: "#e9b97a", right: "#d9a564" });
+    for (let k = 0; k < 3; k++) cylinder(g, x0 + 8 + k * 3, y0 + 5, 22, 25, 1.2, "#ffffff", .3);
+    box(g, x0 + 24, y0 + 2, 22, x0 + 32, y0 + 8, 32, { top: "#3a3a3c", left: "#2b2b2e", right: "#242428" }, .35);
+  }, { depth: x0 + y0 + 6 });
+  const hx = x0 + 62, hy = y0 + 26;
+  furn(hx - 9, hy - 5, hx + 9, hy + 5, 22, () => { box(g, hx - 1, hy - 1, 0, hx + 1, hy + 1, 20, { top: "#3a3a3c", left: "#2b2b2e", right: "#2b2b2e" }, .3); box(g, hx - 9, hy - 5, 20, hx + 9, hy + 5, 21.5, { top: "#c98a5a", left: "#b67a4c", right: "#a56b40" }); });
+  [[hx - 6, hy - 9], [hx + 6, hy - 9], [hx - 6, hy + 9], [hx + 6, hy + 9]].forEach(([x, y]) => furn(x - 3, y - 3, x + 3, y + 3, 14, () => stoolWhite(x, y)));
+  const [a, b, c, d] = NRECEPTION;
+  furn(a + 30, b + 30, a + 40, b + 62, 20, () => { box(g, a + 30, b + 30, 0, a + 40, b + 62, 18, { top: "#ffffff", left: "#e9e5dd", right: "#bfe3ef" }); box(g, a + 29, b + 29, 18, a + 41, b + 63, 19.5, { top: "#f3efe8", left: "#e9e5dd", right: "#e0dbd2" }); });
+  christmasTree(a + 12, d - 14, .7);
+}
+// a New Year banner across the long passage, and the columns from the layout
+function buildDecor() {
+  for (const [x, y] of PILLARS) addItem(x + y + 4, x - 5, y - 5, x + 5, y + 5, WH, () => pillar(x, y));
+  const [bx0, by] = pw(560, 403), [bx1] = pw(700, 403);
+  addItem(bx1 + by + 2, bx0, by, bx1, by, WH, () => {
+    let prev = null; const z = 46, n = 14;
+    for (let i = 0; i <= n; i++) {
+      const x = bx0 + (bx1 - bx0) * i / n, zz = z - Math.sin(i / n * Math.PI) * 4, p = iso(x, by, zz);
       if (prev) seg(g, prev, p, INK_LINE, .3);
-      if (i < 14) { const q = iso(x + (x1 - x0) / 28, PY0w + .3, zz - 4.5); g.beginPath(); g.moveTo(...p); g.lineTo(...iso(x + (x1 - x0) / 14, PY0w + .3, z - Math.sin((i + 1) / 14 * Math.PI) * 4)); g.lineTo(...q); g.closePath(); g.fillStyle = ["#e2a23b", "#ee6f6a", "#5b6ee1", "#2f7f57"][i % 4]; g.fill(); }
+      if (i < n) { const q = iso(x + (bx1 - bx0) / (2 * n), by, zz - 4.5); g.beginPath(); g.moveTo(...p); g.lineTo(...iso(x + (bx1 - bx0) / n, by, z - Math.sin((i + 1) / n * Math.PI) * 4)); g.lineTo(...q); g.closePath(); g.fillStyle = ["#e2a23b", "#ee6f6a", "#5b6ee1", "#2f7f57"][i % 4]; g.fill(); }
       prev = p;
     }
-    textOnY(PY0w + .4, x0 + 30, z - 9, () => { g.fillStyle = "#2b2b2e"; g.font = "400 6px Caveat, Figtree, cursive"; g.fillText("Happy New Year 2027!", 0, 0); });
+    textOnY(by, bx0 + 52, 36, () => { g.fillStyle = "#2b2b2e"; g.font = "400 7px Caveat, Figtree, cursive"; g.fillText("Happy New Year 2027!", 0, 0); });
   });
+  // beanbags in the collab corners
+  [[930, 340, "#e0483e"], [955, 370, PAL.cobalt], [860, 150, PAL.yellow], [865, 185, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
 }
 // plants dotted round, all in the agave style
 function buildPlants() {
-  const spots = [[372, 140, "palm"], [405, 320, "snake"], [612, 250, "fern"], [740, 610, "agave"], [300, 700, "palm"], [120, 230, "snake"], [230, 470, "fern"], [860, 110, "agave"], [560, 520, "snake"], [720, 300, "pothos"]];
+  const spots = [[470, 330, "palm"], [586, 402, "snake"], [884, 300, "fern"], [982, 410, "agave"], [876, 612, "snake"], [682, 612, "palm"], [478, 708, "fern"], [958, 712, "agave"], [570, 102, "snake"], [850, 228, "pothos"], [552, 225, "fiddle"], [980, 100, "palm"]];
   spots.forEach(([a, b, kind], i) => { const [x, y] = pw(a, b); if (!canPlace(x, y)) return; furn(x - 4, y - 4, x + 4, y + 4, 26, () => plant(g, x, y, 0, 1, kind, ["white", "mint", "pink", "yellow", "sky"][i % 5])); });
 }
-const canPlace = (x, y) => onFloor(x, y) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6);
+const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 26);
 
 /* ---------- The team: who you'll meet, and where ----------
-   Dialogue is placeholder text for now; each person says hello, what their team does, and how. */
+   Each person sits in their team's area from the layout. Who's in which team is a guess for now, and
+   the dialogue is placeholder text: each person says hello, what their team does, and how. */
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
+const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
+const COPIER_AT = pw(447, 568);
 const TEAM = [
-  { name: "Asawari", team: "Marketing", spot: [RX0 + 58, RY1 - 34, "S"], act: "stand", hat: "santa", greeter: true },
-  { name: "Krtin", team: "Engineering", spot: [PX0w + 52, PY0w + 22, "N"], act: "stir" },
-  { name: "Ruhani", team: "Design", spot: [PX0w + 176, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
-  { name: "Tavish", team: "Sales", room: 1, act: "explain" },
-  { name: "Trayi", team: "Operations", copier: true, act: "copier", hat: "santa" },
-  { name: "Ganapathi", team: "Product", desk: [340, 236], act: "typing" },
-  { name: "Akanksha", team: "Customer Success", desk: [668, 230], act: "typing", hat: "santa" },
-  { name: "Shreyas", team: "Data", desk: [541, 140], act: "clicking" },
-  { name: "Rhea", team: "People", desk: [182, 322], act: "cough", hat: "antlers" },
-  { name: "Sathvik", team: "Engineering", desk: [504, 262], act: "cough" },
-  { name: "Ashmita", team: "Claims", desk: [774, 200], act: "stamp" },
-  { name: "Shriram", team: "Finance", desk: [720, 690], act: "stamp", hat: "santa" },
-  { name: "Avani", team: "Partnerships", desk: [88, 360], act: "typing" },
+  { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
+  { name: "Krtin", team: "EPD", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
+  { name: "Ruhani", team: "H&W", spot: [PX0w + 72, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
+  { name: "Tavish", team: "Ent Sales", spot: [...pw(925, 330), "S"], act: "explain" },
+  { name: "Trayi", team: "Personal", copier: true, act: "copier", hat: "santa" },
+  { name: "Ganapathi", team: "EPD", desk: [790, 662], act: "typing" },
+  { name: "Akanksha", team: "CS", desk: [650, 350], act: "typing", hat: "santa" },
+  { name: "Shreyas", team: "SMB & MM", desk: [425, 670], act: "clicking" },
+  { name: "Rhea", team: "ENT AM", desk: [915, 485], act: "cough", hat: "antlers" },
+  { name: "Sathvik", team: "Rollover + BDR", desk: [640, 140], act: "cough" },
+  { name: "Ashmita", team: "Marketing", desk: [935, 582], act: "stamp" },
+  { name: "Shriram", team: "Fresh + BDR", desk: [935, 125], act: "stamp", hat: "santa" },
+  { name: "Avani", team: "Insurance Partnerships", desk: [935, 436], act: "typing" },
 ];
 const lines = p => p.greeter ? [
   `Hi, welcome to Plum! I'm ${p.name}. Happy holidays!`,
   "[Placeholder] A line about what Plum is and who we help goes here.",
-  "Walk around and say hi to the team. They'll tell you what they do. And keep an eye out: there are Easter eggs hidden all over the floor.",
+  "Walk around and say hi to the team. Use Go to at the top if you want to get somewhere fast. And keep an eye out: there are Easter eggs hidden all over the floor.",
 ] : [
   `Hey! I'm ${p.name}, I'm in ${p.team}.`,
   `[Placeholder] What ${p.team} does at Plum, in a line or two.`,
   "[Placeholder] How we do it, or something fun about working here.",
 ];
-// the photocopier stands against the left column, near the top
-const COPIER_AT = pw(392, 140);
 const NPCS = TEAM.map((p, i) => {
   const m = { name: p.name, team: p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, lines: lines(p), greeter: !!p.greeter };
   m.look = { ...lookFor(m) }; if (p.hat) m.look.hat = p.hat;
@@ -3029,17 +3099,13 @@ const NPCS = TEAM.map((p, i) => {
     const d = DESK_NEAR(...p.desk); d.taken = true; d.person = m; m.desk = d;
     m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
     const [sx, sy] = d.L(0, -24); m.stand = [sx, sy];
-  } else if (p.room) {
-    const r = ROOMS.find(o => o.n === p.room);
-    m.seat = { kind: "spot", place: p.act, x: r.x0 + 30, y: r.y0 + 12, f: "S", seated: false };
-    m.stand = [r.x0 + 30, r.y0 + 26];
   } else if (p.copier) {
     m.seat = { kind: "spot", place: p.act, x: COPIER_AT[0] + 9, y: COPIER_AT[1] + 22, f: "N", seated: false };
     m.stand = [m.seat.x, m.seat.y + 12];
   } else {
     const [x, y, f] = p.spot;
     m.seat = { kind: "spot", place: p.act, x, y, f, seated: false };
-    m.stand = [x + (f === "S" ? 0 : 0), y + (f === "N" ? 12 : f === "S" ? 12 : 0)];
+    m.stand = [x, y + (f === "N" || f === "S" ? 12 : 0) * (f === "N" ? 1 : 1)];
   }
   m.baseF = m.seat.f; m.baseAct = p.act;
   return m;
@@ -3054,32 +3120,32 @@ function clockFor(m, now) {
   return { t, hit, soon, talk: !!m.talking && talkTyping() };
 }
 
-/* ---------- You ---------- */
-const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 46, y: RY1 - 12, f: "N", path: null, moving: false };
+/* ---------- You: you come in at reception ---------- */
+const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 24, y: RY0 + 44, f: "E", path: null, moving: false };
 ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a", pattern: "dots", trim: "#ffffff", pants: "#2c3a66", pantsDots: false, shoes: "#2b2b2e", hat: "santa" };
 const SPEED = 46;
 
 /* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
-const [PUMPKIN, JACKFRUIT] = [ROOMS.find(r => r.n === 1), ROOMS.find(r => r.n === 3)];
-const SHELF = (() => { const [x0, y0] = pw(64, 228), [, y1] = pw(0, 266); return [x0, y0, x0 + 8, y1, 13]; })();
+const B = BOARDROOM, W10 = TENP;
+const SHELF = (() => { const [x0, y0] = pw(978, 330), [, y1] = pw(0, 385); return [x0, y0, x0 + 8, y1, 13]; })();
 const PRINT = [RX0 + .2, RY0 + 74, RY0 + 94];   // on the reception wall, past the sign
-const CLOCK_AT = [PX0w + .2, PY0w + 14];
+const CLOCK_AT = [NPANTRY[0] + 40, .2];          // on the north wing's back wall, over the pantry counter
 const EGGS = [
-  { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [PUMPKIN.x0 + 70, PUMPKIN.y0 + 26], open: () => openScreen(),
-    box: () => quadY(PUMPKIN.y0 + .4, PUMPKIN.x0 + 56, PUMPKIN.x0 + 92, 12, 30) },
-  { id: "whiteboard", name: "The whiteboard", hint: "Read the whiteboard", stand: [JACKFRUIT.x0 + 22, (JACKFRUIT.y0 + JACKFRUIT.y1) / 2 + 20], open: () => openWB(),
-    box: () => quadX(JACKFRUIT.x0 + .4, JACKFRUIT.y0 + 30, JACKFRUIT.y1 - 16, 10, 30) },
-  { id: "shelf", name: "The bookshelf", hint: "Browse the bookshelf", stand: [SHELF[2] + 12, (SHELF[1] + SHELF[3]) / 2], open: () => openShelf(),
+  { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [B.x0 + 40, B.y0 + 7], open: () => openScreen(),
+    box: () => quadY(B.y0 + .4, B.x0 + 16, B.x0 + 64, 12, 30) },
+  { id: "whiteboard", name: "The whiteboard", hint: "Read the whiteboard", stand: [W10.x0 + 8, (W10.y0 + W10.y1) / 2], open: () => openWB(),
+    box: () => quadX(W10.x0 + .4, W10.y0 + 14, W10.y1 - 14, 10, 30) },
+  { id: "shelf", name: "The bookshelf", hint: "Browse the bookshelf", stand: [SHELF[0] - 10, (SHELF[1] + SHELF[3]) / 2], open: () => openShelf(),
     box: () => [iso(SHELF[0], SHELF[1], 26), iso(SHELF[2], SHELF[1], 26), iso(SHELF[2], SHELF[3], 0), iso(SHELF[0], SHELF[3], 0)] },
   { id: "album", name: "The Humanise album", hint: "Look at the picture", stand: [RX0 + 18, RY0 + 84], open: () => openAlbum(),
     box: () => quadX(PRINT[0], PRINT[1], PRINT[2], 22, 40) },
-  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [PX0w + 12, PY0w + 30], open: () => openClock(),
-    box: () => quadX(CLOCK_AT[0], CLOCK_AT[1] - 6, CLOCK_AT[1] + 6, 30, 42) },
-  { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 92, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
-    box: () => floorRect(PX0w + 74, PY0w, PX0w + 112, PY0w + 6, 30) },
+  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [CLOCK_AT[0], 22], open: () => openClock(),
+    box: () => quadY(CLOCK_AT[1] + .2, CLOCK_AT[0] - 6, CLOCK_AT[0] + 6, 30, 42) },
+  { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 42, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
+    box: () => floorRect(PX0w + 30, PY0w, PX0w + 58, PY0w + 6, 30) },
 ];
 // four empty desks have someone's out-of-office board pinned up
-const BOARD_DESKS = [[600, 270], [190, 410], [760, 160], [334, 460]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
+const BOARD_DESKS = [[715, 185], [745, 350], [900, 830], [425, 760]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
 BOARD_DESKS.forEach((d, k) => EGGS.push({ id: "board" + k, name: `${BITS[k % BITS.length].who}'s desk`, hint: "Read the note on the desk", stand: d.L(0, -22), open: () => openCal(k),
   box: () => [iso(...d.L(-6, 6.3, 26)), iso(...d.L(6, 6.3, 26)), iso(...d.L(6, 6.3, 16)), iso(...d.L(-6, 6.3, 16))] }));
 let FOUND = new Set();
@@ -3100,41 +3166,40 @@ function syncEggs() {
 
 /* ---------- Building the scene ---------- */
 ROOMS.forEach(addRoom);
-// the partition between the two offices: low frosted glass, sorted like the meeting-room glass
-for (const [x, y0, y1] of PARTITION) for (const p of glassRun("x", x, y0, y1, null)) addItem(x + p.b + .5, x, p.a, x, p.b, 18, () => { paneX(x, p.a, p.b, 18, false); if (p.post || p.last) post(x, p.b, 18); });
 buildReception();
 buildPantry();
-// the photocopier, a bookshelf against Office 2's wall, the picture, the clock, the screen and the whiteboard
+buildNorth();
+buildDecor();
+// the photocopier, the bookshelf in the collab corner, the picture, the clock, the screen and the whiteboard
 furn(COPIER_AT[0], COPIER_AT[1], COPIER_AT[0] + 18, COPIER_AT[1] + 14, 22, () => at(COPIER_AT[0] - 70, COPIER_AT[1] - 1, () => drawCopier(g)));
-furn(SHELF[0], SHELF[1], SHELF[2], SHELF[3], 30, () => wallShelf(...SHELF), { depth: SHELF[0] + SHELF[1] + 4 });
+furn(SHELF[0], SHELF[1], SHELF[2], SHELF[3], 30, () => wallShelf(...SHELF), { depth: SHELF[0] + (SHELF[1] + SHELF[3]) / 2 });
 addItem(PRINT[0] + PRINT[1] - 1, PRINT[0], PRINT[1], PRINT[0], PRINT[2], 44, () => {
   poly(g, quadX(PRINT[0], PRINT[1] - 1, PRINT[2] + 1, 21, 41), "#ffffff", FRAME, .7);
   const im = HUMANISE_IMG[0];
   if (im.complete && im.naturalWidth) textOnX(PRINT[0] + .05, PRINT[2], 40, () => g.drawImage(im, 83, 0, 394, 315, 0, 0, PRINT[2] - PRINT[1], 18));
 });
-addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0], CLOCK_AT[1] - 6, CLOCK_AT[0], CLOCK_AT[1] + 6, 44, () => wallClock(CLOCK_AT[0], CLOCK_AT[1], 36, 5.5));
-addItem(PUMPKIN.x0 + PUMPKIN.y0 + 20, PUMPKIN.x0 + 56, PUMPKIN.y0, PUMPKIN.x0 + 92, PUMPKIN.y0, 32, now => {
-  poly(g, quadY(PUMPKIN.y0 + .3, PUMPKIN.x0 + 56, PUMPKIN.x0 + 92, 12, 30), "#141019", FRAME, .6);
-  const pts = []; for (let k = 0; k <= 30; k++) { const x = PUMPKIN.x0 + 58 + k * 1.07, beat = (k + Math.floor(now / 140)) % 30, z = 21 + (beat === 8 ? 5 : beat === 9 ? -4 : beat === 10 ? 2 : 0); pts.push(iso(x, PUMPKIN.y0 + .35, z)); }
+addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0] - 6, 0, CLOCK_AT[0] + 6, 0, 44, () => wallClockY(CLOCK_AT[0], CLOCK_AT[1] + .1, 36, 5.5));
+addItem(B.x0 + B.y0 + 20, B.x0 + 16, B.y0, B.x0 + 64, B.y0, 32, now => {
+  poly(g, quadY(B.y0 + .3, B.x0 + 16, B.x0 + 64, 12, 30), "#141019", FRAME, .6);
+  const pts = []; for (let k = 0; k <= 40; k++) { const x = B.x0 + 18 + k * 1.1, beat = (k + Math.floor(now / 140)) % 40, z = 21 + (beat === 8 ? 5 : beat === 9 ? -4 : beat === 10 ? 2 : 0); pts.push(iso(x, B.y0 + .35, z)); }
   g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.strokeStyle = "#9fe3c8"; g.lineWidth = .5; g.stroke();
-  textOnY(PUMPKIN.y0 + .4, PUMPKIN.x0 + 60, 27, () => { g.fillStyle = "#ee6f6a"; g.font = "400 3px Passenger Sans, Figtree, sans-serif"; g.fillText("plum tv", 0, 0); });
+  textOnY(B.y0 + .4, B.x0 + 20, 27, () => { g.fillStyle = "#ee6f6a"; g.font = "400 3px Passenger Sans, Figtree, sans-serif"; g.fillText("plum tv", 0, 0); });
 });
-addItem(JACKFRUIT.x0 + JACKFRUIT.y0 + 40, JACKFRUIT.x0, JACKFRUIT.y0 + 30, JACKFRUIT.x0, JACKFRUIT.y1 - 16, 32, () => {
-  poly(g, quadX(JACKFRUIT.x0 + .4, JACKFRUIT.y0 + 30, JACKFRUIT.y1 - 16, 10, 30), "#ffffff", FRAME, .6);
+addItem(W10.x0 + W10.y0 + 30, W10.x0, W10.y0 + 14, W10.x0, W10.y1 - 14, 32, () => {
+  poly(g, quadX(W10.x0 + .4, W10.y0 + 14, W10.y1 - 14, 10, 30), "#ffffff", FRAME, .6);
   const r = mulberry(4);
-  for (let k = 0; k < 5; k++) { const y = JACKFRUIT.y1 - 20 - k * 8, h = 3 + r() * 10; poly(g, quadX(JACKFRUIT.x0 + .5, y - 4, y, 13, 13 + h), ["#ee6f6a", "#5b6ee1", "#2f7f57"][k % 3], null); }
-  textOnX(JACKFRUIT.x0 + .5, JACKFRUIT.y1 - 18, 28, () => { g.fillStyle = "#2b2b2e"; g.font = "400 4px Caveat, Figtree, cursive"; g.fillText("SOEB 2026", 0, 0); });
+  for (let k = 0; k < 5; k++) { const y = W10.y1 - 18 - k * 8, h = 3 + r() * 10; poly(g, quadX(W10.x0 + .5, y - 4, y, 13, 13 + h), ["#ee6f6a", "#5b6ee1", "#2f7f57"][k % 3], null); }
+  textOnX(W10.x0 + .5, W10.y1 - 16, 28, () => { g.fillStyle = "#2b2b2e"; g.font = "400 4px Caveat, Figtree, cursive"; g.fillText("SOEB 2026", 0, 0); });
 });
-function wallClock(x, y, z, r) {
-  const pts = []; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; pts.push(iso(x, y + Math.cos(a) * r, z + Math.sin(a) * r)); }
+function wallClockY(x, y, z, r) {
+  const pts = []; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; pts.push(iso(x + Math.cos(a) * r, y, z + Math.sin(a) * r)); }
   poly(g, pts, "#ffffff", FRAME, .8);
   const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, mi = d.getMinutes() / 60 * Math.PI * 2;
-  seg(g, iso(x, y, z), iso(x, y - Math.sin(h) * r * .5, z + Math.cos(h) * r * .5), FRAME, .7);
-  seg(g, iso(x, y, z), iso(x, y - Math.sin(mi) * r * .8, z + Math.cos(mi) * r * .8), FRAME, .45);
+  seg(g, iso(x, y, z), iso(x + Math.sin(h) * r * .5, y, z + Math.cos(h) * r * .5), FRAME, .7);
+  seg(g, iso(x, y, z), iso(x + Math.sin(mi) * r * .8, y, z + Math.cos(mi) * r * .8), FRAME, .45);
 }
 // out-of-office boards pinned to the dividers of four empty desks
 BOARD_DESKS.forEach(d => {
-  const i0 = ITEMS.length;
   addItem(d.x + d.y + .5, d.x - 8, d.y - 8, d.x + 8, d.y + 8, 30, () => {
     const L = d.L;
     poly(g, [iso(...L(-6, 6.3, 25.5)), iso(...L(6, 6.3, 25.5)), iso(...L(6, 6.3, 16.5)), iso(...L(-6, 6.3, 16.5))], "#c98d5e", FRAME, .4);
@@ -3349,9 +3414,8 @@ function frame(now) {
     if (p.life <= 0) { particles.splice(i, 1); continue; }
     g.globalAlpha = Math.min(1, p.life * 1.5); g.fillStyle = p.color; g.fillRect(p.x, p.y, 2, 1.2); g.globalAlpha = 1;
   }
-  // which room you're in
-  const r = ROOMS.find(o => ME.x > o.x0 && ME.x < o.x1 && ME.y > o.y0 && ME.y < o.y1);
-  const zone = r ? `${r.name} · Room ${r.n}` : inRect(ME, RECEPTION) ? "Reception" : inRect(ME, PANTRY) ? "The pantry" : ME.x < pw(298, 0)[0] ? "Office 2" : "Office 1";
+  // which area you're in
+  const zone = zoneAt(ME.x, ME.y);
   if (zone !== roomNow) { roomNow = zone; $("where").textContent = zone; }
   drawMini();
   requestAnimationFrame(frame);
@@ -3387,9 +3451,9 @@ function drawMini() {
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.setTransform(s, 0, 0, s, ox, oy);
   mctx.fillStyle = "#ffffff"; mctx.strokeStyle = "#3a3a3c"; mctx.lineWidth = 1.5 / s * 1.2;
   for (const f of FLOORS) { mctx.beginPath(); f.forEach(([x, y], i) => i ? mctx.lineTo(x, y) : mctx.moveTo(x, y)); mctx.closePath(); mctx.fill(); mctx.stroke(); }
-  mctx.fillStyle = "#dedbd4"; for (const [a, b, c, d] of BARS) { const [x0, y0, x1, y1] = prect(a, b, c, d); mctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
-  mctx.strokeStyle = "#8a8f9c"; mctx.lineWidth = 1 / s; for (const r of ROOMS) mctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
-  mctx.fillStyle = "#f5eee2"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY]) mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (const z of ZONES) { mctx.fillStyle = hexA(z.col, .35); for (const [x0, y0, x1, y1] of z.rects) mctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  mctx.fillStyle = "#f3dfbf"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  mctx.strokeStyle = "#6b6b6e"; mctx.lineWidth = 1 / s; for (const r of ROOMS) mctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
   for (const m of NPCS) { mctx.fillStyle = "#5b6ee1"; mctx.beginPath(); mctx.arc(m.seat.x, m.seat.y, 2.6 / s, 0, 7); mctx.fill(); }
   mctx.fillStyle = "#ee6f6a"; mctx.beginPath(); mctx.arc(ME.x, ME.y, 4 / s, 0, 7); mctx.fill();
   mini._t = { s, ox, oy };
@@ -3399,6 +3463,22 @@ mini.addEventListener("click", e => {
   const x = (px - ox) / s, y = (py - oy) / s;
   if (onFloor(x, y)) walkTo(x, y);
 });
+
+/* ---------- Go to: a list of places, and you walk there ---------- */
+const PLACES = [
+  ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["18P board room", B.x0 + 40, B.y0 + 7],
+  ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => { const [x0, y0, x1, y1] = z.rects[z.rects.length > 1 && z.name === "CS" ? 1 : 0]; return [z.name, (x0 + x1) / 2, y1 + 10]; }),
+  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2, r.y1 + 8])(ROOMS.find(r => r.name === "HR cabin"))],
+];
+$("gotoMenu").innerHTML = PLACES.map(([n], i) => `<button type="button" role="menuitem" data-i="${i}">${n}</button>`).join("");
+function setGoto(open) { $("gotoMenu").hidden = !open; $("gotoBtn").setAttribute("aria-expanded", String(open)); }
+$("gotoBtn").onclick = e => { e.stopPropagation(); setGoto($("gotoMenu").hidden); };
+$("gotoMenu").onclick = e => {
+  const b = e.target.closest("button[data-i]"); if (!b) return;
+  const [name, x, y] = PLACES[+b.dataset.i]; setGoto(false); closeDlg(); closePopups();
+  walkTo(x, y, () => toast(`You're at ${name}`)); toast(`Walking to ${name}`);
+};
+document.addEventListener("click", e => { if (!e.target.closest(".goto")) setGoto(false); });
 
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 // only one popup is open at a time; this closes whichever it is and says whether there was one
