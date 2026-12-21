@@ -422,7 +422,7 @@ const zoneCol = n => (ZONES.find(z => z.name === n) || {}).col || "#b07a4a";
 $("travel").innerHTML = PLACES.map(([n], i) => `<button type="button" data-i="${i}"><i style="background:${zoneCol(n)}"></i>${n}</button>`).join("");
 $("travel").onclick = e => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
-  e.stopPropagation(); travelTo(+b.dataset.i);
+  e.stopPropagation(); setMenu(false); travelTo(+b.dataset.i);
 };
 function travelTo(i) {
   const [name, x, y] = PLACES[i];

@@ -142,6 +142,9 @@ function paneX(x, y0, y1, h, frosted) {
   if (frosted) { poly(g, quadX(x, y0, y1, 9, 15), "rgba(255,255,255,.55)", null); for (let y = y0 + 1.2; y < y1 - .6; y += 2.4) { const p = iso(x, y, 12 + ((y * 7) % 3 - 1)); g.fillStyle = "rgba(120,130,140,.35)"; g.fillRect(p[0] - .35, p[1] - .35, .7, .7); } }
   seg(g, iso(x, y0, h), iso(x, y1, h), FRAME, .7); seg(g, iso(x, y0, 0), iso(x, y1, 0), FRAME, .7);
 }
+// meeting-room partitions: a white wall with a thin dark top edge
+function wallY(y, x0, x1, h) { box(g, x0, y - .7, 0, x1, y + .7, h, { top: "#3a3a3c", left: "#f6f4f0", right: "#ffffff" }, .4); }
+function wallX(x, y0, y1, h) { box(g, x - .7, y0, 0, x + .7, y1, h, { top: "#3a3a3c", left: "#ffffff", right: "#ece9e3" }, .4); }
 // the glass meets at concrete posts, as in the office
 const CONCRETE = { top: "#d9d6d0", left: "#c4c0b8", right: "#b3afa7" };
 const post = (x, y, h) => box(g, x - 1.6, y - 1.6, 0, x + 1.6, y + 1.6, h + .5, CONCRETE, .4);
@@ -160,26 +163,16 @@ function addRoom(r) {
   }
   const d = doorOf(r), h = GH_ROOM;
   const doorY = d.side === "N" || d.side === "S" ? [d.x0, d.x1] : null, doorX = d.side === "W" || d.side === "E" ? [d.y0, d.y1] : null;
-  // back walls (north and west), drawn before what's inside
-  for (const p of glassRun("y", r.y0, r.x0, r.x1, d.side === "N" ? doorY : null)) addItem(p.a + r.y0 - .5, p.a, r.y0, p.b, r.y0, h, () => { p.segs.forEach(([a, b]) => paneY(r.y0, a, b, h, true)); if (p.post) post(p.a, r.y0, h); });
-  for (const p of glassRun("x", r.x0, r.y0, r.y1, d.side === "W" ? doorX : null)) addItem(r.x0 + p.a - .5, r.x0, p.a, r.x0, p.b, h, () => { p.segs.forEach(([a, b]) => paneX(r.x0, a, b, h, true)); if (p.post) post(r.x0, p.a, h); });
-  // front walls (south and east), drawn after
-  for (const p of glassRun("y", r.y1, r.x0, r.x1, d.side === "S" ? doorY : null)) addItem(p.b + r.y1 + .5, p.a, r.y1, p.b, r.y1, h, () => { p.segs.forEach(([a, b]) => paneY(r.y1, a, b, h, true)); if (p.post || p.last) post(p.b, r.y1, h); if (p.post) post(p.a, r.y1, h); });
-  for (const p of glassRun("x", r.x1, r.y0, r.y1, d.side === "E" ? doorX : null)) addItem(r.x1 + p.b + .5, r.x1, p.a, r.x1, p.b, h, () => { p.segs.forEach(([a, b]) => paneX(r.x1, a, b, h, true)); if (p.post || p.last) post(r.x1, p.b, h); if (p.post) post(r.x1, p.a, h); });
-  // the door's own dark frame and the name sign on it, like the office's
-  const sd = d.side === "N" || d.side === "S" ? (d.side === "N" ? r.y0 : r.y1) : (d.side === "W" ? r.x0 : r.x1);
-  const signDepth = d.side === "N" || d.side === "W" ? (d.x0 + d.y0) - .2 : (d.x1 + d.y1) + 1;
-  addItem(signDepth, d.x0, d.y0, d.x1, d.y1, h, () => {
-    if (d.side === "N" || d.side === "S") {
-      post(d.x0, sd, h); post(d.x1, sd, h); seg(g, iso(d.x0, sd, h), iso(d.x1, sd, h), FRAME, 1.4);
-      const sx = d.x1 + 1, sx2 = Math.min(d.x1 + 9, d.side === "N" ? r.x1 - .5 : r.x1 - .5);
-      if (sx2 > sx + 3) { poly(g, quadY(sd + (d.side === "N" ? -.1 : .1), sx, sx2, 21, 26), "#2d2a2c", FRAME, .3); roomLabel(r, iso((sx + sx2) / 2, sd, 23.5)); }
-    } else {
-      post(sd, d.y0, h); post(sd, d.y1, h); seg(g, iso(sd, d.y0, h), iso(sd, d.y1, h), FRAME, 1.4);
-      const sy = d.y1 + 1, sy2 = Math.min(d.y1 + 9, r.y1 - .5);
-      if (sy2 > sy + 3) { poly(g, quadX(sd + (d.side === "W" ? -.1 : .1), sy, sy2, 21, 26), "#2d2a2c", FRAME, .3); roomLabel(r, iso(sd, (sy + sy2) / 2, 23.5)); }
-    }
-  });
+  // plain white partitions: full height at the back (north and west), cut down low at the front so you
+  // can see in, with a concrete post at each back corner and the door as a gap
+  const HB = 28, HF = 7;
+  for (const p of glassRun("y", r.y0, r.x0, r.x1, d.side === "N" ? doorY : null)) addItem(p.a + r.y0 - .5, p.a, r.y0, p.b, r.y0, HB, () => p.segs.forEach(([a, b]) => wallY(r.y0, a, b, HB)));
+  for (const p of glassRun("x", r.x0, r.y0, r.y1, d.side === "W" ? doorX : null)) addItem(r.x0 + p.a - .5, r.x0, p.a, r.x0, p.b, HB, () => p.segs.forEach(([a, b]) => wallX(r.x0, a, b, HB)));
+  for (const p of glassRun("y", r.y1, r.x0, r.x1, d.side === "S" ? doorY : null)) addItem(p.b + r.y1 + .5, p.a, r.y1, p.b, r.y1, HF, () => p.segs.forEach(([a, b]) => wallY(r.y1, a, b, HF)));
+  for (const p of glassRun("x", r.x1, r.y0, r.y1, d.side === "E" ? doorX : null)) addItem(r.x1 + p.b + .5, r.x1, p.a, r.x1, p.b, HF, () => p.segs.forEach(([a, b]) => wallX(r.x1, a, b, HF)));
+  addItem(r.x0 + r.y0, r.x0, r.y0, r.x0, r.y0, HB, () => post(r.x0, r.y0, HB));
+  addItem(r.x1 + r.y0 - .4, r.x1, r.y0, r.x1, r.y0, HB, () => post(r.x1, r.y0, HB));
+  addItem(r.x0 + r.y1 - .4, r.x0, r.y1, r.x0, r.y1, HB, () => post(r.x0, r.y1, HB));
   // a table and chairs inside, sized to the room
   const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.kind === "booth" || Math.min(w, dd) < 34) {

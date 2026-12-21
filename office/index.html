@@ -466,16 +466,15 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
 .chip svg { width: 16px; height: 16px; flex: none; }
 .chip b { font-weight: 400 !important; color: #d6545a; }
 .where { background: #fffbe9; }
-.travel { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); right: calc(max(16px, env(safe-area-inset-right, 0px)) + 200px); bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 8px; }
-.travel .tl { flex: none; font: 400 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: #6b6b6e; }
-.tlist { display: flex; gap: 8px; overflow-x: auto; padding: 2px 6px 8px 2px; scrollbar-width: thin; }
-.tlist button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1 var(--font-label); cursor: pointer; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; }
+.menu .travel { display: grid; gap: 8px; }
+.menu .travel h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.tlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tlist button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1.2 var(--font-label); text-align: left; cursor: pointer; }
 .tlist button i { width: 9px; height: 9px; flex: none; }
-.tlist button:hover { background: #f3f7fb; }
+.tlist button:hover, .tlist button:focus-visible { background: #f3f7fb; outline: none; }
 .tlist button[aria-current="true"] { background: #fffbe9; }
 .fade { position: fixed; inset: 0; z-index: 4; background: #f1ede6; pointer-events: none; animation: fadeOut .45s ease-out forwards; }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
-@media (max-width: 640px) { .travel { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 52px); } .travel .tl { display: none; } }
 .goto { position: relative; }
 .goto .btn { display: inline-flex; align-items: center; gap: 8px; }
 .goto .btn svg { width: 13px; height: 13px; fill: currentColor; }
@@ -558,7 +557,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
       <kbd>Space</kbd><span>Talk to someone, or look at something</span></span>
       <span class="touch-only"><kbd>Tap</kbd><span>Tap the floor to walk there</span>
       <kbd>Tap</kbd><span>Tap someone to talk, or something to look at it</span></span>
-      <kbd>Go to</kbd><span>Jump straight to any area from the bar at the bottom, or tap the map in the corner to walk there</span>
+      <kbd>Menu</kbd><span>Jump straight to any area from Go to in the menu, or tap the map in the corner to walk there</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -571,6 +570,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
       <h1>Plum <em>Office</em></h1>
       <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
     </div>
+    <nav class="travel" aria-label="Go to a place"><h3>Go to</h3><div class="tlist" id="travel"></div></nav>
     <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
     <div class="transport">
       <button class="btn" id="helpBtn" type="button">How to play</button>
@@ -581,7 +581,6 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
     <span class="keys"><kbd>Arrows</kbd> or <kbd>WASD</kbd> walk · <kbd>Space</kbd> talk or look · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>0</kbd> reset zoom · <kbd>Esc</kbd> close</span>
   </footer>
 </aside>
-<nav class="travel" aria-label="Fast travel"><span class="tl">Go to</span><div class="tlist" id="travel"></div></nav>
 <div class="fade" id="fade" hidden></div>
 <div class="poplayer" id="poplayer"></div>
 <div class="zoomer" role="group" aria-label="Zoom">
@@ -2857,6 +2856,9 @@ function paneX(x, y0, y1, h, frosted) {
   if (frosted) { poly(g, quadX(x, y0, y1, 9, 15), "rgba(255,255,255,.55)", null); for (let y = y0 + 1.2; y < y1 - .6; y += 2.4) { const p = iso(x, y, 12 + ((y * 7) % 3 - 1)); g.fillStyle = "rgba(120,130,140,.35)"; g.fillRect(p[0] - .35, p[1] - .35, .7, .7); } }
   seg(g, iso(x, y0, h), iso(x, y1, h), FRAME, .7); seg(g, iso(x, y0, 0), iso(x, y1, 0), FRAME, .7);
 }
+// meeting-room partitions: a white wall with a thin dark top edge
+function wallY(y, x0, x1, h) { box(g, x0, y - .7, 0, x1, y + .7, h, { top: "#3a3a3c", left: "#f6f4f0", right: "#ffffff" }, .4); }
+function wallX(x, y0, y1, h) { box(g, x - .7, y0, 0, x + .7, y1, h, { top: "#3a3a3c", left: "#ffffff", right: "#ece9e3" }, .4); }
 // the glass meets at concrete posts, as in the office
 const CONCRETE = { top: "#d9d6d0", left: "#c4c0b8", right: "#b3afa7" };
 const post = (x, y, h) => box(g, x - 1.6, y - 1.6, 0, x + 1.6, y + 1.6, h + .5, CONCRETE, .4);
@@ -2875,26 +2877,16 @@ function addRoom(r) {
   }
   const d = doorOf(r), h = GH_ROOM;
   const doorY = d.side === "N" || d.side === "S" ? [d.x0, d.x1] : null, doorX = d.side === "W" || d.side === "E" ? [d.y0, d.y1] : null;
-  // back walls (north and west), drawn before what's inside
-  for (const p of glassRun("y", r.y0, r.x0, r.x1, d.side === "N" ? doorY : null)) addItem(p.a + r.y0 - .5, p.a, r.y0, p.b, r.y0, h, () => { p.segs.forEach(([a, b]) => paneY(r.y0, a, b, h, true)); if (p.post) post(p.a, r.y0, h); });
-  for (const p of glassRun("x", r.x0, r.y0, r.y1, d.side === "W" ? doorX : null)) addItem(r.x0 + p.a - .5, r.x0, p.a, r.x0, p.b, h, () => { p.segs.forEach(([a, b]) => paneX(r.x0, a, b, h, true)); if (p.post) post(r.x0, p.a, h); });
-  // front walls (south and east), drawn after
-  for (const p of glassRun("y", r.y1, r.x0, r.x1, d.side === "S" ? doorY : null)) addItem(p.b + r.y1 + .5, p.a, r.y1, p.b, r.y1, h, () => { p.segs.forEach(([a, b]) => paneY(r.y1, a, b, h, true)); if (p.post || p.last) post(p.b, r.y1, h); if (p.post) post(p.a, r.y1, h); });
-  for (const p of glassRun("x", r.x1, r.y0, r.y1, d.side === "E" ? doorX : null)) addItem(r.x1 + p.b + .5, r.x1, p.a, r.x1, p.b, h, () => { p.segs.forEach(([a, b]) => paneX(r.x1, a, b, h, true)); if (p.post || p.last) post(r.x1, p.b, h); if (p.post) post(r.x1, p.a, h); });
-  // the door's own dark frame and the name sign on it, like the office's
-  const sd = d.side === "N" || d.side === "S" ? (d.side === "N" ? r.y0 : r.y1) : (d.side === "W" ? r.x0 : r.x1);
-  const signDepth = d.side === "N" || d.side === "W" ? (d.x0 + d.y0) - .2 : (d.x1 + d.y1) + 1;
-  addItem(signDepth, d.x0, d.y0, d.x1, d.y1, h, () => {
-    if (d.side === "N" || d.side === "S") {
-      post(d.x0, sd, h); post(d.x1, sd, h); seg(g, iso(d.x0, sd, h), iso(d.x1, sd, h), FRAME, 1.4);
-      const sx = d.x1 + 1, sx2 = Math.min(d.x1 + 9, d.side === "N" ? r.x1 - .5 : r.x1 - .5);
-      if (sx2 > sx + 3) { poly(g, quadY(sd + (d.side === "N" ? -.1 : .1), sx, sx2, 21, 26), "#2d2a2c", FRAME, .3); roomLabel(r, iso((sx + sx2) / 2, sd, 23.5)); }
-    } else {
-      post(sd, d.y0, h); post(sd, d.y1, h); seg(g, iso(sd, d.y0, h), iso(sd, d.y1, h), FRAME, 1.4);
-      const sy = d.y1 + 1, sy2 = Math.min(d.y1 + 9, r.y1 - .5);
-      if (sy2 > sy + 3) { poly(g, quadX(sd + (d.side === "W" ? -.1 : .1), sy, sy2, 21, 26), "#2d2a2c", FRAME, .3); roomLabel(r, iso(sd, (sy + sy2) / 2, 23.5)); }
-    }
-  });
+  // plain white partitions: full height at the back (north and west), cut down low at the front so you
+  // can see in, with a concrete post at each back corner and the door as a gap
+  const HB = 28, HF = 7;
+  for (const p of glassRun("y", r.y0, r.x0, r.x1, d.side === "N" ? doorY : null)) addItem(p.a + r.y0 - .5, p.a, r.y0, p.b, r.y0, HB, () => p.segs.forEach(([a, b]) => wallY(r.y0, a, b, HB)));
+  for (const p of glassRun("x", r.x0, r.y0, r.y1, d.side === "W" ? doorX : null)) addItem(r.x0 + p.a - .5, r.x0, p.a, r.x0, p.b, HB, () => p.segs.forEach(([a, b]) => wallX(r.x0, a, b, HB)));
+  for (const p of glassRun("y", r.y1, r.x0, r.x1, d.side === "S" ? doorY : null)) addItem(p.b + r.y1 + .5, p.a, r.y1, p.b, r.y1, HF, () => p.segs.forEach(([a, b]) => wallY(r.y1, a, b, HF)));
+  for (const p of glassRun("x", r.x1, r.y0, r.y1, d.side === "E" ? doorX : null)) addItem(r.x1 + p.b + .5, r.x1, p.a, r.x1, p.b, HF, () => p.segs.forEach(([a, b]) => wallX(r.x1, a, b, HF)));
+  addItem(r.x0 + r.y0, r.x0, r.y0, r.x0, r.y0, HB, () => post(r.x0, r.y0, HB));
+  addItem(r.x1 + r.y0 - .4, r.x1, r.y0, r.x1, r.y0, HB, () => post(r.x1, r.y0, HB));
+  addItem(r.x0 + r.y1 - .4, r.x0, r.y1, r.x0, r.y1, HB, () => post(r.x0, r.y1, HB));
   // a table and chairs inside, sized to the room
   const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.kind === "booth" || Math.min(w, dd) < 34) {
@@ -3527,7 +3519,7 @@ const zoneCol = n => (ZONES.find(z => z.name === n) || {}).col || "#b07a4a";
 $("travel").innerHTML = PLACES.map(([n], i) => `<button type="button" data-i="${i}"><i style="background:${zoneCol(n)}"></i>${n}</button>`).join("");
 $("travel").onclick = e => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
-  e.stopPropagation(); travelTo(+b.dataset.i);
+  e.stopPropagation(); setMenu(false); travelTo(+b.dataset.i);
 };
 function travelTo(i) {
   const [name, x, y] = PLACES[i];

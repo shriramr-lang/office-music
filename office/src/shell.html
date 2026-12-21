@@ -21,16 +21,15 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
 .chip svg { width: 16px; height: 16px; flex: none; }
 .chip b { font-weight: 400 !important; color: #d6545a; }
 .where { background: #fffbe9; }
-.travel { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); right: calc(max(16px, env(safe-area-inset-right, 0px)) + 200px); bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 8px; }
-.travel .tl { flex: none; font: 400 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: #6b6b6e; }
-.tlist { display: flex; gap: 8px; overflow-x: auto; padding: 2px 6px 8px 2px; scrollbar-width: thin; }
-.tlist button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1 var(--font-label); cursor: pointer; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; }
+.menu .travel { display: grid; gap: 8px; }
+.menu .travel h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.tlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tlist button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1.2 var(--font-label); text-align: left; cursor: pointer; }
 .tlist button i { width: 9px; height: 9px; flex: none; }
-.tlist button:hover { background: #f3f7fb; }
+.tlist button:hover, .tlist button:focus-visible { background: #f3f7fb; outline: none; }
 .tlist button[aria-current="true"] { background: #fffbe9; }
 .fade { position: fixed; inset: 0; z-index: 4; background: #f1ede6; pointer-events: none; animation: fadeOut .45s ease-out forwards; }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
-@media (max-width: 640px) { .travel { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 52px); } .travel .tl { display: none; } }
 .goto { position: relative; }
 .goto .btn { display: inline-flex; align-items: center; gap: 8px; }
 .goto .btn svg { width: 13px; height: 13px; fill: currentColor; }
@@ -113,7 +112,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
       <kbd>Space</kbd><span>Talk to someone, or look at something</span></span>
       <span class="touch-only"><kbd>Tap</kbd><span>Tap the floor to walk there</span>
       <kbd>Tap</kbd><span>Tap someone to talk, or something to look at it</span></span>
-      <kbd>Go to</kbd><span>Jump straight to any area from the bar at the bottom, or tap the map in the corner to walk there</span>
+      <kbd>Menu</kbd><span>Jump straight to any area from Go to in the menu, or tap the map in the corner to walk there</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -126,6 +125,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
       <h1>Plum <em>Office</em></h1>
       <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
     </div>
+    <nav class="travel" aria-label="Go to a place"><h3>Go to</h3><div class="tlist" id="travel"></div></nav>
     <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
     <div class="transport">
       <button class="btn" id="helpBtn" type="button">How to play</button>
@@ -136,7 +136,6 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
     <span class="keys"><kbd>Arrows</kbd> or <kbd>WASD</kbd> walk · <kbd>Space</kbd> talk or look · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>0</kbd> reset zoom · <kbd>Esc</kbd> close</span>
   </footer>
 </aside>
-<nav class="travel" aria-label="Fast travel"><span class="tl">Go to</span><div class="tlist" id="travel"></div></nav>
 <div class="fade" id="fade" hidden></div>
 <div class="poplayer" id="poplayer"></div>
 <div class="zoomer" role="group" aria-label="Zoom">
