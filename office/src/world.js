@@ -32,28 +32,28 @@ const ROOMS = [
   // the column of standing booths and the meeting room on the left
   ["Standing booth", 437, 445, 470, 474, "E", "booth"], ["Standing booth", 437, 474, 470, 503, "E", "booth"], ["Standing booth", 437, 503, 470, 532, "E", "booth"], ["Standing booth", 437, 532, 470, 561, "E", "booth"],
   ["4P meeting room", 387, 552, 437, 600, "E", "meet"],
-  // EPD's booths
+  // engineering's booths
   ["Standing booth", 797, 720, 830, 752, "E", "booth"], ["Standing booth", 797, 752, 830, 784, "E", "booth"],
 ].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, x0, y0, x1, y1, door, kind }; });
 
 // each team's area, coloured as on the layout, with a few pods of desks to suggest it
 const ZONES = [
   { name: "CS", col: "#e8457d", rects: [[560, 40, 845, 95]], pods: [[620, 66], [720, 66], [800, 66]] },
-  { name: "Rollover + BDR", col: "#6b4fe0", rects: [[600, 105, 770, 215]], pods: [[640, 140], [715, 185]] },
-  { name: "Non EB", col: "#3fb950", rects: [[755, 232, 875, 298]], pods: [[815, 265]] },
-  { name: "Fresh + BDR", col: "#d9b81e", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
+  { name: "Sales", col: "#6b4fe0", rects: [[600, 105, 770, 215]], pods: [[640, 140], [715, 185]] },
+  { name: "Plum Business", col: "#3fb950", rects: [[755, 232, 875, 298]], pods: [[815, 265]] },
+  { name: "Sales", col: "#6b4fe0", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
   { name: "Collab", col: "#c7b04a", rects: [[838, 105, 884, 200]], pods: [], collab: true },
-  { name: "Ent Sales", col: "#d93ad0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
+  { name: "Sales", col: "#6b4fe0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
   { name: "Abhishek & Jose", col: "#3fb950", rects: [[938, 270, 988, 298]], pods: [], small: true },
   { name: "CS", col: "#e8457d", rects: [[592, 305, 893, 395], [790, 415, 868, 600]], pods: [[650, 350], [745, 350], [840, 350], [828, 470], [828, 555]] },
   { name: "Collab / deep work", col: "#9aa0a6", rects: [[895, 305, 988, 395]], pods: [], collab: true },
   { name: "Insurance Partnerships", col: "#3fb950", rects: [[885, 418, 985, 452]], pods: [[935, 436]] },
-  { name: "ENT AM", col: "#2ea043", rects: [[885, 455, 985, 563]], pods: [[915, 485], [955, 535]] },
+  { name: "Account managers", col: "#2ea043", rects: [[885, 455, 985, 563]], pods: [[915, 485], [955, 535]] },
   { name: "Marketing", col: "#2b2b2e", rects: [[885, 565, 985, 600], [905, 640, 962, 700]], pods: [[935, 582], [935, 670]] },
-  { name: "Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
-  { name: "SMB & MM", col: "#8b1a1a", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
-  { name: "H&W", col: "#2bb7da", rects: [[755, 625, 902, 700]], pods: [[790, 662], [865, 662]] },
-  { name: "EPD", col: "#f29b17", rects: [[685, 625, 750, 700], [840, 717, 962, 855]], pods: [[717, 662], [900, 760], [900, 830]] },
+  { name: "Plum Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
+  { name: "Account managers", col: "#2ea043", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
+  { name: "Health & Wellness", col: "#2bb7da", rects: [[755, 625, 902, 700]], pods: [[790, 662], [865, 662]] },
+  { name: "Engineering, Product & Design", col: "#f29b17", rects: [[685, 625, 750, 700], [840, 717, 962, 855]], pods: [[717, 662], [900, 760], [900, 830]] },
 ].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
 // big concrete columns, where the layout has them
 const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
@@ -62,7 +62,7 @@ for (let i = PILLARS.length - 1; i >= 0; i--) { const p = PILLARS[i]; if (ROOMS.
 
 // desks: pods of four, two each side of a low divider
 const DESKS = [];
-ZONES.forEach((z, zi) => z.pods.slice(0, z.name === "CS" || z.name === "EPD" ? 3 : 2).forEach(([a, b], pi) => {
+ZONES.forEach((z, zi) => z.pods.slice(0, z.name === "CS" || z.name === "Engineering, Product & Design" ? 3 : 2).forEach(([a, b], pi) => {
   let [cx, cy] = pw(a, b);
   // keep pods clear of the columns: slide along the row, away from the column
   for (const [px, py] of PILLARS) if (Math.abs(px - cx) < 40 && Math.abs(py - cy) < 22) cx = px + (cx >= px ? 40 : -40);

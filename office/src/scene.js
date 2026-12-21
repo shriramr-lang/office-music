@@ -18,7 +18,7 @@ function drawFloors(view) {
   // room floors a touch cooler than the passage
   for (const r of ROOMS) poly(g, floorRect(r.x0, r.y0, r.x1, r.y1), r.kind === "solid" ? "#d6d3cd" : "#e3e6e8", null);
   // names on the floor: each team's area, big; each room, small
-  for (const z of ZONES) if (!z.small && z.labelAt) { const [x0, , x1] = z.rects[0]; floorText(z.name, ...z.labelAt, Math.min(9, (x1 - x0) / (z.name.length * .62)), z.col); }
+  for (const z of ZONES) if (!z.small && z.labelAt) { const [x0, , x1] = z.labelRect || z.rects[0]; floorText(z.name, ...z.labelAt, Math.min(9, (x1 - x0 - 6) / (z.name.length * .62)), z.col); }
   for (const r of ROOMS) if (r.x1 - r.x0 > 38) floorText(r.name, (r.x0 + r.x1) / 2, r.y1 - 6, 3.4, "#6b6b6e");
   floorText("Reception", (RECEPTION[0] + RECEPTION[2]) / 2 + 14, RECEPTION[3] - 10, 6, "#b07a4a");
   floorText("Pantry", (PANTRY[0] + PANTRY[2]) / 2, PANTRY[3] - 6, 6, "#b07a4a");

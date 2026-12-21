@@ -7,16 +7,16 @@ const COPIER_AT = pw(447, 576);
 // the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [
   { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
-  { name: "Krtin", team: "EPD", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
-  { name: "Ruhani", team: "H&W", spot: [PX0w + 72, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
-  { name: "Tavish", team: "Ent Sales", spot: [...pw(925, 330), "S"], act: "explain" },
-  { name: "Trayi", team: "Personal", copier: true, act: "copier", hat: "santa" },
-  { name: "Ganapathi", team: "EPD", desk: [790, 662], act: "typing" },
+  { name: "Krtin", team: "Engineering, Product & Design", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
+  { name: "Ruhani", team: "Health & Wellness", spot: [PX0w + 72, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
+  { name: "Tavish", team: "Sales", spot: [...pw(925, 330), "S"], act: "explain" },
+  { name: "Trayi", team: "Plum Personal", copier: true, act: "copier", hat: "santa" },
+  { name: "Ganapathi", team: "Engineering, Product & Design", desk: [790, 662], act: "typing" },
   { name: "Akanksha", team: "CS", desk: [650, 350], act: "typing", hat: "santa" },
-  { name: "Rhea", team: "ENT AM", desk: [915, 485], act: "cough", hat: "antlers" },
-  { name: "Sathvik", team: "Rollover + BDR", desk: [640, 140], act: "cough" },
+  { name: "Rhea", team: "Account managers", desk: [915, 485], act: "cough", hat: "antlers" },
+  { name: "Sathvik", team: "Sales", desk: [640, 140], act: "cough" },
   { name: "Ashmita", team: "Marketing", desk: [935, 582], act: "stamp" },
-  { name: "Shriram", team: "Fresh + BDR", desk: [935, 125], act: "stamp", hat: "santa" },
+  { name: "Shriram", team: "Sales", desk: [935, 125], act: "stamp", hat: "santa" },
   { name: "Avani", team: "Insurance Partnerships", desk: [935, 436], act: "typing" },
 ];
 const leaderOf = zone => LEADERS.find(l => l.zone === zone);
@@ -200,7 +200,9 @@ DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30
 buildPlants();
 buildGrid();
 // each team's name goes in the most open part of its area, which is also where fast travel puts you
-ZONES.forEach(z => { const avoid = [...DESKS.filter(d => d.zone === z).map(d => [d.x, d.y]), ...PILLARS, ...FURNITURE.map(f => [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2])]; z.labelAt = openSpot(z.rects[0], avoid.length ? avoid : [[-999, -999]]); });
+ZONES.forEach(z => { const avoid = [...DESKS.filter(d => d.zone === z).map(d => [d.x, d.y]), ...PILLARS, ...FURNITURE.map(f => [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2])]; // the label goes on the zone's widest part, centred across it so long names fit
+  z.labelRect = [...z.rects].sort((a, b) => (b[2] - b[0]) - (a[2] - a[0]))[0];
+  z.labelAt = openSpot(z.labelRect, avoid.length ? avoid : [[-999, -999]]); z.labelAt[0] = (z.labelRect[0] + z.labelRect[2]) / 2; });
 // the shelf, print and clock sit against walls you stand in front of; make sure their stand spots are free
 EGGS.forEach(e => { if (!canStand(...e.stand)) { const i = nearestFree(...e.stand); if (i >= 0) e.stand = [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2]; } });
 NPCS.forEach(m => { if (!canStand(...m.stand)) { const i = nearestFree(...m.stand); if (i >= 0) m.stand = [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2]; } });
