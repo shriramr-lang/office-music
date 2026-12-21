@@ -1,62 +1,74 @@
-/* ---------- The world: Plum's office, from the meeting-spaces floor plan ----------
-   Everything is placed in the floor plan's own pixels and scaled by PS, which puts the plan's desk
-   rows at the size of the furniture. x runs right along the plan, y down it, z up. */
-const PS = 1.2, PX0 = 60, PY0 = 55;
+/* ---------- The world: Plum's office, from the February 2026 layout ----------
+   Everything is placed in the layout's own page coordinates and scaled by PS. The office is the north
+   wing (pantry, cabins, Rollover and Fresh BDR desks) above the main floor (reception, the meeting-room
+   block, the board room, the pantry and each team's area). Desks are suggested, not counted: a few
+   pods per team, enough to read as that team's area. x runs right along the plan, y down it, z up. */
+const PS = 1.2, PX0 = 387, PY0 = 35;
 const pw = (x, y) => [(x - PX0) * PS, (y - PY0) * PS];
 const prect = (x0, y0, x1, y1) => { const [a, b] = pw(x0, y0), [c, d] = pw(x1, y1); return [a, b, c, d]; };
-const WX = 972, WY = 804;
+const WX = 724, WY = 987;
 
-// the two floors; Office 1 has a light well cut from its right side and the pantry up top
-const OFFICE1 = [[298, 107], [628, 107], [628, 55], [870, 55], [870, 298], [743, 298], [743, 628], [870, 628], [870, 725], [298, 725]].map(p => pw(...p));
-const OFFICE2 = [[62, 107], [298, 107], [298, 555], [62, 555]].map(p => pw(...p));
-const FLOORS = [OFFICE1, OFFICE2];
-// the marble at reception and in the pantry; the rest is carpet
-const RECEPTION = prect(298, 627, 373, 725), PANTRY = prect(628, 55, 870, 107);
+// the floor: one outline, the north wing on top of the main floor, the core (lifts, stairs, AHU) cut out
+const FLOOR = [[490, 35], [990, 35], [990, 640], [965, 640], [965, 857], [797, 857], [797, 717], [490, 717], [490, 857], [387, 857], [387, 550], [437, 550], [437, 440], [450, 440], [450, 415], [387, 415], [387, 300], [490, 300]].map(p => pw(...p));
+const FLOORS = [FLOOR];
+const RECEPTION = prect(387, 302, 450, 395), PANTRY = prect(690, 550, 770, 605), NPANTRY = prect(490, 38, 565, 77), NRECEPTION = prect(490, 215, 547, 300);
 
-// meeting rooms from the plan's key: number, name, rectangle and the side the door is on
+/* Rooms: glass with concrete pillars, a door on one side. kind: meet (table and chairs), booth (a
+   phone booth), cabin (a desk), odc (a team room with desks), solid (a closed room you can't enter). */
 const ROOMS = [
-  [34, "Fig", 62, 130, 115, 187, "E"], [33, "Berry", 62, 187, 115, 224, "E"],
-  [28, "Watermelon", 245, 323, 298, 400, "W"], [29, "Papaya", 245, 400, 298, 446, "W"], [30, "Acorn", 245, 461, 298, 501, "W"],
-  [32, "Cashew", 152, 503, 190, 555, "N"], [31, "Olive", 190, 503, 226, 555, "N"],
-  [17, "Chamomile", 298, 516, 337, 570, "E"], [16, "Chia A", 337, 540, 363, 570, "N"], [15, "Chia B", 363, 540, 390, 570, "N"],
-  [13, "Almond", 298, 570, 352, 627, "S"], [14, "Walnut", 352, 570, 390, 627, "S"], [18, "Avocado", 373, 663, 411, 723, "N"],
-  [10, "Sesame C", 413, 538, 452, 566, "W"], [11, "Sesame B", 413, 566, 452, 592, "W"], [12, "Sesame A", 413, 592, 452, 619, "W"],
-  [4, "Orange", 413, 330, 465, 382, "N"], [6, "Kale", 465, 330, 498, 382, "N"], [3, "Jackfruit", 498, 330, 551, 414, "N"],
-  [7, "Sesame D", 413, 382, 446, 414, "W"], [5, "Spinach", 446, 382, 498, 414, "S"],
-  [2, "Blueberry", 413, 437, 461, 510, "N"], [1, "Pumpkin", 461, 437, 615, 510, "N"], [8, "Flax G", 615, 437, 643, 467, "E"], [9, "Flax F", 615, 467, 643, 495, "E"],
-  [19, "Flax A", 462, 642, 490, 676, "N"], [20, "Flax B", 490, 642, 518, 676, "N"], [21, "Flax C", 518, 642, 546, 676, "N"], [22, "Flax D", 546, 642, 573, 676, "N"], [23, "Flax E", 573, 642, 601, 676, "N"],
-  [24, "Brocolli", 551, 676, 601, 723, "E"],
-  [25, "Sesame E", 743, 263, 770, 298, "N"], [26, "Sesame F", 770, 263, 797, 298, "N"], [27, "Sesame G", 797, 263, 825, 298, "N"],
-].map(([n, name, a, b, c, d, door]) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n, name, x0, y0, x1, y1, door }; });
+  // north wing
+  ["Server room", 490, 100, 547, 140, "E", "solid"], ["Manager cabin", 490, 140, 547, 175, "E", "cabin"], ["4P meeting room", 490, 175, 547, 215, "E", "meet"],
+  ["4P meeting room", 549, 240, 592, 298, "N", "meet"], ["6P meeting room", 610, 240, 662, 298, "N", "meet"], ["10P meeting room", 662, 240, 745, 298, "N", "meet"],
+  ["4P meeting room", 857, 40, 900, 88, "S", "meet"], ["HR cabin", 900, 40, 985, 88, "S", "cabin"],
+  // main floor, by reception
+  ["2P meeting room", 387, 395, 450, 415, "N", "meet"], ["6P meeting room", 488, 305, 540, 355, "E", "meet"], ["2P meeting room", 488, 355, 540, 395, "E", "meet"],
+  // the meeting-room block below the long passage
+  ["Phone booth", 490, 412, 517, 445, "S", "booth"], ["Phone booth", 517, 412, 543, 445, "S", "booth"], ["Phone booth", 543, 412, 570, 445, "S", "booth"],
+  ["Store room", 570, 412, 600, 445, "S", "solid"], ["4P meeting room", 600, 412, 652, 455, "S", "meet"],
+  ["10P ODC 02", 490, 448, 597, 500, "W", "odc"], ["11P ODC 01", 490, 500, 597, 555, "W", "odc"],
+  ["18P board room", 600, 460, 667, 610, "E", "meet"],
+  ["Standing booth", 667, 412, 700, 445, "S", "booth"], ["4P meeting room", 700, 412, 765, 450, "S", "meet"],
+  ["2P meeting room", 667, 455, 715, 500, "W", "meet"], ["2P meeting room", 715, 455, 767, 500, "E", "meet"], ["8P meeting room", 667, 500, 767, 548, "E", "meet"],
+  // the column of standing booths and the meeting room on the left
+  ["Standing booth", 437, 445, 470, 474, "E", "booth"], ["Standing booth", 437, 474, 470, 503, "E", "booth"], ["Standing booth", 437, 503, 470, 532, "E", "booth"], ["Standing booth", 437, 532, 470, 561, "E", "booth"],
+  ["4P meeting room", 387, 552, 437, 600, "E", "meet"],
+  // EPD's booths
+  ["Standing booth", 797, 720, 830, 752, "E", "booth"], ["Standing booth", 797, 752, 830, 784, "E", "booth"],
+].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, x0, y0, x1, y1, door, kind }; });
 
-// the grey bars on the plan are rows of desks, back to back
-const BARS = [
-  // Office 2
-  [130, 107, 141, 195], [158, 107, 175, 195], [200, 107, 218, 182], [248, 145, 266, 182], [280, 107, 297, 142],
-  [62, 270, 115, 290], [141, 270, 224, 290], [62, 312, 115, 330], [141, 312, 224, 330], [62, 352, 115, 370], [141, 352, 224, 370],
-  [62, 393, 115, 411], [141, 393, 224, 411], [62, 433, 115, 451], [141, 433, 224, 451], [62, 475, 115, 487], [141, 475, 224, 485],
-  [244, 200, 297, 212], [244, 230, 297, 250], [244, 270, 297, 290], [244, 303, 297, 322],
-  // Office 1, the column down the left
-  [300, 188, 381, 199], [300, 225, 381, 246], [300, 270, 381, 290], [300, 318, 381, 338], [300, 364, 381, 385], [300, 410, 381, 431], [300, 457, 381, 478],
-  // the middle
-  [413, 230, 422, 305], [450, 230, 470, 305], [493, 230, 515, 305], [438, 160, 461, 207], [484, 107, 505, 178], [530, 107, 552, 178], [578, 107, 600, 178],
-  // the right
-  [630, 128, 708, 140], [630, 171, 708, 193], [630, 218, 708, 240], [630, 265, 708, 287], [645, 312, 708, 334], [645, 360, 708, 380], [645, 452, 708, 474],
-  [725, 132, 738, 243], [763, 143, 786, 243], [809, 148, 832, 243],
-  [600, 528, 622, 620], [646, 528, 668, 620], [693, 500, 708, 620],
-  [664, 648, 685, 723], [709, 648, 730, 723], [758, 648, 779, 723], [806, 648, 827, 723],
-];
-// desks along each bar: pairs facing each other across the bar, 32 wide
+// each team's area, coloured as on the layout, with a few pods of desks to suggest it
+const ZONES = [
+  { name: "CS", col: "#e8457d", rects: [[560, 40, 845, 95]], pods: [[620, 66], [720, 66], [800, 66]] },
+  { name: "Rollover + BDR", col: "#6b4fe0", rects: [[600, 105, 770, 215], [755, 232, 875, 298]], pods: [[640, 140], [715, 185], [810, 265]] },
+  { name: "Fresh + BDR", col: "#d9b81e", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
+  { name: "Collab", col: "#c7b04a", rects: [[838, 105, 884, 200]], pods: [], collab: true },
+  { name: "Ent Sales", col: "#d93ad0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
+  { name: "Abhishek & Jose", col: "#3fb950", rects: [[938, 270, 988, 298]], pods: [], small: true },
+  { name: "CS", col: "#e8457d", rects: [[592, 305, 893, 395], [790, 415, 868, 600]], pods: [[650, 350], [745, 350], [840, 350], [828, 470], [828, 555]] },
+  { name: "Collab / deep work", col: "#9aa0a6", rects: [[895, 305, 988, 395]], pods: [], collab: true },
+  { name: "Insurance Partnerships", col: "#3fb950", rects: [[885, 418, 985, 452]], pods: [[935, 436]] },
+  { name: "ENT AM", col: "#2ea043", rects: [[885, 455, 985, 563]], pods: [[915, 485], [955, 535]] },
+  { name: "Marketing", col: "#2b2b2e", rects: [[885, 565, 985, 600], [905, 640, 962, 700]], pods: [[935, 582], [935, 670]] },
+  { name: "Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
+  { name: "SMB & MM", col: "#8b1a1a", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
+  { name: "Non EB", col: "#3fb950", rects: [[600, 625, 665, 700]], pods: [[632, 662]] },
+  { name: "H&W", col: "#2bb7da", rects: [[685, 625, 750, 700]], pods: [[717, 662]] },
+  { name: "EPD", col: "#f29b17", rects: [[755, 625, 902, 700], [840, 717, 962, 855]], pods: [[790, 662], [865, 662], [900, 760], [900, 830]] },
+].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
+// big concrete columns, where the layout has them
+const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
+
+// desks: pods of four, two each side of a low divider
 const DESKS = [];
-BARS.forEach(([a, b, c, d], bi) => {
-  const [x0, y0, x1, y1] = prect(a, b, c, d), horiz = x1 - x0 >= y1 - y0;
-  const len = horiz ? x1 - x0 : y1 - y0, n = Math.max(1, Math.round(len / 32)), w = len / n, mid = horiz ? (y0 + y1) / 2 : (x0 + x1) / 2;
-  for (let i = 0; i < n; i++) {
-    const along = (horiz ? x0 : y0) + w * (i + .5);
-    const pair = horiz ? [[along, mid - 7, "S"], [along, mid + 7, "N"]] : [[mid - 7, along, "E"], [mid + 7, along, "W"]];
-    pair.forEach(([x, y, f], k) => DESKS.push({ x, y, f, w: Math.min(32, w - 1), bar: bi, i, back: k === 0, L: deskSpace(x, y, f) }));
+ZONES.forEach((z, zi) => z.pods.forEach(([a, b], pi) => {
+  const [cx, cy] = pw(a, b);
+  for (const [u, f, back] of [[-14, "S", true], [14, "S", true], [-14, "N", false], [14, "N", false]]) {
+    const y = f === "S" ? cy - 7 : cy + 7;
+    DESKS.push({ x: cx + u, y, f, w: 27, bar: zi, i: pi, back, zone: z, L: deskSpace(cx + u, y, f) });
   }
-});
+}));
+// the north wing's Abhishek & Jose share a pair of desks
+{ const [cx, cy] = pw(963, 287); for (const u of [-14, 14]) DESKS.push({ x: cx + u, y: cy - 7, f: "S", w: 27, bar: 5, i: 0, back: true, zone: ZONES[5], L: deskSpace(cx + u, cy - 7, "S") }); }
 DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, -15); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
@@ -85,24 +97,22 @@ function buildGrid() {
     // a cell counts as floor only when its whole area is inside, so you can't brush through a wall
     blocked[gy * GW + gx] = [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].every(([a, b]) => onFloor(x + a, y + b)) ? 0 : 1;
   }
-  // the wall between the two offices, open only at the passage
-  const [dx] = pw(298, 0), [, p0] = pw(0, 155), [, p1] = pw(0, 185), [, top] = pw(0, 107), [, bot] = pw(0, 555);
-  blockRect(dx - 2, top, dx + 1, p0); blockRect(dx - 2, p1, dx + 1, bot);
-  // room walls, with a door
   for (const r of ROOMS) {
     const t = 2;
     blockRect(r.x0 - 1, r.y0 - 1, r.x1 + 1, r.y0 + t); blockRect(r.x0 - 1, r.y1 - t, r.x1 + 1, r.y1 + 1);
     blockRect(r.x0 - 1, r.y0 - 1, r.x0 + t, r.y1 + 1); blockRect(r.x1 - t, r.y0 - 1, r.x1 + 1, r.y1 + 1);
+    if (r.kind === "solid") { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
     const d = doorOf(r);
     clearRect(d.x0, d.y0, d.x1, d.y1);
     r.table && blockRect(...r.table.box);
   }
   for (const d of DESKS) { const a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); blockRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])); }
+  for (const [x, y] of PILLARS) blockRect(x - 5, y - 5, x + 5, y + 5);
   for (const f of FURNITURE) if (f.block) blockRect(...f.block);
 }
 // the gap in a room's wall, as a rectangle that crosses the wall
 function doorOf(r) {
-  const w = 12, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  const w = Math.min(12, (r.door === "N" || r.door === "S" ? r.x1 - r.x0 : r.y1 - r.y0) - 6), cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.door === "N") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y0 - 4, y1: r.y0 + 4, side: "N" };
   if (r.door === "S") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y1 - 4, y1: r.y1 + 4, side: "S" };
   if (r.door === "W") return { x0: r.x0 - 4, x1: r.x0 + 4, y0: cy - w / 2, y1: cy + w / 2, side: "W" };
@@ -121,7 +131,7 @@ function findPath(sx, sy, tx, ty) {
   const push = (f, i) => { heap.push([f, i]); let k = heap.length - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
   let n = 0;
-  while (heap.length && n++ < 60000) {
+  while (heap.length && n++ < 80000) {
     const [, i] = pop();
     if (done[i]) continue; done[i] = 1;
     if (i === t) break;
@@ -137,7 +147,7 @@ function findPath(sx, sy, tx, ty) {
   if (!done[t]) return null;
   const cells = []; for (let i = t; i >= 0; i = from[i]) { cells.push(i); if (i === s) break; }
   cells.reverse();
-  let pts = cells.map(i => [(i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2]);
+  const pts = cells.map(i => [(i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2]);
   pts[pts.length - 1] = blocked[Math.floor(ty / CELL) * GW + Math.floor(tx / CELL)] ? pts[pts.length - 1] : [tx, ty];
   // string-pull: skip ahead to the furthest point in a clear straight line
   const out = [[sx, sy]];
@@ -147,7 +157,7 @@ function findPath(sx, sy, tx, ty) {
 }
 function nearestFree(x, y) {
   const gx0 = Math.floor(x / CELL), gy0 = Math.floor(y / CELL);
-  for (let r = 1; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+  for (let r = 1; r < 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const gx = gx0 + dx, gy = gy0 + dy; if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
     if (!blocked[gy * GW + gx]) return gy * GW + gx;
@@ -158,4 +168,14 @@ function clearLine(a, b) {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5);
   for (let i = 1; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (!canStand(x, y, 2.2)) return false; }
   return true;
+}
+// which area a point is in: a room, reception, a pantry, a team's area, or the passage
+function zoneAt(x, y) {
+  const r = ROOMS.find(o => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1);
+  if (r) return r.name;
+  const inR = ([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1;
+  if (inR(RECEPTION) || inR(NRECEPTION)) return "Reception";
+  if (inR(PANTRY) || inR(NPANTRY)) return "Pantry";
+  const z = ZONES.find(z => z.rects.some(rr => inR([rr[0] - 8, rr[1] - 8, rr[2] + 8, rr[3] + 8])));
+  return z ? z.name : "Passage";
 }

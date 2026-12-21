@@ -4,8 +4,8 @@
    camera scales and moves that frame to follow you. */
 const $ = id => document.getElementById(id);
 const K = 0.9, WH = 56;
-const OX = 804 * K + 40, OY = WH * K + 40;
-const LW = Math.ceil((972 + 804) * K + 80), LH = Math.ceil((972 + 804) * K / 2 + WH * K + 80);
+const OX = 987 * K + 40, OY = WH * K + 40;
+const LW = Math.ceil((724 + 987) * K + 80), LH = Math.ceil((724 + 987) * K / 2 + WH * K + 80);
 const iso = (x, y, z = 0) => [OX + (x - y) * K, OY + (x + y) * K / 2 - z * K];
 const unIso = (sx, sy) => { const a = (sx - OX) / K, b = (sy - OY) * 2 / K; return [(a + b) / 2, (b - a) / 2]; };
 let SC = 4;   // resolution of the crayon layer, per logical pixel; follows the zoom

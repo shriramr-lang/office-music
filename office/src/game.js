@@ -1,32 +1,33 @@
 /* ---------- The team: who you'll meet, and where ----------
-   Dialogue is placeholder text for now; each person says hello, what their team does, and how. */
+   Each person sits in their team's area from the layout. Who's in which team is a guess for now, and
+   the dialogue is placeholder text: each person says hello, what their team does, and how. */
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
+const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
+const COPIER_AT = pw(447, 568);
 const TEAM = [
-  { name: "Asawari", team: "Marketing", spot: [RX0 + 58, RY1 - 34, "S"], act: "stand", hat: "santa", greeter: true },
-  { name: "Krtin", team: "Engineering", spot: [PX0w + 52, PY0w + 22, "N"], act: "stir" },
-  { name: "Ruhani", team: "Design", spot: [PX0w + 176, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
-  { name: "Tavish", team: "Sales", room: 1, act: "explain" },
-  { name: "Trayi", team: "Operations", copier: true, act: "copier", hat: "santa" },
-  { name: "Ganapathi", team: "Product", desk: [340, 236], act: "typing" },
-  { name: "Akanksha", team: "Customer Success", desk: [668, 230], act: "typing", hat: "santa" },
-  { name: "Shreyas", team: "Data", desk: [541, 140], act: "clicking" },
-  { name: "Rhea", team: "People", desk: [182, 322], act: "cough", hat: "antlers" },
-  { name: "Sathvik", team: "Engineering", desk: [504, 262], act: "cough" },
-  { name: "Ashmita", team: "Claims", desk: [774, 200], act: "stamp" },
-  { name: "Shriram", team: "Finance", desk: [720, 690], act: "stamp", hat: "santa" },
-  { name: "Avani", team: "Partnerships", desk: [88, 360], act: "typing" },
+  { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
+  { name: "Krtin", team: "EPD", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
+  { name: "Ruhani", team: "H&W", spot: [PX0w + 72, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
+  { name: "Tavish", team: "Ent Sales", spot: [...pw(925, 330), "S"], act: "explain" },
+  { name: "Trayi", team: "Personal", copier: true, act: "copier", hat: "santa" },
+  { name: "Ganapathi", team: "EPD", desk: [790, 662], act: "typing" },
+  { name: "Akanksha", team: "CS", desk: [650, 350], act: "typing", hat: "santa" },
+  { name: "Shreyas", team: "SMB & MM", desk: [425, 670], act: "clicking" },
+  { name: "Rhea", team: "ENT AM", desk: [915, 485], act: "cough", hat: "antlers" },
+  { name: "Sathvik", team: "Rollover + BDR", desk: [640, 140], act: "cough" },
+  { name: "Ashmita", team: "Marketing", desk: [935, 582], act: "stamp" },
+  { name: "Shriram", team: "Fresh + BDR", desk: [935, 125], act: "stamp", hat: "santa" },
+  { name: "Avani", team: "Insurance Partnerships", desk: [935, 436], act: "typing" },
 ];
 const lines = p => p.greeter ? [
   `Hi, welcome to Plum! I'm ${p.name}. Happy holidays!`,
   "[Placeholder] A line about what Plum is and who we help goes here.",
-  "Walk around and say hi to the team. They'll tell you what they do. And keep an eye out: there are Easter eggs hidden all over the floor.",
+  "Walk around and say hi to the team. Use Go to at the top if you want to get somewhere fast. And keep an eye out: there are Easter eggs hidden all over the floor.",
 ] : [
   `Hey! I'm ${p.name}, I'm in ${p.team}.`,
   `[Placeholder] What ${p.team} does at Plum, in a line or two.`,
   "[Placeholder] How we do it, or something fun about working here.",
 ];
-// the photocopier stands against the left column, near the top
-const COPIER_AT = pw(392, 140);
 const NPCS = TEAM.map((p, i) => {
   const m = { name: p.name, team: p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, lines: lines(p), greeter: !!p.greeter };
   m.look = { ...lookFor(m) }; if (p.hat) m.look.hat = p.hat;
@@ -34,17 +35,13 @@ const NPCS = TEAM.map((p, i) => {
     const d = DESK_NEAR(...p.desk); d.taken = true; d.person = m; m.desk = d;
     m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
     const [sx, sy] = d.L(0, -24); m.stand = [sx, sy];
-  } else if (p.room) {
-    const r = ROOMS.find(o => o.n === p.room);
-    m.seat = { kind: "spot", place: p.act, x: r.x0 + 30, y: r.y0 + 12, f: "S", seated: false };
-    m.stand = [r.x0 + 30, r.y0 + 26];
   } else if (p.copier) {
     m.seat = { kind: "spot", place: p.act, x: COPIER_AT[0] + 9, y: COPIER_AT[1] + 22, f: "N", seated: false };
     m.stand = [m.seat.x, m.seat.y + 12];
   } else {
     const [x, y, f] = p.spot;
     m.seat = { kind: "spot", place: p.act, x, y, f, seated: false };
-    m.stand = [x + (f === "S" ? 0 : 0), y + (f === "N" ? 12 : f === "S" ? 12 : 0)];
+    m.stand = [x, y + (f === "N" || f === "S" ? 12 : 0) * (f === "N" ? 1 : 1)];
   }
   m.baseF = m.seat.f; m.baseAct = p.act;
   return m;
@@ -59,32 +56,32 @@ function clockFor(m, now) {
   return { t, hit, soon, talk: !!m.talking && talkTyping() };
 }
 
-/* ---------- You ---------- */
-const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 46, y: RY1 - 12, f: "N", path: null, moving: false };
+/* ---------- You: you come in at reception ---------- */
+const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 24, y: RY0 + 44, f: "E", path: null, moving: false };
 ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a", pattern: "dots", trim: "#ffffff", pants: "#2c3a66", pantsDots: false, shoes: "#2b2b2e", hat: "santa" };
 const SPEED = 46;
 
 /* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
-const [PUMPKIN, JACKFRUIT] = [ROOMS.find(r => r.n === 1), ROOMS.find(r => r.n === 3)];
-const SHELF = (() => { const [x0, y0] = pw(64, 228), [, y1] = pw(0, 266); return [x0, y0, x0 + 8, y1, 13]; })();
+const B = BOARDROOM, W10 = TENP;
+const SHELF = (() => { const [x0, y0] = pw(978, 330), [, y1] = pw(0, 385); return [x0, y0, x0 + 8, y1, 13]; })();
 const PRINT = [RX0 + .2, RY0 + 74, RY0 + 94];   // on the reception wall, past the sign
-const CLOCK_AT = [PX0w + .2, PY0w + 14];
+const CLOCK_AT = [NPANTRY[0] + 40, .2];          // on the north wing's back wall, over the pantry counter
 const EGGS = [
-  { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [PUMPKIN.x0 + 70, PUMPKIN.y0 + 26], open: () => openScreen(),
-    box: () => quadY(PUMPKIN.y0 + .4, PUMPKIN.x0 + 56, PUMPKIN.x0 + 92, 12, 30) },
-  { id: "whiteboard", name: "The whiteboard", hint: "Read the whiteboard", stand: [JACKFRUIT.x0 + 22, (JACKFRUIT.y0 + JACKFRUIT.y1) / 2 + 20], open: () => openWB(),
-    box: () => quadX(JACKFRUIT.x0 + .4, JACKFRUIT.y0 + 30, JACKFRUIT.y1 - 16, 10, 30) },
-  { id: "shelf", name: "The bookshelf", hint: "Browse the bookshelf", stand: [SHELF[2] + 12, (SHELF[1] + SHELF[3]) / 2], open: () => openShelf(),
+  { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [B.x0 + 40, B.y0 + 7], open: () => openScreen(),
+    box: () => quadY(B.y0 + .4, B.x0 + 16, B.x0 + 64, 12, 30) },
+  { id: "whiteboard", name: "The whiteboard", hint: "Read the whiteboard", stand: [W10.x0 + 8, (W10.y0 + W10.y1) / 2], open: () => openWB(),
+    box: () => quadX(W10.x0 + .4, W10.y0 + 14, W10.y1 - 14, 10, 30) },
+  { id: "shelf", name: "The bookshelf", hint: "Browse the bookshelf", stand: [SHELF[0] - 10, (SHELF[1] + SHELF[3]) / 2], open: () => openShelf(),
     box: () => [iso(SHELF[0], SHELF[1], 26), iso(SHELF[2], SHELF[1], 26), iso(SHELF[2], SHELF[3], 0), iso(SHELF[0], SHELF[3], 0)] },
   { id: "album", name: "The Humanise album", hint: "Look at the picture", stand: [RX0 + 18, RY0 + 84], open: () => openAlbum(),
     box: () => quadX(PRINT[0], PRINT[1], PRINT[2], 22, 40) },
-  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [PX0w + 12, PY0w + 30], open: () => openClock(),
-    box: () => quadX(CLOCK_AT[0], CLOCK_AT[1] - 6, CLOCK_AT[1] + 6, 30, 42) },
-  { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 92, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
-    box: () => floorRect(PX0w + 74, PY0w, PX0w + 112, PY0w + 6, 30) },
+  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [CLOCK_AT[0], 22], open: () => openClock(),
+    box: () => quadY(CLOCK_AT[1] + .2, CLOCK_AT[0] - 6, CLOCK_AT[0] + 6, 30, 42) },
+  { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 42, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
+    box: () => floorRect(PX0w + 30, PY0w, PX0w + 58, PY0w + 6, 30) },
 ];
 // four empty desks have someone's out-of-office board pinned up
-const BOARD_DESKS = [[600, 270], [190, 410], [760, 160], [334, 460]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
+const BOARD_DESKS = [[715, 185], [745, 350], [900, 830], [425, 760]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
 BOARD_DESKS.forEach((d, k) => EGGS.push({ id: "board" + k, name: `${BITS[k % BITS.length].who}'s desk`, hint: "Read the note on the desk", stand: d.L(0, -22), open: () => openCal(k),
   box: () => [iso(...d.L(-6, 6.3, 26)), iso(...d.L(6, 6.3, 26)), iso(...d.L(6, 6.3, 16)), iso(...d.L(-6, 6.3, 16))] }));
 let FOUND = new Set();
@@ -105,41 +102,40 @@ function syncEggs() {
 
 /* ---------- Building the scene ---------- */
 ROOMS.forEach(addRoom);
-// the partition between the two offices: low frosted glass, sorted like the meeting-room glass
-for (const [x, y0, y1] of PARTITION) for (const p of glassRun("x", x, y0, y1, null)) addItem(x + p.b + .5, x, p.a, x, p.b, 18, () => { paneX(x, p.a, p.b, 18, false); if (p.post || p.last) post(x, p.b, 18); });
 buildReception();
 buildPantry();
-// the photocopier, a bookshelf against Office 2's wall, the picture, the clock, the screen and the whiteboard
+buildNorth();
+buildDecor();
+// the photocopier, the bookshelf in the collab corner, the picture, the clock, the screen and the whiteboard
 furn(COPIER_AT[0], COPIER_AT[1], COPIER_AT[0] + 18, COPIER_AT[1] + 14, 22, () => at(COPIER_AT[0] - 70, COPIER_AT[1] - 1, () => drawCopier(g)));
-furn(SHELF[0], SHELF[1], SHELF[2], SHELF[3], 30, () => wallShelf(...SHELF), { depth: SHELF[0] + SHELF[1] + 4 });
+furn(SHELF[0], SHELF[1], SHELF[2], SHELF[3], 30, () => wallShelf(...SHELF), { depth: SHELF[0] + (SHELF[1] + SHELF[3]) / 2 });
 addItem(PRINT[0] + PRINT[1] - 1, PRINT[0], PRINT[1], PRINT[0], PRINT[2], 44, () => {
   poly(g, quadX(PRINT[0], PRINT[1] - 1, PRINT[2] + 1, 21, 41), "#ffffff", FRAME, .7);
   const im = HUMANISE_IMG[0];
   if (im.complete && im.naturalWidth) textOnX(PRINT[0] + .05, PRINT[2], 40, () => g.drawImage(im, 83, 0, 394, 315, 0, 0, PRINT[2] - PRINT[1], 18));
 });
-addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0], CLOCK_AT[1] - 6, CLOCK_AT[0], CLOCK_AT[1] + 6, 44, () => wallClock(CLOCK_AT[0], CLOCK_AT[1], 36, 5.5));
-addItem(PUMPKIN.x0 + PUMPKIN.y0 + 20, PUMPKIN.x0 + 56, PUMPKIN.y0, PUMPKIN.x0 + 92, PUMPKIN.y0, 32, now => {
-  poly(g, quadY(PUMPKIN.y0 + .3, PUMPKIN.x0 + 56, PUMPKIN.x0 + 92, 12, 30), "#141019", FRAME, .6);
-  const pts = []; for (let k = 0; k <= 30; k++) { const x = PUMPKIN.x0 + 58 + k * 1.07, beat = (k + Math.floor(now / 140)) % 30, z = 21 + (beat === 8 ? 5 : beat === 9 ? -4 : beat === 10 ? 2 : 0); pts.push(iso(x, PUMPKIN.y0 + .35, z)); }
+addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0] - 6, 0, CLOCK_AT[0] + 6, 0, 44, () => wallClockY(CLOCK_AT[0], CLOCK_AT[1] + .1, 36, 5.5));
+addItem(B.x0 + B.y0 + 20, B.x0 + 16, B.y0, B.x0 + 64, B.y0, 32, now => {
+  poly(g, quadY(B.y0 + .3, B.x0 + 16, B.x0 + 64, 12, 30), "#141019", FRAME, .6);
+  const pts = []; for (let k = 0; k <= 40; k++) { const x = B.x0 + 18 + k * 1.1, beat = (k + Math.floor(now / 140)) % 40, z = 21 + (beat === 8 ? 5 : beat === 9 ? -4 : beat === 10 ? 2 : 0); pts.push(iso(x, B.y0 + .35, z)); }
   g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.strokeStyle = "#9fe3c8"; g.lineWidth = .5; g.stroke();
-  textOnY(PUMPKIN.y0 + .4, PUMPKIN.x0 + 60, 27, () => { g.fillStyle = "#ee6f6a"; g.font = "400 3px Passenger Sans, Figtree, sans-serif"; g.fillText("plum tv", 0, 0); });
+  textOnY(B.y0 + .4, B.x0 + 20, 27, () => { g.fillStyle = "#ee6f6a"; g.font = "400 3px Passenger Sans, Figtree, sans-serif"; g.fillText("plum tv", 0, 0); });
 });
-addItem(JACKFRUIT.x0 + JACKFRUIT.y0 + 40, JACKFRUIT.x0, JACKFRUIT.y0 + 30, JACKFRUIT.x0, JACKFRUIT.y1 - 16, 32, () => {
-  poly(g, quadX(JACKFRUIT.x0 + .4, JACKFRUIT.y0 + 30, JACKFRUIT.y1 - 16, 10, 30), "#ffffff", FRAME, .6);
+addItem(W10.x0 + W10.y0 + 30, W10.x0, W10.y0 + 14, W10.x0, W10.y1 - 14, 32, () => {
+  poly(g, quadX(W10.x0 + .4, W10.y0 + 14, W10.y1 - 14, 10, 30), "#ffffff", FRAME, .6);
   const r = mulberry(4);
-  for (let k = 0; k < 5; k++) { const y = JACKFRUIT.y1 - 20 - k * 8, h = 3 + r() * 10; poly(g, quadX(JACKFRUIT.x0 + .5, y - 4, y, 13, 13 + h), ["#ee6f6a", "#5b6ee1", "#2f7f57"][k % 3], null); }
-  textOnX(JACKFRUIT.x0 + .5, JACKFRUIT.y1 - 18, 28, () => { g.fillStyle = "#2b2b2e"; g.font = "400 4px Caveat, Figtree, cursive"; g.fillText("SOEB 2026", 0, 0); });
+  for (let k = 0; k < 5; k++) { const y = W10.y1 - 18 - k * 8, h = 3 + r() * 10; poly(g, quadX(W10.x0 + .5, y - 4, y, 13, 13 + h), ["#ee6f6a", "#5b6ee1", "#2f7f57"][k % 3], null); }
+  textOnX(W10.x0 + .5, W10.y1 - 16, 28, () => { g.fillStyle = "#2b2b2e"; g.font = "400 4px Caveat, Figtree, cursive"; g.fillText("SOEB 2026", 0, 0); });
 });
-function wallClock(x, y, z, r) {
-  const pts = []; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; pts.push(iso(x, y + Math.cos(a) * r, z + Math.sin(a) * r)); }
+function wallClockY(x, y, z, r) {
+  const pts = []; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; pts.push(iso(x + Math.cos(a) * r, y, z + Math.sin(a) * r)); }
   poly(g, pts, "#ffffff", FRAME, .8);
   const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, mi = d.getMinutes() / 60 * Math.PI * 2;
-  seg(g, iso(x, y, z), iso(x, y - Math.sin(h) * r * .5, z + Math.cos(h) * r * .5), FRAME, .7);
-  seg(g, iso(x, y, z), iso(x, y - Math.sin(mi) * r * .8, z + Math.cos(mi) * r * .8), FRAME, .45);
+  seg(g, iso(x, y, z), iso(x + Math.sin(h) * r * .5, y, z + Math.cos(h) * r * .5), FRAME, .7);
+  seg(g, iso(x, y, z), iso(x + Math.sin(mi) * r * .8, y, z + Math.cos(mi) * r * .8), FRAME, .45);
 }
 // out-of-office boards pinned to the dividers of four empty desks
 BOARD_DESKS.forEach(d => {
-  const i0 = ITEMS.length;
   addItem(d.x + d.y + .5, d.x - 8, d.y - 8, d.x + 8, d.y + 8, 30, () => {
     const L = d.L;
     poly(g, [iso(...L(-6, 6.3, 25.5)), iso(...L(6, 6.3, 25.5)), iso(...L(6, 6.3, 16.5)), iso(...L(-6, 6.3, 16.5))], "#c98d5e", FRAME, .4);
@@ -354,9 +350,8 @@ function frame(now) {
     if (p.life <= 0) { particles.splice(i, 1); continue; }
     g.globalAlpha = Math.min(1, p.life * 1.5); g.fillStyle = p.color; g.fillRect(p.x, p.y, 2, 1.2); g.globalAlpha = 1;
   }
-  // which room you're in
-  const r = ROOMS.find(o => ME.x > o.x0 && ME.x < o.x1 && ME.y > o.y0 && ME.y < o.y1);
-  const zone = r ? `${r.name} · Room ${r.n}` : inRect(ME, RECEPTION) ? "Reception" : inRect(ME, PANTRY) ? "The pantry" : ME.x < pw(298, 0)[0] ? "Office 2" : "Office 1";
+  // which area you're in
+  const zone = zoneAt(ME.x, ME.y);
   if (zone !== roomNow) { roomNow = zone; $("where").textContent = zone; }
   drawMini();
   requestAnimationFrame(frame);
@@ -392,9 +387,9 @@ function drawMini() {
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.setTransform(s, 0, 0, s, ox, oy);
   mctx.fillStyle = "#ffffff"; mctx.strokeStyle = "#3a3a3c"; mctx.lineWidth = 1.5 / s * 1.2;
   for (const f of FLOORS) { mctx.beginPath(); f.forEach(([x, y], i) => i ? mctx.lineTo(x, y) : mctx.moveTo(x, y)); mctx.closePath(); mctx.fill(); mctx.stroke(); }
-  mctx.fillStyle = "#dedbd4"; for (const [a, b, c, d] of BARS) { const [x0, y0, x1, y1] = prect(a, b, c, d); mctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
-  mctx.strokeStyle = "#8a8f9c"; mctx.lineWidth = 1 / s; for (const r of ROOMS) mctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
-  mctx.fillStyle = "#f5eee2"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY]) mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (const z of ZONES) { mctx.fillStyle = hexA(z.col, .35); for (const [x0, y0, x1, y1] of z.rects) mctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  mctx.fillStyle = "#f3dfbf"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  mctx.strokeStyle = "#6b6b6e"; mctx.lineWidth = 1 / s; for (const r of ROOMS) mctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
   for (const m of NPCS) { mctx.fillStyle = "#5b6ee1"; mctx.beginPath(); mctx.arc(m.seat.x, m.seat.y, 2.6 / s, 0, 7); mctx.fill(); }
   mctx.fillStyle = "#ee6f6a"; mctx.beginPath(); mctx.arc(ME.x, ME.y, 4 / s, 0, 7); mctx.fill();
   mini._t = { s, ox, oy };
@@ -404,6 +399,22 @@ mini.addEventListener("click", e => {
   const x = (px - ox) / s, y = (py - oy) / s;
   if (onFloor(x, y)) walkTo(x, y);
 });
+
+/* ---------- Go to: a list of places, and you walk there ---------- */
+const PLACES = [
+  ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["18P board room", B.x0 + 40, B.y0 + 7],
+  ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => { const [x0, y0, x1, y1] = z.rects[z.rects.length > 1 && z.name === "CS" ? 1 : 0]; return [z.name, (x0 + x1) / 2, y1 + 10]; }),
+  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2, r.y1 + 8])(ROOMS.find(r => r.name === "HR cabin"))],
+];
+$("gotoMenu").innerHTML = PLACES.map(([n], i) => `<button type="button" role="menuitem" data-i="${i}">${n}</button>`).join("");
+function setGoto(open) { $("gotoMenu").hidden = !open; $("gotoBtn").setAttribute("aria-expanded", String(open)); }
+$("gotoBtn").onclick = e => { e.stopPropagation(); setGoto($("gotoMenu").hidden); };
+$("gotoMenu").onclick = e => {
+  const b = e.target.closest("button[data-i]"); if (!b) return;
+  const [name, x, y] = PLACES[+b.dataset.i]; setGoto(false); closeDlg(); closePopups();
+  walkTo(x, y, () => toast(`You're at ${name}`)); toast(`Walking to ${name}`);
+};
+document.addEventListener("click", e => { if (!e.target.closest(".goto")) setGoto(false); });
 
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 // only one popup is open at a time; this closes whichever it is and says whether there was one
