@@ -4,7 +4,7 @@
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
 const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
 const COPIER_AT = pw(447, 568);
-// the team from the sketches, now colleagues round the floor; Shreyas is Shreyas Achar, the CMO
+// the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [
   { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
   { name: "Krtin", team: "EPD", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
@@ -34,36 +34,35 @@ const LEADER_LOOK = {
   Shreyas: { skin: "#c98f5e", hair: "#1f1b19", hairStyle: "bald", beard: "full", brows: true, top: "#232326",
     portrait: { bg: "#ead0e6", face: 1.06, wear: "tee", smile: "teeth", beardCol: "#1c1816" } },
   Abhishek: { skin: "#d9a273", hair: "#1a1716", hairStyle: "short", glasses: { col: "#141212" }, beard: "stubble", brows: true, top: "#243150",
-    portrait: { bg: "#f0d2e4", face: .98, wear: "blazer", inner: "#f4f4f2", smile: "teeth", hairline: 29, part: -1, beard: "stubble", beardCol: "#1a1412" } },
+    portrait: { cut: "swept", lean: 1, vol: 6.5, bg: "#f0d2e4", face: .98, wear: "blazer", inner: "#f4f4f2", smile: "teeth", hairline: 29, part: -1, beard: "stubble", beardCol: "#1a1412" } },
   Saurabh: { skin: "#d09a6c", hair: "#1f1b19", hairStyle: "short", beard: "full", brows: true, top: "#cfe0f4",
-    portrait: { bg: "#74345f", bgDots: "#3e1430", face: 1, wear: "shirt", smile: "teeth", hairline: 25, recede: 4, flat: 3.5, thin: .15, part: 1, beard: "short" } },
+    portrait: { cut: "neat", bg: "#74345f", bgDots: "#3e1430", face: 1, wear: "shirt", smile: "teeth", hairline: 25, recede: 4, flat: 3.5, thin: .15, part: 1, beard: "short" } },
   Avik: { skin: "#e0aa7c", hair: "#4a4644", hairStyle: "short", top: "#f4f4f2",
-    portrait: { bg: "#efd5e2", face: 1.08, wear: "shirt", smile: "soft", hairCol: "#3a3634", grey: "#9a9692", hairline: 29, part: -1 } },
+    portrait: { cut: "neat", vol: 3, bg: "#efd5e2", face: 1.08, wear: "shirt", smile: "soft", hairCol: "#3a3634", grey: "#9a9692", hairline: 29, part: -1 } },
   Debankur: { skin: "#c98f62", hair: "#2a2522", hairStyle: "bald", beard: "full", beardCol: "#7a7470", glasses: { col: "#9a9a9e" }, brows: true, top: "#dfe5ec",
     portrait: { bg: "#74345f", bgDots: "#3e1430", face: 1.02, wear: "shirt", smile: "closed", beard: "short", beardCol: "#3a3430", beardGrey: "#c9c4be", glasses: { col: "#8a8a90", rim: "thin" }, browCol: "#2a2522" } },
   Priya: { skin: "#b97f55", hair: "#2a1c14", hairStyle: "curly", top: "#2c3a5c",
     portrait: { bg: "#f26b5b", face: 1, wear: "tee", smile: "teeth", ends: "#7a4a2a", earrings: "#1f9e9a", pattern: "#c9b79a", brows: "thin" } },
   Atul: { skin: "#c48a5c", hair: "#1f1b19", hairStyle: "short", glasses: { col: "#141212" }, beard: "scruff", brows: true, top: "#f6f6f4",
-    portrait: { bg: "#ecd3ea", face: 1.02, wear: "polo", smile: "teeth", hairline: 28, part: -1, beard: "full" } },
+    portrait: { cut: "messy", vol: 6.5, lean: 1, bg: "#ecd3ea", face: 1.02, wear: "polo", smile: "teeth", hairline: 28, part: -1, beard: "full" } },
   Akshay: { skin: "#c9905f", hair: "#1f1b19", hairStyle: "short", glasses: { col: "#141212" }, beard: "scruff", brows: true, top: "#f2f2f0",
-    portrait: { bg: "#6a4a3a", face: 1.02, wear: "tee", smile: "teeth", hairline: 22, recede: 5, flat: 5, thin: .3, part: 0, beard: "short" } },
+    portrait: { cut: "crop", bg: "#6a4a3a", face: 1.02, wear: "tee", smile: "teeth", hairline: 22, recede: 5, flat: 5, thin: .3, part: 0, beard: "short" } },
   Chaitaanya: { skin: "#c48a5c", hair: "#1f1b19", hairStyle: "short", beard: "full", brows: true, top: "#1f1f22",
-    portrait: { bg: "#c9c9c9", face: 1.08, wear: "tee", smile: "teeth", hairline: 28, part: 1, beard: "short" } },
+    portrait: { cut: "fade", vol: 5.5, bg: "#c9c9c9", face: 1.08, wear: "tee", smile: "teeth", hairline: 28, part: 1, beard: "short" } },
   Arun: { skin: "#b9805a", hair: "#1f1b19", hairStyle: "short", beard: "goatee", brows: true, top: "#2a3344",
-    portrait: { bg: "#9fbf8a", face: 1.04, wear: "blazer", tie: "#8a1f2c", smile: "teeth", hairline: 27, part: -1 } },
+    portrait: { cut: "neat", vol: 2.8, bg: "#9fbf8a", face: 1.04, wear: "blazer", tie: "#8a1f2c", smile: "teeth", hairline: 27, part: -1 } },
   Prayat: { skin: "#c48a5c", hair: "#1a1716", hairStyle: "short", beard: "full", brows: true, top: "#22305a",
-    portrait: { bg: "#6fa8dc", bgDots: "#3f78b0", face: 1.04, wear: "blazer", collar: true, smile: "closed", hairline: 26, part: 0, beard: "full" } },
+    portrait: { cut: "quiff", lift: 3, vol: 6.5, lean: -1, bg: "#6fa8dc", bgDots: "#3f78b0", face: 1.04, wear: "blazer", collar: true, smile: "closed", hairline: 26, part: 0, beard: "full" } },
   Sarthak: { skin: "#c48a5c", hair: "#1a1716", hairStyle: "messy", beard: "scruff", brows: true, top: "#5568a8",
-    portrait: { bg: "#8cc152", bgDots: "#5f9a2e", face: .98, wear: "polo", smile: "closed", hair: "short", hairline: 32, part: 1, beard: "short" } },
+    portrait: { cut: "fringe", fringe: 33, lean: 1, vol: 5.5, bg: "#8cc152", bgDots: "#5f9a2e", face: .98, wear: "polo", smile: "closed", hair: "short", hairline: 32, part: 1, beard: "short" } },
   Ashish: { skin: "#dcae84", hair: "#1a1716", hairStyle: "spiky", glasses: { col: "#141212", shape: "round" }, beard: "full", brows: true, top: "#3a3a3d",
-    portrait: { bg: "#e9e6df", face: .96, wear: "blazer", inner: "#3a2a2c", smile: "closed", hair: "short", hairline: 27, part: 1, beard: "full", glasses: { col: "#141212", shape: "round" } } },
+    portrait: { cut: "quiff", spiky: true, lift: 5, vol: 6, lean: 1, bg: "#e9e6df", face: .96, wear: "blazer", inner: "#3a2a2c", smile: "closed", hair: "short", hairline: 27, part: 1, beard: "full", glasses: { col: "#141212", shape: "round" } } },
   Aditya: { skin: "#c98f62", hair: "#151313", hairStyle: "short", glasses: { col: "#b0aca6" }, beard: "stubble", brows: true, top: "#1d2742",
-    portrait: { bg: "#bcd9e0", face: 1.14, wear: "polo", smile: "teeth", hairline: 27, part: 0, beard: "stubble", glasses: { col: "#a8a49e", rim: "thin" } } },
+    portrait: { cut: "crop", vol: 3.6, bg: "#bcd9e0", face: 1.14, wear: "polo", smile: "teeth", hairline: 27, part: 0, beard: "stubble", glasses: { col: "#a8a49e", rim: "thin" } } },
 };
 const MALE_HAIR = ["short", "messy", "spiky", "short", "bald"];
 const PEOPLE = [
   ...LEADERS.map((l, i) => ({ ...l, act: ["typing", "clicking", "typing", "cough"][i % 4], leader: true })),
-  ...TEAM,
 ];
 const NPCS = PEOPLE.map((p, i) => {
   const first = p.name.split(" ")[0];
