@@ -4,6 +4,7 @@
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
 const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
 const COPIER_AT = pw(447, 568);
+// the team from the sketches, now colleagues round the floor; Shreyas is Shreyas Achar, the CMO
 const TEAM = [
   { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
   { name: "Krtin", team: "EPD", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
@@ -12,27 +13,48 @@ const TEAM = [
   { name: "Trayi", team: "Personal", copier: true, act: "copier", hat: "santa" },
   { name: "Ganapathi", team: "EPD", desk: [790, 662], act: "typing" },
   { name: "Akanksha", team: "CS", desk: [650, 350], act: "typing", hat: "santa" },
-  { name: "Shreyas", team: "SMB & MM", desk: [425, 670], act: "clicking" },
   { name: "Rhea", team: "ENT AM", desk: [915, 485], act: "cough", hat: "antlers" },
   { name: "Sathvik", team: "Rollover + BDR", desk: [640, 140], act: "cough" },
   { name: "Ashmita", team: "Marketing", desk: [935, 582], act: "stamp" },
   { name: "Shriram", team: "Fresh + BDR", desk: [935, 125], act: "stamp", hat: "santa" },
   { name: "Avani", team: "Insurance Partnerships", desk: [935, 436], act: "typing" },
 ];
+const leaderOf = zone => LEADERS.find(l => l.zone === zone);
 const lines = p => p.greeter ? [
   `Hi, welcome to Plum! I'm ${p.name}. Happy holidays!`,
-  "[Placeholder] A line about what Plum is and who we help goes here.",
-  "Walk around and say hi to the team. Use Go to at the top if you want to get somewhere fast. And keep an eye out: there are Easter eggs hidden all over the floor.",
+  "Plum looks after the health of people at work: group health insurance, and the care around it, from telehealth to claims.",
+  "Our leaders are round the floor, each with their team. Walk up and say hi, and ask them anything. Use Go to in the menu to get somewhere fast, and keep an eye out for Easter eggs.",
 ] : [
-  `Hey! I'm ${p.name}, I'm in ${p.team}.`,
-  `[Placeholder] What ${p.team} does at Plum, in a line or two.`,
-  "[Placeholder] How we do it, or something fun about working here.",
+  `Hi, I'm ${p.name}. Happy holidays!`,
+  leaderOf(p.team) ? `Have you met ${leaderOf(p.team).name.split(" ")[0]}? ${leaderOf(p.team).he ? "He" : "She"} leads ${p.team} and sits just over there.` : "Have you met our leaders yet? You'll find them in the menu under Go to.",
 ];
-const NPCS = TEAM.map((p, i) => {
-  const m = { name: p.name, team: p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, lines: lines(p), greeter: !!p.greeter };
-  m.look = { ...lookFor(m) }; if (p.hat) m.look.hat = p.hat;
-  if (p.desk) {
-    const d = DESK_NEAR(...p.desk); d.taken = true; d.person = m; m.desk = d;
+// the leaders sit with their teams; the CEO and People Success are in their cabins
+const MALE_HAIR = ["short", "messy", "spiky", "short", "bald"];
+const PEOPLE = [
+  ...LEADERS.map((l, i) => ({ ...l, act: ["typing", "clicking", "typing", "cough"][i % 4], leader: true })),
+  ...TEAM,
+];
+const NPCS = PEOPLE.map((p, i) => {
+  const first = p.name.split(" ")[0];
+  const m = { name: p.name, team: p.leader ? p.title : p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, greeter: !!p.greeter, leader: !!p.leader, he: p.he !== false };
+  m.lines = p.leader ? [`Hi, I'm ${first}${p.nick ? `, though everyone here calls me ${p.nick}` : ""}. I'm ${/^[AEIOU]/.test(p.title) ? "an" : "the"} ${p.title} at Plum.`, ...p.say] : lines(p);
+  m.ask = p.ask || [];
+  m.look = { ...lookFor(m) };
+  if (p.leader) {
+    const r = rng(m.seed + 3);
+    if (first === "Shreyas") Object.assign(m.look, LOOK_FOR.Shreyas);
+    // until there are photos or sketches, everyone gets the same neutral skin and dark hair
+    else if (p.he) Object.assign(m.look, { skin: "#e3ad7f", hair: "#1f1b19", hairStyle: pick(MALE_HAIR.filter(h => h !== "bald"), r) });
+    else Object.assign(m.look, { skin: "#e3ad7f", hairStyle: "straight", hair: "#1f1b19" });
+  }
+  if (p.hat) m.look.hat = p.hat;
+  if (p.room) {
+    const r = ROOMS.find(o => o.name === p.room), cy = (r.y0 + r.y1) / 2;
+    m.seat = { kind: "spot", place: "explain", x: r.x0 + 8, y: cy, f: "E", seated: false };
+    m.stand = [r.x1 - 7, cy];
+    m.act = "explain";
+  } else if (p.desk || p.pod) {
+    const d = DESK_NEAR(...(p.desk || p.pod)); d.taken = true; d.person = m; m.desk = d;
     m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
     const [sx, sy] = d.L(0, -24); m.stand = [sx, sy];
   } else if (p.copier) {
@@ -41,9 +63,10 @@ const NPCS = TEAM.map((p, i) => {
   } else {
     const [x, y, f] = p.spot;
     m.seat = { kind: "spot", place: p.act, x, y, f, seated: false };
-    m.stand = [x, y + (f === "N" || f === "S" ? 12 : 0) * (f === "N" ? 1 : 1)];
+    m.stand = [x, y + 12];
   }
-  m.baseF = m.seat.f; m.baseAct = p.act;
+  m.role = p.room ? "explain" : p.act;
+  m.baseF = m.seat.f; m.baseAct = m.role;
   return m;
 });
 // people at desks hit keys, click, knock paper or stamp at their own pace
@@ -217,8 +240,9 @@ function step(dt) {
 addEventListener("keydown", e => {
   if (e.target.closest("input, textarea")) return;
   if (dlg.open) {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); dlgNext(); }
-    else if (e.key === "Escape") closeDlg();
+    if (e.key === "Escape") closeDlg();
+    else if (dlg.choosing) { if (/^[1-9]$/.test(e.key)) askQ(+e.key - 1); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); dlgNext(); }
     return;
   }
   if (e.key === "Escape") { if (closePopups()) return; if (!$("menu").hidden) setMenu(false); return; }
@@ -255,7 +279,7 @@ cv.addEventListener("click", e => {
   if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
   if (!$("intro").hidden) return;
   if (closePopups()) return;
-  if (dlg.open) { dlgNext(); return; }
+  if (dlg.open) { if (!dlg.choosing) dlgNext(); return; }
   const [lx, ly] = toLogical(e.clientX, e.clientY);
   const hit = hitTest(lx, ly);
   if (hit) { const near = Math.hypot(hit.stand[0] - ME.x, hit.stand[1] - ME.y) < 22; if (near) hit.use(); else walkTo(hit.stand[0], hit.stand[1], () => hit.use()); return; }
@@ -275,39 +299,57 @@ function hitTest(lx, ly) {
 }
 function inPoly(p, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > p.y) !== (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi) c = !c; } return c; }
 
-/* ---------- Talking ---------- */
-const dlg = { open: false, m: null, i: 0, shown: 0, t0: 0 };
-const talkTyping = () => dlg.open && dlg.shown < (dlg.m ? dlg.m.lines[dlg.i].length : 0);
+/* ---------- Talking: they say their piece, then you can ask them things ---------- */
+const dlg = { open: false, m: null, lines: [], i: 0, shown: 0, choosing: false, asked: new Set() };
+const talkTyping = () => dlg.open && !dlg.choosing && dlg.shown < (dlg.lines[dlg.i] || "").length;
 function talkTo(m) {
   closePopups();
-  dlg.open = true; dlg.m = m; dlg.i = 0; dlg.shown = 0; dlg.t0 = performance.now();
+  Object.assign(dlg, { open: true, m, lines: m.lines, i: 0, shown: 0, choosing: false, asked: new Set() });
   m.talking = true;
   // standing people turn to face you
-  if (!m.seat.seated) m.seat.f = faceOf(ME.x - m.seat.x, ME.y - m.seat.y);
-  if (!m.seat.seated) m.role = "explain", m.seat.place = "explain";
+  if (!m.seat.seated) { m.seat.f = faceOf(ME.x - m.seat.x, ME.y - m.seat.y); m.role = "explain"; m.seat.place = "explain"; }
   ME.f = faceOf(m.seat.x - ME.x, m.seat.y - ME.y);
   $("dlg").hidden = false; $("dlgName").textContent = m.name; $("dlgTeam").textContent = m.team;
   drawPortrait(m); renderDlg();
 }
 function renderDlg() {
-  const L = dlg.m.lines[dlg.i];
+  const ch = $("dlgChoices");
+  if (dlg.choosing) {
+    $("dlgText").textContent = dlg.m.ask.length ? `Ask ${dlg.m.he ? "him" : "her"}…` : "";
+    $("dlgNext").textContent = "Bye";
+    if (!ch.childElementCount) {
+      ch.innerHTML = dlg.m.ask.map(([q], k) => `<button type="button" data-k="${k}" class="${dlg.asked.has(k) ? "asked" : ""}"><b>${k + 1}</b>${q}</button>`).join("");
+      ch.hidden = false; const first = ch.querySelector("button:not(.asked)") || ch.querySelector("button"); first && first.focus();
+    }
+    return;
+  }
+  ch.hidden = true; ch.innerHTML = "";
+  const L = dlg.lines[dlg.i];
   $("dlgText").textContent = L.slice(0, Math.floor(dlg.shown));
-  $("dlgNext").textContent = dlg.i < dlg.m.lines.length - 1 ? "Next" : "Bye";
+  const last = dlg.i >= dlg.lines.length - 1;
+  $("dlgNext").textContent = !last ? "Next" : dlg.m.ask.length ? "Ask" : "Bye";
 }
 function dlgNext() {
-  const L = dlg.m.lines[dlg.i];
+  if (dlg.choosing) { closeDlg(); return; }
+  const L = dlg.lines[dlg.i];
   if (dlg.shown < L.length) { dlg.shown = L.length; renderDlg(); return; }
-  if (dlg.i < dlg.m.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
+  if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
+  if (dlg.m.ask.length) { dlg.choosing = true; renderDlg(); return; }
   closeDlg();
 }
+function askQ(k) {
+  const qa = dlg.m.ask[k]; if (!qa) return;
+  dlg.asked.add(k); dlg.choosing = false; dlg.lines = [qa[1]]; dlg.i = 0; dlg.shown = 0; renderDlg();
+}
+$("dlgChoices").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; e.stopPropagation(); askQ(+b.dataset.k); });
 function closeDlg() {
   if (!dlg.open) return;
   const m = dlg.m; m.talking = false; m.seat.f = m.baseF; m.role = m.baseAct; m.seat.place = m.seat.seated ? "desk" : m.baseAct;
-  dlg.open = false; dlg.m = null; $("dlg").hidden = true;
+  dlg.open = false; dlg.m = null; dlg.choosing = false; $("dlg").hidden = true; $("dlgChoices").hidden = true; $("dlgChoices").innerHTML = "";
 }
 $("dlgNext").onclick = e => { e.stopPropagation(); dlgNext(); };
 $("dlgClose").onclick = e => { e.stopPropagation(); closeDlg(); };
-$("dlg").addEventListener("click", e => { if (e.target.closest("button")) return; dlgNext(); });
+$("dlg").addEventListener("click", e => { if (e.target.closest("button")) return; if (!dlg.choosing) dlgNext(); });
 // the speaker's face, drawn small at the side of the box
 function drawPortrait(m) {
   const pc = $("dlgFace"), c = pc.getContext("2d"), s = pc.width / 34;
@@ -326,7 +368,7 @@ let lastT = performance.now(), roomNow = null;
 function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   step(dt);
-  if (dlg.open) { dlg.shown = Math.min(dlg.m.lines[dlg.i].length, dlg.shown + dt * 55); renderDlg(); }
+  if (dlg.open && !dlg.choosing) { dlg.shown = Math.min(dlg.lines[dlg.i].length, dlg.shown + dt * 55); renderDlg(); }
   // the camera eases after you
   const want = iso(ME.x, ME.y, 16);
   cam.x += (want[0] - cam.x) * Math.min(1, dt * 6); cam.y += (want[1] - cam.y) * Math.min(1, dt * 6);
@@ -456,6 +498,21 @@ $("travel").onclick = e => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
   e.stopPropagation(); setMenu(false); travelTo(+b.dataset.i);
 };
+// the leaders, each a tap away: you land right beside them
+$("leadList").innerHTML = NPCS.filter(m => m.leader).map((m, i) => `<button type="button" data-n="${NPCS.indexOf(m)}"><i style="background:${zoneCol((LEADERS.find(l => l.name === m.name) || {}).zone)}"></i>${m.name}</button>`).join("");
+$("leadList").onclick = e => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  e.stopPropagation(); setMenu(false);
+  const m = NPCS[+b.dataset.n]; jumpTo(m.stand[0], m.stand[1]); ME.f = faceOf(m.seat.x - ME.x, m.seat.y - ME.y);
+};
+function jumpTo(x, y) {
+  closeDlg(); closePopups();
+  let [tx, ty] = [x, y];
+  if (!canStand(tx, ty)) { const c = nearestFree(tx, ty); if (c >= 0) [tx, ty] = [(c % GW) * CELL + 2, Math.floor(c / GW) * CELL + 2]; }
+  ME.x = tx; ME.y = ty; ME.path = null; pending = null; keys.clear();
+  const p = iso(ME.x, ME.y, 16); cam.x = p[0]; cam.y = p[1];
+  const f = $("fade"); f.hidden = true; void f.offsetWidth; f.hidden = false; clearTimeout(jumpTo.t); jumpTo.t = setTimeout(() => { f.hidden = true; }, 500);
+}
 function travelTo(i) {
   const [name, x, y] = PLACES[i];
   closeDlg(); closePopups();

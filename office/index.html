@@ -499,6 +499,12 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
 .dlg .who strong { font: 400 20px/1.1 var(--font-display); font-weight: 400 !important; }
 .dlg .who span { font: 400 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: #d6545a; }
 .dlg p.say { margin: 0; font-size: 16px; line-height: 1.45; min-height: 3em; }
+.dlg .choices { display: grid; gap: 6px; margin-top: 8px; }
+.dlg .choices[hidden] { display: none; }
+.dlg .choices button { display: flex; gap: 10px; align-items: baseline; text-align: left; padding: 8px 10px; border: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 14px/1.3 var(--font-body); cursor: pointer; }
+.dlg .choices button b { font-weight: 400 !important; font: 400 12px/1 var(--font-label); color: #d6545a; }
+.dlg .choices button:hover, .dlg .choices button:focus-visible { background: #f3f7fb; outline: none; }
+.dlg .choices button.asked { color: #6b6b6e; }
 .dlg .acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
 .dlg .x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border: 1px solid #3a3a3c; background: #fff; cursor: pointer; font: 400 16px/1 var(--font-label); }
 .toasts { position: fixed; left: 50%; top: calc(max(12px, env(safe-area-inset-top, 0px)) + 58px); transform: translateX(-50%); z-index: 8; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
@@ -541,6 +547,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
   <div>
     <p class="who"><strong id="dlgName"></strong><span id="dlgTeam"></span></p>
     <p class="say" id="dlgText"></p>
+    <div class="choices" id="dlgChoices" hidden></div>
     <div class="acts"><button class="btn play" id="dlgNext" type="button">Next</button></div>
   </div>
   <button class="x" id="dlgClose" type="button" aria-label="End the conversation">×</button>
@@ -550,7 +557,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
     <div class="brand"><img class="logo-src" alt="Plum"><h1 id="introTitle">Plum <em>Office</em></h1></div>
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
-    <p>This is our office, drawn from our floor plan. Walk around, say hi to the team, and they'll tell you what they do and how we do it.</p>
+    <p>This is our office, drawn from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
     <p>There are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
     <div class="keys">
       <span class="key-only"><kbd>Arrow keys or WASD</kbd><span>Walk around (or click where you want to go)</span>
@@ -570,6 +577,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
       <h1>Plum <em>Office</em></h1>
       <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
     </div>
+    <nav class="travel" aria-label="Meet the leaders"><h3>Meet the leaders</h3><div class="tlist" id="leadList"></div></nav>
     <nav class="travel" aria-label="Go to a place"><h3>Go to</h3><div class="tlist" id="travel"></div></nav>
     <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
     <div class="transport">
@@ -3085,12 +3093,201 @@ function buildPlants() {
 }
 const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 26);
 
+/* ---------- The leaders: from "Plum virtual office: meet the leaders" (Dec 21, 2026) ----------
+   Each speaks in their own voice. Team sizes and HR-system headcounts are left out (internal until
+   cleared), and so are the claim-speed figures the doc says still disagree. None of this is a quote
+   yet: each leader should read theirs before it goes live. */
+const LEADERS = [
+  { name: "Abhishek Poddar", title: "Co-founder and CEO", room: "Manager cabin", he: true,
+    say: [
+      "If Plum has a north star, it's the claim. That wasn't a slogan we came up with later.",
+      "Before we built anything, Saurabh and I sat down with about a hundred HR heads in 2019, and the conversations kept landing in the same place: the moment someone is in hospital and needs their insurance to actually work.",
+      "Saurabh and I met over coffee at Third Wave in Koramangala. We wanted to build something that lasts decades, and we chose healthcare.",
+      "We launched in March 2020, which, as timing goes, was something. The pandemic arrived almost immediately and proved the point for us. Within four months we had more than a hundred customers, most of them startup founders like us.",
+      "Everything we've added since came out of that same obsession. Personal insurance, mental health, telehealth, flexible benefits: none of it came from a strategy document. Healthcare is now a fifth of our revenue.",
+      "The way we build has changed a lot too. Four of the last five features our customers got were built by product managers, and over 90% of our code is now written by AI.",
+      "Our Builder's Residency is a bet on people who can both think and build. But I still say talent is our biggest moat. Our first ESOP buyback paid ₹15 crore to 199 people who've worked here.",
+    ],
+    ask: [
+      ["Why build everything around the claim?", "Because it's the moment that matters. Every HR head we spoke to in 2019 ended up there, and the pandemic confirmed it."],
+      ["What comes next?", "An HR co-pilot, not a helpdesk. A lean HR team at a 500-person company should be able to run benefits without effort. And we want to cover 10 million people, and be India's largest, most loved and most efficient employee health platform."],
+      ["How did you fund it?", "A ₹7 crore seed in July 2020, and most recently a ₹193 crore Series B in March 2026."],
+    ] },
+  { name: "Saurabh Arora", title: "Co-founder and CTO", zone: "EPD", pod: [790, 662], he: true,
+    say: [
+      "In 2022, about a third of our claims went through without a person touching them. This year it's 78%. If you want to understand my team, that number is most of it.",
+      "We take things that used to mean forms, couriers and follow-up calls, and make them disappear into an app. Before Plum I built Airwoot, an AI customer service company that Freshworks bought, and then ran product at Freshworks.",
+      "We ship in seasons. Each release gets a name and its own page, and every feature is presented by the designer and engineer who built it, not by me.",
+      "Spring 2025 was 'In the Pink of Health', after the Tabebuia Rosea that turns Bengaluru's streets pink every spring. That one brought Health Checkups, telehealth on the web, a smarter Policy GPT, and Lifetime Access, which lets you keep your healthcare and personal insurance when you change jobs.",
+      "Autumn 2025 was a nod to the Rabi season, when farmers sow. That's when Claimlens arrived. It reads your hospital bills, adds them up, checks the receipts and flags anything that doesn't match before the claim goes out.",
+      "We also added AI that points you to the right specialist, a one-tap ambulance through Red Health, texting a GP without booking a call, and HR integrations that update who's eligible every single day.",
+      "This autumn we shipped eleven more. A wallet claim that meets every rule in your policy is now approved instantly and paid in about five minutes. Upload your hospital discharge summary and the claim fills itself in.",
+      "And PolicyGPT 2.0 reads the fine print of your actual policy. When it can't answer, it hands you to a doctor or the claims team with the whole conversation attached, so you don't start over.",
+    ],
+    ask: [
+      ["How does a claim reach the insurer without a person?", "You file it in the app in under two minutes. Claimlens checks the bills, your identity details fill in from earlier claims, and a clean claim goes straight to ICICI Lombard, Niva Bupa, Bajaj Allianz or Digit through a direct link to their systems."],
+      ["Is AI really writing your code?", "Over 90% of it. Product managers ship features themselves now. We handle five times the claims we did two years ago with the same team."],
+      ["Is my health data safe with you?", "We're audited for ISO 27001 every year and SOC 2 Type II every six months, and we follow GDPR."],
+    ] },
+  { name: "Debankur Biswas", title: "COO", zone: "CS", pod: [828, 470], he: true,
+    say: [
+      "Most people deal with their insurance twice: when they sign up, and when something goes wrong. My team is the second time. That's why most of the people who work with me are in Claims.",
+      "Here's something people don't expect. Plum isn't the insurer, so when an insurer turns a claim down, we could just pass on the bad news. We don't. We contest it. 88% of the disputes we take on end in a payout, and in one year that added up to ₹10 crore.",
+      "We also try to keep one person on your claim. Claims runs in small pods of 9 to 15, and a Claims Buddy stays with a claim from the day it's filed until it closes. We have doctors inside the team too, our Core Medical Group.",
+      "The start matters as much as the end. Employees enrol in three clicks and get their health IDs on day one.",
+      "And since this autumn, a company can set up its cover by itself in the dashboard, and one top-up switches on a new hire's telehealth and checkups the day they join.",
+    ],
+    ask: [
+      ["What's the difference between cashless and reimbursement?", "Cashless means the hospital bills the insurer directly. Reimbursement means you pay first and claim it back."],
+      ["What if I call at 3 am?", "Someone answers. The helpline runs 24x7 and picks up within four to five minutes. At peak times you'll get a callback within 30 minutes."],
+      ["What's an endorsement?", "Every time someone joins or leaves a company, the policy has to change. Endorsements is the team that keeps the list of who's covered right."],
+    ] },
+  { name: "Avik Bhandari", title: "Chief Customer Officer", zone: "ENT AM", pod: [955, 535], he: true,
+    say: [
+      "Group health insurance renews every year. So every year, each of our customers decides again whether to stay. My team's job is to make that an easy decision. As of February 2025, 95% of our enterprise customers renewed.",
+      "Renewal isn't a new price in an email. It's a five-step project. We kick off, benchmark your policy against similar companies, and go through a year of your claims to see what people actually used.",
+      "Then we run a workshop to restructure the cover, negotiate the price with insurers, and get it approved and enrolled. For FlexCare, our flexible benefits product, we start four months early.",
+      "In between, we don't disappear. You get a report every month and a business review every quarter. When Plum launches something, my team brings a one-pager to each client.",
+      "And the HR teams we work with have their own tools now: a Reports Hub that schedules the reports they pull every month, a rebuilt HR dashboard, and benchmarking to see how their benefits compare.",
+    ],
+    ask: [
+      ["Who do I call when something goes wrong?", "Your account manager. Every customer has a standing contact on my team after the sale."],
+      ["What does a year of claims tell you?", "What people actually used. That's what the restructuring workshop works from, so the new policy fits the company as it is now."],
+      ["Do you ask customers for reviews?", "We do. We run a drive for reviews on G2, the software review site."],
+    ] },
+  { name: "Akshay Golechha", nick: "AG", title: "Chief Business Officer", zone: "Fresh + BDR", pod: [935, 185], he: true,
+    say: [
+      "Every company my team talks to is buying health insurance for its people for the first time. So the first call isn't really a pitch. It's closer to a consultation.",
+      "We want to know what they have today, what they're trying to fix, and what made them start looking now.",
+      "On every call we note three things: who the buyer is, what triggered the search, and how Plum solves it. Then we benchmark the company against others that do benefits well, build a plan with the insurers, and onboard their people through live sessions.",
+      "If someone wants to see Plum before any of that, there's a demo account set up for a company like theirs.",
+      "We record our calls, and some of the questions prospects ask are funny enough that marketing collected them for a post called Tales from Sales.",
+      "And since this autumn, some companies don't need us at all. They can confirm their benefits, upload documents and pay inside the dashboard. We're still there if they want a person.",
+    ],
+    ask: [] },
+  { name: "Chaitaanya Pravin", nick: "CP", title: "VP, Rollover Sales", zone: "Rollover + BDR", pod: [810, 265], he: true,
+    say: [
+      "My customers already have insurance. That's the whole difference between my team and AG's.",
+      "Plum splits new business on one question: do you have cover today? If you don't, you talk to Fresh Sales. If you do, you talk to us.",
+      "So we never open by selling Plum. We open by taking apart the policy you already have and benchmarking it. Then we show you a quote laid out the way your renewal would arrive, so you're comparing like with like.",
+      "A lot of my conversations start at Plum's Humanising Workplaces events. They exist mainly to bring in companies like the ones my team and Sarthak's talk to.",
+    ],
+    ask: [
+      ["Why show the quote in renewal format?", "Because that's the decision you're actually making: renew what you have, or move. It should be easy to put the two side by side."],
+      ["Where do you meet companies?", "Often at Humanise, our Humanising Workplaces events."],
+    ] },
+  { name: "Sarthak Sinha", title: "Senior Director, Enterprise Sales", zone: "Ent Sales", pod: [935, 247], he: true,
+    say: [
+      "You can cancel an offsite, but you can't tell people next year that their parents won't be covered. That's how I think about benefits. Once people have cover, it isn't something you switch off in a tight year.",
+      "We work on the largest deals Plum does: large employers and global companies with teams in India. Plum already looks after more than 750 global companies in India, and we have a pitch built just for them.",
+      "Big companies want to see the plumbing. So the enterprise conversation covers our ISO 27001 and SOC 2 Type II audits, and how Plum connects to their HR software so the list of who's eligible updates every day, with no one uploading a spreadsheet.",
+      "Then there's FlexCare, our flexible benefits product. Its renewals start four months ahead.",
+    ],
+    ask: [
+      ["Can Plum work with our HR system?", "Yes. We connect to the major ones in minutes, you choose what syncs, and eligibility updates daily."],
+      ["Do you work with global companies?", "More than 750 of them in India. We have a whole pitch for global organisations."],
+    ] },
+  { name: "Atul Mishra", title: "SVP, Personal Insurance", zone: "Personal", pod: [520, 595], he: true,
+    say: [
+      "The health cover you get from work has a catch: it's tied to the job. Change companies and it stays behind.",
+      "Hundreds of our customers kept asking us what to do about that, so I joined Plum in February 2025 to build personal insurance. I didn't come from insurance, by the way. Before this I was at The/Nudge Institute, Belong.co and Quizizz.",
+      "We made one promise when we started: no spam, and no pushing policies on people to hit numbers. You can talk to an advisor, or do the whole thing in the app: compare plans from different insurers, adjust your cover, finish KYC and buy.",
+      "Since this autumn, checkout is three steps. Choose your cover, add a nominee, pay.",
+      "There's also Amar, our AI insurance advisor. It's around at any hour, answers questions about plans, helps you buy, and hands you to a human expert when it should.",
+    ],
+    ask: [
+      ["If my company covers me, why would I need more?", "Because your work cover ends when the job does. A personal policy is yours. And with Lifetime Access, your healthcare and personal insurance come with you when you move jobs."],
+      ["What's a super top-up?", "Extra cover that sits on top of your group policy. With us, you need to be in Plum's group cover to buy one."],
+      ["Can anyone buy term life?", "Anyone aged 18 to 65."],
+    ] },
+  { name: "Arun Veetil", title: "Director, Business Insurance", zone: "Non EB", pod: [632, 662], he: true,
+    say: [
+      "Most of Plum looks after people. My team looks after the company. Inside Plum we're called non-EB, short for non employee benefits.",
+      "What happens if you're hacked? If someone sues your directors? If a client says your work cost them money, or an employee walks off with funds? Those are the things we insure.",
+      "Our buyers are mostly founders of startups and growing companies, and our launches are made for them. Nazar Battu was a mailer to founders.",
+      "When we launched Plum AI Secure, the campaign was called Sloppy Business: the landing page was a fictional marketer's desktop, and there's a mockumentary series called The New Hire.",
+      "We sell risk by industry. An edtech company, an ecommerce company and a services firm each get their own risk scorecard, and every product has its own questionnaire and request for a quote.",
+      "Today we cover more than a thousand businesses, and 95% of claims get paid.",
+    ],
+    ask: [
+      ["What's D&O?", "Directors and officers cover. It protects the people running the company if they're sued over decisions they made."],
+      ["And E&O?", "Errors and omissions. It's for when a client says your work cost them money."],
+      ["Who buys this?", "Mostly founders of startups and growing companies. Our launches are made with them in mind."],
+    ] },
+  { name: "Aditya Bagarka", title: "Chief Commercial Officer", zone: "Insurance Partnerships", pod: [935, 436], he: true,
+    say: [
+      "Quick thing first: Plum isn't the insurance company. Your policy comes from an insurer like ICICI Lombard, Niva Bupa, Bajaj Allianz or Digit. Plum is a licensed broker that sits in the middle, and the middle is my job.",
+      "We work with nine insurers: ICICI Lombard, Niva Bupa, Bajaj Allianz, Digit, Care, Star Health, HDFC ERGO, New India and Oriental.",
+      "We prefer the ones whose systems plug straight into ours, because that's what lets a claim move without someone retyping it. And every insurer commits to how quickly they'll turn things around.",
+      "I've spent about a decade in commercial insurance. In July 2023 I launched Plum Business, the side of Plum that insures companies themselves; Arun runs it now.",
+      "When I sit with clients to design their benefits, I use a simple framework: Prioritise, Prevent, Personalise.",
+    ],
+    ask: [
+      ["What's the difference between a broker and an insurer?", "The insurer carries the risk and pays the claim. We help you choose and design the cover, and we handle the claims experience for your people."],
+      ["How do you pick an insurer?", "Whether their systems connect directly to ours matters a lot. And they have to commit to turnaround times."],
+    ] },
+  { name: "Prayat Shah", title: "VP, Healthcare & Wellness", zone: "H&W", pod: [717, 662], he: true,
+    say: [
+      "Insurance pays out once you're already sick. My team works on the years before that. Our data says 71% of employees carry a health risk, and chronic illness shows up about a decade earlier in India than in developed countries.",
+      "I founded Wellthy Therapeutics before this, and joined Plum in July 2025 with a ₹200 crore commitment to healthcare.",
+      "Today there are more than a hundred doctors across 22 specialities, speaking 14 languages. Someone starts a consult every two minutes, and over 2,500 companies use our TeleHealth.",
+      "With therapy, I think the match between you and your therapist matters more than their credentials. That's the idea behind MindCare, which we launched in October. You tell it what you're looking for, and it recommends therapists from our vetted network, each with a reason why.",
+      "This autumn we joined up steps that used to fall between the cracks. A health risk assessment looks at seven areas, from sleep to heart health, and puts one goal and your next step on your home screen.",
+      "If a doctor recommends tests after a video consult, they arrive pre-filled, two taps to book. And you can pay for checkups or Cult.fit straight from your Health Wallet, with no reimbursement to file.",
+    ],
+    ask: [
+      ["Can I just text a doctor?", "Yes. You can chat with a GP and get guidance in minutes, no booking, no video call."],
+      ["What if it's an emergency?", "One tap in the app books an ambulance through Red Health. You get a confirmation call straight away, and in major cities help is dispatched within minutes."],
+      ["How do I know which doctor I need?", "Describe your symptoms once. Our AI suggests the right specialist, and that doctor gets your summary before the consult starts."],
+    ] },
+  { name: "Ashish Khandelwal", title: "VP, Product", zone: "EPD", pod: [865, 662], he: true,
+    say: [
+      "At most companies, a product manager writes a spec and hands it over. Here, product managers build and ship features themselves, with AI doing much of the coding. Four of the last five features our customers got were built by PMs.",
+      "I built Plum Health Checkups. The Spring 2025 release credits it to Saurabh and me.",
+      "This autumn we took it further: when a doctor recommends tests after a video consult, they now arrive pre-filled and take two taps to book, instead of remembering test names and hunting for a lab.",
+      "We also build for the people who run benefits, not just the people who use them. HR admins now have a Reports Hub, where they set up the reports they pull every month once and have them land in their inbox on a schedule.",
+      "And a company can set up its whole cover in the dashboard without a single sales call.",
+    ],
+    ask: [
+      ["What changes when product managers ship code?", "The person who understood the problem is the one who builds the fix. That's how four of our last five customer features got made."],
+      ["How much does Plum ship?", "Thirty features across our last three releases: ten in Spring 2025, nine in Autumn 2025, eleven this autumn."],
+    ] },
+  { name: "Shreyas Achar", title: "CMO", zone: "Marketing", pod: [935, 670], he: true,
+    say: [
+      "When we rebuilt the website in 2025, we didn't build it around a product. We built it around an idea: the standard. What should good employee benefits in India actually look like?",
+      "DataLabs, our research arm, turned that into a report, the Standard of Employee Benefits 2026-27. We just call it SOEB.",
+      "A lot of our marketing starts with research like that. Maternity in Corporate India is a good example. It launched with a full interview film, and then we cut it every way we could: 30 vertical shorts, 26 reels, 30 landscape clips and 30 carousels.",
+      "Then there's the fun side. Nazar Battu was a mailer to founders for Plum Business. Plum AI Secure launched as Sloppy Business, with a fictional marketer's desktop as the landing page and a mockumentary series called The New Hire.",
+      "MindCare's hero film starts like a documentary and then turns, and it came with an explainer, landing pages, and a launch kit for the companies already on Plum.",
+      "And there's Humanise, our Humanising Workplaces events, which we run end to end. They're mainly how enterprise and rollover conversations get started. We ship all this about three times faster than we did 18 months ago, mostly thanks to AI.",
+    ],
+    ask: [
+      ["What's a nazar battu?", "The charm people hang up to ward off the evil eye. We used it on a mailer introducing business insurance to founders."],
+      ["Why lead with research?", "Reports are our flagship content. SOEB and the DataLabs editions give people something worth reading, and they're how a lot of conversations with HR leaders begin."],
+      ["What else has marketing made?", "Public wellness maps for Bengaluru and Mumbai, an anime-style brand film about the Fudai sea wall, and an experiment that asked India when it logs off work. The median answer was 7 pm."],
+    ] },
+  { name: "Priya Sunil Srinivasan", title: "SVP, People Success", room: "HR cabin", he: false,
+    say: [
+      "I look after the people who build Plum, nearly all of us in Bengaluru.",
+      "Here's a view I hold: your best individual contributors shouldn't be pushed into managing people. And manager training on its own is a band-aid.",
+      "This year we rewrote a lot of the rulebook: working from home, offsites, relationships at work, probation and internal job postings.",
+      "New joiners get a 30-day onboarding and a three-month probation with a check-in at 45 days. Everyone has a career conversation every April. There's a learning wallet that grows the longer you stay, and every team gets a cultural offsite.",
+      "We also use our own product. Our intern policy runs on Plum's own platform. And Plum has done its first ESOP buyback: ₹15 crore to 199 current and former colleagues.",
+    ],
+    ask: [
+      ["When do career conversations happen?", "Every April, for everyone."],
+      ["What's the learning wallet?", "A learning budget that grows with how long you've been at Plum."],
+      ["Does every team really get an offsite?", "Yes, a cultural offsite for every team."],
+    ] },
+];
+
 /* ---------- The team: who you'll meet, and where ----------
    Each person sits in their team's area from the layout. Who's in which team is a guess for now, and
    the dialogue is placeholder text: each person says hello, what their team does, and how. */
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
 const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
 const COPIER_AT = pw(447, 568);
+// the team from the sketches, now colleagues round the floor; Shreyas is Shreyas Achar, the CMO
 const TEAM = [
   { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
   { name: "Krtin", team: "EPD", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
@@ -3099,27 +3296,48 @@ const TEAM = [
   { name: "Trayi", team: "Personal", copier: true, act: "copier", hat: "santa" },
   { name: "Ganapathi", team: "EPD", desk: [790, 662], act: "typing" },
   { name: "Akanksha", team: "CS", desk: [650, 350], act: "typing", hat: "santa" },
-  { name: "Shreyas", team: "SMB & MM", desk: [425, 670], act: "clicking" },
   { name: "Rhea", team: "ENT AM", desk: [915, 485], act: "cough", hat: "antlers" },
   { name: "Sathvik", team: "Rollover + BDR", desk: [640, 140], act: "cough" },
   { name: "Ashmita", team: "Marketing", desk: [935, 582], act: "stamp" },
   { name: "Shriram", team: "Fresh + BDR", desk: [935, 125], act: "stamp", hat: "santa" },
   { name: "Avani", team: "Insurance Partnerships", desk: [935, 436], act: "typing" },
 ];
+const leaderOf = zone => LEADERS.find(l => l.zone === zone);
 const lines = p => p.greeter ? [
   `Hi, welcome to Plum! I'm ${p.name}. Happy holidays!`,
-  "[Placeholder] A line about what Plum is and who we help goes here.",
-  "Walk around and say hi to the team. Use Go to at the top if you want to get somewhere fast. And keep an eye out: there are Easter eggs hidden all over the floor.",
+  "Plum looks after the health of people at work: group health insurance, and the care around it, from telehealth to claims.",
+  "Our leaders are round the floor, each with their team. Walk up and say hi, and ask them anything. Use Go to in the menu to get somewhere fast, and keep an eye out for Easter eggs.",
 ] : [
-  `Hey! I'm ${p.name}, I'm in ${p.team}.`,
-  `[Placeholder] What ${p.team} does at Plum, in a line or two.`,
-  "[Placeholder] How we do it, or something fun about working here.",
+  `Hi, I'm ${p.name}. Happy holidays!`,
+  leaderOf(p.team) ? `Have you met ${leaderOf(p.team).name.split(" ")[0]}? ${leaderOf(p.team).he ? "He" : "She"} leads ${p.team} and sits just over there.` : "Have you met our leaders yet? You'll find them in the menu under Go to.",
 ];
-const NPCS = TEAM.map((p, i) => {
-  const m = { name: p.name, team: p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, lines: lines(p), greeter: !!p.greeter };
-  m.look = { ...lookFor(m) }; if (p.hat) m.look.hat = p.hat;
-  if (p.desk) {
-    const d = DESK_NEAR(...p.desk); d.taken = true; d.person = m; m.desk = d;
+// the leaders sit with their teams; the CEO and People Success are in their cabins
+const MALE_HAIR = ["short", "messy", "spiky", "short", "bald"];
+const PEOPLE = [
+  ...LEADERS.map((l, i) => ({ ...l, act: ["typing", "clicking", "typing", "cough"][i % 4], leader: true })),
+  ...TEAM,
+];
+const NPCS = PEOPLE.map((p, i) => {
+  const first = p.name.split(" ")[0];
+  const m = { name: p.name, team: p.leader ? p.title : p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, greeter: !!p.greeter, leader: !!p.leader, he: p.he !== false };
+  m.lines = p.leader ? [`Hi, I'm ${first}${p.nick ? `, though everyone here calls me ${p.nick}` : ""}. I'm ${/^[AEIOU]/.test(p.title) ? "an" : "the"} ${p.title} at Plum.`, ...p.say] : lines(p);
+  m.ask = p.ask || [];
+  m.look = { ...lookFor(m) };
+  if (p.leader) {
+    const r = rng(m.seed + 3);
+    if (first === "Shreyas") Object.assign(m.look, LOOK_FOR.Shreyas);
+    // until there are photos or sketches, everyone gets the same neutral skin and dark hair
+    else if (p.he) Object.assign(m.look, { skin: "#e3ad7f", hair: "#1f1b19", hairStyle: pick(MALE_HAIR.filter(h => h !== "bald"), r) });
+    else Object.assign(m.look, { skin: "#e3ad7f", hairStyle: "straight", hair: "#1f1b19" });
+  }
+  if (p.hat) m.look.hat = p.hat;
+  if (p.room) {
+    const r = ROOMS.find(o => o.name === p.room), cy = (r.y0 + r.y1) / 2;
+    m.seat = { kind: "spot", place: "explain", x: r.x0 + 8, y: cy, f: "E", seated: false };
+    m.stand = [r.x1 - 7, cy];
+    m.act = "explain";
+  } else if (p.desk || p.pod) {
+    const d = DESK_NEAR(...(p.desk || p.pod)); d.taken = true; d.person = m; m.desk = d;
     m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
     const [sx, sy] = d.L(0, -24); m.stand = [sx, sy];
   } else if (p.copier) {
@@ -3128,9 +3346,10 @@ const NPCS = TEAM.map((p, i) => {
   } else {
     const [x, y, f] = p.spot;
     m.seat = { kind: "spot", place: p.act, x, y, f, seated: false };
-    m.stand = [x, y + (f === "N" || f === "S" ? 12 : 0) * (f === "N" ? 1 : 1)];
+    m.stand = [x, y + 12];
   }
-  m.baseF = m.seat.f; m.baseAct = p.act;
+  m.role = p.room ? "explain" : p.act;
+  m.baseF = m.seat.f; m.baseAct = m.role;
   return m;
 });
 // people at desks hit keys, click, knock paper or stamp at their own pace
@@ -3304,8 +3523,9 @@ function step(dt) {
 addEventListener("keydown", e => {
   if (e.target.closest("input, textarea")) return;
   if (dlg.open) {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); dlgNext(); }
-    else if (e.key === "Escape") closeDlg();
+    if (e.key === "Escape") closeDlg();
+    else if (dlg.choosing) { if (/^[1-9]$/.test(e.key)) askQ(+e.key - 1); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); dlgNext(); }
     return;
   }
   if (e.key === "Escape") { if (closePopups()) return; if (!$("menu").hidden) setMenu(false); return; }
@@ -3342,7 +3562,7 @@ cv.addEventListener("click", e => {
   if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
   if (!$("intro").hidden) return;
   if (closePopups()) return;
-  if (dlg.open) { dlgNext(); return; }
+  if (dlg.open) { if (!dlg.choosing) dlgNext(); return; }
   const [lx, ly] = toLogical(e.clientX, e.clientY);
   const hit = hitTest(lx, ly);
   if (hit) { const near = Math.hypot(hit.stand[0] - ME.x, hit.stand[1] - ME.y) < 22; if (near) hit.use(); else walkTo(hit.stand[0], hit.stand[1], () => hit.use()); return; }
@@ -3362,39 +3582,57 @@ function hitTest(lx, ly) {
 }
 function inPoly(p, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > p.y) !== (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi) c = !c; } return c; }
 
-/* ---------- Talking ---------- */
-const dlg = { open: false, m: null, i: 0, shown: 0, t0: 0 };
-const talkTyping = () => dlg.open && dlg.shown < (dlg.m ? dlg.m.lines[dlg.i].length : 0);
+/* ---------- Talking: they say their piece, then you can ask them things ---------- */
+const dlg = { open: false, m: null, lines: [], i: 0, shown: 0, choosing: false, asked: new Set() };
+const talkTyping = () => dlg.open && !dlg.choosing && dlg.shown < (dlg.lines[dlg.i] || "").length;
 function talkTo(m) {
   closePopups();
-  dlg.open = true; dlg.m = m; dlg.i = 0; dlg.shown = 0; dlg.t0 = performance.now();
+  Object.assign(dlg, { open: true, m, lines: m.lines, i: 0, shown: 0, choosing: false, asked: new Set() });
   m.talking = true;
   // standing people turn to face you
-  if (!m.seat.seated) m.seat.f = faceOf(ME.x - m.seat.x, ME.y - m.seat.y);
-  if (!m.seat.seated) m.role = "explain", m.seat.place = "explain";
+  if (!m.seat.seated) { m.seat.f = faceOf(ME.x - m.seat.x, ME.y - m.seat.y); m.role = "explain"; m.seat.place = "explain"; }
   ME.f = faceOf(m.seat.x - ME.x, m.seat.y - ME.y);
   $("dlg").hidden = false; $("dlgName").textContent = m.name; $("dlgTeam").textContent = m.team;
   drawPortrait(m); renderDlg();
 }
 function renderDlg() {
-  const L = dlg.m.lines[dlg.i];
+  const ch = $("dlgChoices");
+  if (dlg.choosing) {
+    $("dlgText").textContent = dlg.m.ask.length ? `Ask ${dlg.m.he ? "him" : "her"}…` : "";
+    $("dlgNext").textContent = "Bye";
+    if (!ch.childElementCount) {
+      ch.innerHTML = dlg.m.ask.map(([q], k) => `<button type="button" data-k="${k}" class="${dlg.asked.has(k) ? "asked" : ""}"><b>${k + 1}</b>${q}</button>`).join("");
+      ch.hidden = false; const first = ch.querySelector("button:not(.asked)") || ch.querySelector("button"); first && first.focus();
+    }
+    return;
+  }
+  ch.hidden = true; ch.innerHTML = "";
+  const L = dlg.lines[dlg.i];
   $("dlgText").textContent = L.slice(0, Math.floor(dlg.shown));
-  $("dlgNext").textContent = dlg.i < dlg.m.lines.length - 1 ? "Next" : "Bye";
+  const last = dlg.i >= dlg.lines.length - 1;
+  $("dlgNext").textContent = !last ? "Next" : dlg.m.ask.length ? "Ask" : "Bye";
 }
 function dlgNext() {
-  const L = dlg.m.lines[dlg.i];
+  if (dlg.choosing) { closeDlg(); return; }
+  const L = dlg.lines[dlg.i];
   if (dlg.shown < L.length) { dlg.shown = L.length; renderDlg(); return; }
-  if (dlg.i < dlg.m.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
+  if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
+  if (dlg.m.ask.length) { dlg.choosing = true; renderDlg(); return; }
   closeDlg();
 }
+function askQ(k) {
+  const qa = dlg.m.ask[k]; if (!qa) return;
+  dlg.asked.add(k); dlg.choosing = false; dlg.lines = [qa[1]]; dlg.i = 0; dlg.shown = 0; renderDlg();
+}
+$("dlgChoices").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; e.stopPropagation(); askQ(+b.dataset.k); });
 function closeDlg() {
   if (!dlg.open) return;
   const m = dlg.m; m.talking = false; m.seat.f = m.baseF; m.role = m.baseAct; m.seat.place = m.seat.seated ? "desk" : m.baseAct;
-  dlg.open = false; dlg.m = null; $("dlg").hidden = true;
+  dlg.open = false; dlg.m = null; dlg.choosing = false; $("dlg").hidden = true; $("dlgChoices").hidden = true; $("dlgChoices").innerHTML = "";
 }
 $("dlgNext").onclick = e => { e.stopPropagation(); dlgNext(); };
 $("dlgClose").onclick = e => { e.stopPropagation(); closeDlg(); };
-$("dlg").addEventListener("click", e => { if (e.target.closest("button")) return; dlgNext(); });
+$("dlg").addEventListener("click", e => { if (e.target.closest("button")) return; if (!dlg.choosing) dlgNext(); });
 // the speaker's face, drawn small at the side of the box
 function drawPortrait(m) {
   const pc = $("dlgFace"), c = pc.getContext("2d"), s = pc.width / 34;
@@ -3413,7 +3651,7 @@ let lastT = performance.now(), roomNow = null;
 function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   step(dt);
-  if (dlg.open) { dlg.shown = Math.min(dlg.m.lines[dlg.i].length, dlg.shown + dt * 55); renderDlg(); }
+  if (dlg.open && !dlg.choosing) { dlg.shown = Math.min(dlg.lines[dlg.i].length, dlg.shown + dt * 55); renderDlg(); }
   // the camera eases after you
   const want = iso(ME.x, ME.y, 16);
   cam.x += (want[0] - cam.x) * Math.min(1, dt * 6); cam.y += (want[1] - cam.y) * Math.min(1, dt * 6);
@@ -3543,6 +3781,21 @@ $("travel").onclick = e => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
   e.stopPropagation(); setMenu(false); travelTo(+b.dataset.i);
 };
+// the leaders, each a tap away: you land right beside them
+$("leadList").innerHTML = NPCS.filter(m => m.leader).map((m, i) => `<button type="button" data-n="${NPCS.indexOf(m)}"><i style="background:${zoneCol((LEADERS.find(l => l.name === m.name) || {}).zone)}"></i>${m.name}</button>`).join("");
+$("leadList").onclick = e => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  e.stopPropagation(); setMenu(false);
+  const m = NPCS[+b.dataset.n]; jumpTo(m.stand[0], m.stand[1]); ME.f = faceOf(m.seat.x - ME.x, m.seat.y - ME.y);
+};
+function jumpTo(x, y) {
+  closeDlg(); closePopups();
+  let [tx, ty] = [x, y];
+  if (!canStand(tx, ty)) { const c = nearestFree(tx, ty); if (c >= 0) [tx, ty] = [(c % GW) * CELL + 2, Math.floor(c / GW) * CELL + 2]; }
+  ME.x = tx; ME.y = ty; ME.path = null; pending = null; keys.clear();
+  const p = iso(ME.x, ME.y, 16); cam.x = p[0]; cam.y = p[1];
+  const f = $("fade"); f.hidden = true; void f.offsetWidth; f.hidden = false; clearTimeout(jumpTo.t); jumpTo.t = setTimeout(() => { f.hidden = true; }, 500);
+}
 function travelTo(i) {
   const [name, x, y] = PLACES[i];
   closeDlg(); closePopups();
