@@ -1,0 +1,439 @@
+/* ---------- The team: who you'll meet, and where ----------
+   Dialogue is placeholder text for now; each person says hello, what their team does, and how. */
+const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
+const TEAM = [
+  { name: "Asawari", team: "Marketing", spot: [RX0 + 58, RY1 - 34, "S"], act: "stand", hat: "santa", greeter: true },
+  { name: "Krtin", team: "Engineering", spot: [PX0w + 52, PY0w + 22, "N"], act: "stir" },
+  { name: "Ruhani", team: "Design", spot: [PX0w + 176, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
+  { name: "Tavish", team: "Sales", room: 1, act: "explain" },
+  { name: "Trayi", team: "Operations", copier: true, act: "copier", hat: "santa" },
+  { name: "Ganapathi", team: "Product", desk: [340, 236], act: "typing" },
+  { name: "Akanksha", team: "Customer Success", desk: [668, 230], act: "typing", hat: "santa" },
+  { name: "Shreyas", team: "Data", desk: [541, 140], act: "clicking" },
+  { name: "Rhea", team: "People", desk: [182, 322], act: "cough", hat: "antlers" },
+  { name: "Sathvik", team: "Engineering", desk: [504, 262], act: "cough" },
+  { name: "Ashmita", team: "Claims", desk: [774, 200], act: "stamp" },
+  { name: "Shriram", team: "Finance", desk: [720, 690], act: "stamp", hat: "santa" },
+  { name: "Avani", team: "Partnerships", desk: [88, 360], act: "typing" },
+];
+const lines = p => p.greeter ? [
+  `Hi, welcome to Plum! I'm ${p.name}. Happy holidays!`,
+  "[Placeholder] A line about what Plum is and who we help goes here.",
+  "Walk around and say hi to the team. They'll tell you what they do. And keep an eye out: there are Easter eggs hidden all over the floor.",
+] : [
+  `Hey! I'm ${p.name}, I'm in ${p.team}.`,
+  `[Placeholder] What ${p.team} does at Plum, in a line or two.`,
+  "[Placeholder] How we do it, or something fun about working here.",
+];
+// the photocopier stands against the left column, near the top
+const COPIER_AT = pw(392, 140);
+const NPCS = TEAM.map((p, i) => {
+  const m = { name: p.name, team: p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, lines: lines(p), greeter: !!p.greeter };
+  m.look = { ...lookFor(m) }; if (p.hat) m.look.hat = p.hat;
+  if (p.desk) {
+    const d = DESK_NEAR(...p.desk); d.taken = true; d.person = m; m.desk = d;
+    m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
+    const [sx, sy] = d.L(0, -24); m.stand = [sx, sy];
+  } else if (p.room) {
+    const r = ROOMS.find(o => o.n === p.room);
+    m.seat = { kind: "spot", place: p.act, x: r.x0 + 30, y: r.y0 + 12, f: "S", seated: false };
+    m.stand = [r.x0 + 30, r.y0 + 26];
+  } else if (p.copier) {
+    m.seat = { kind: "spot", place: p.act, x: COPIER_AT[0] + 9, y: COPIER_AT[1] + 22, f: "N", seated: false };
+    m.stand = [m.seat.x, m.seat.y + 12];
+  } else {
+    const [x, y, f] = p.spot;
+    m.seat = { kind: "spot", place: p.act, x, y, f, seated: false };
+    m.stand = [x + (f === "S" ? 0 : 0), y + (f === "N" ? 12 : f === "S" ? 12 : 0)];
+  }
+  m.baseF = m.seat.f; m.baseAct = p.act;
+  return m;
+});
+// people at desks hit keys, click, knock paper or stamp at their own pace
+const PACE = { typing: [.12, .35], clicking: [.4, 1.2], cough: [2, 4], stamp: [1.4, 3], stir: [9, 9], cooler: [6, 12], copier: [3, 5], explain: [9, 9], stand: [9, 9], wave: [9, 9] };
+function clockFor(m, now) {
+  const t = now / 1000;
+  if (m.nextHit == null) m.nextHit = t + Math.random();
+  if (t >= m.nextHit) { m.hits = (m.hits || 0) + 1; m.lastHit = t; const [a, b] = PACE[m.role] || [2, 4]; m.nextHit = t + a + Math.random() * (b - a); }
+  const hit = m.lastHit == null ? 99 : t - m.lastHit, soon = clamp01(1 - (m.nextHit - t) / .12);
+  return { t, hit, soon, talk: !!m.talking && talkTyping() };
+}
+
+/* ---------- You ---------- */
+const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 46, y: RY1 - 12, f: "N", path: null, moving: false };
+ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a", pattern: "dots", trim: "#ffffff", pants: "#2c3a66", pantsDots: false, shoes: "#2b2b2e", hat: "santa" };
+const SPEED = 46;
+
+/* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
+const [PUMPKIN, JACKFRUIT] = [ROOMS.find(r => r.n === 1), ROOMS.find(r => r.n === 3)];
+const SHELF = (() => { const [x0, y0] = pw(64, 228), [, y1] = pw(0, 266); return [x0, y0, x0 + 8, y1, 13]; })();
+const PRINT = [RX0 + .2, RY0 + 74, RY0 + 94];   // on the reception wall, past the sign
+const CLOCK_AT = [PX0w + .2, PY0w + 14];
+const EGGS = [
+  { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [PUMPKIN.x0 + 70, PUMPKIN.y0 + 26], open: () => openScreen(),
+    box: () => quadY(PUMPKIN.y0 + .4, PUMPKIN.x0 + 56, PUMPKIN.x0 + 92, 12, 30) },
+  { id: "whiteboard", name: "The whiteboard", hint: "Read the whiteboard", stand: [JACKFRUIT.x0 + 22, (JACKFRUIT.y0 + JACKFRUIT.y1) / 2 + 20], open: () => openWB(),
+    box: () => quadX(JACKFRUIT.x0 + .4, JACKFRUIT.y0 + 30, JACKFRUIT.y1 - 16, 10, 30) },
+  { id: "shelf", name: "The bookshelf", hint: "Browse the bookshelf", stand: [SHELF[2] + 12, (SHELF[1] + SHELF[3]) / 2], open: () => openShelf(),
+    box: () => [iso(SHELF[0], SHELF[1], 26), iso(SHELF[2], SHELF[1], 26), iso(SHELF[2], SHELF[3], 0), iso(SHELF[0], SHELF[3], 0)] },
+  { id: "album", name: "The Humanise album", hint: "Look at the picture", stand: [RX0 + 18, RY0 + 84], open: () => openAlbum(),
+    box: () => quadX(PRINT[0], PRINT[1], PRINT[2], 22, 40) },
+  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [PX0w + 12, PY0w + 30], open: () => openClock(),
+    box: () => quadX(CLOCK_AT[0], CLOCK_AT[1] - 6, CLOCK_AT[1] + 6, 30, 42) },
+  { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 92, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
+    box: () => floorRect(PX0w + 74, PY0w, PX0w + 112, PY0w + 6, 30) },
+];
+// four empty desks have someone's out-of-office board pinned up
+const BOARD_DESKS = [[600, 270], [190, 410], [760, 160], [334, 460]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
+BOARD_DESKS.forEach((d, k) => EGGS.push({ id: "board" + k, name: `${BITS[k % BITS.length].who}'s desk`, hint: "Read the note on the desk", stand: d.L(0, -22), open: () => openCal(k),
+  box: () => [iso(...d.L(-6, 6.3, 26)), iso(...d.L(6, 6.3, 26)), iso(...d.L(6, 6.3, 16)), iso(...d.L(-6, 6.3, 16))] }));
+let FOUND = new Set();
+try { FOUND = new Set(JSON.parse(localStorage.getItem("plum-office-eggs") || "[]")); } catch (e) {}
+function foundEgg(e) {
+  if (FOUND.has(e.id)) return;
+  FOUND.add(e.id);
+  try { localStorage.setItem("plum-office-eggs", JSON.stringify([...FOUND])); } catch (err) {}
+  syncEggs();
+  const p = iso(e.stand[0], e.stand[1], 40); confetti(p[0], p[1], 26);
+  toast(FOUND.size === EGGS.length ? "You found every Easter egg. Happy holidays from all of us at Plum!" : `Easter egg found: ${e.name} (${FOUND.size} of ${EGGS.length})`);
+  if (FOUND.size === EGGS.length) for (let k = 0; k < 6; k++) setTimeout(() => { const q = iso(ME.x + (Math.random() - .5) * 80, ME.y + (Math.random() - .5) * 80, 50); confetti(q[0], q[1], 40); }, k * 250);
+}
+function syncEggs() {
+  $("eggCount").textContent = `${FOUND.size}/${EGGS.length}`;
+  $("eggList").innerHTML = EGGS.map(e => `<li class="${FOUND.has(e.id) ? "got" : ""}">${FOUND.has(e.id) ? e.name : "Not found yet"}</li>`).join("");
+}
+
+/* ---------- Building the scene ---------- */
+ROOMS.forEach(addRoom);
+// the partition between the two offices: low frosted glass, sorted like the meeting-room glass
+for (const [x, y0, y1] of PARTITION) for (const p of glassRun("x", x, y0, y1, null)) addItem(x + p.b + .5, x, p.a, x, p.b, 18, () => { paneX(x, p.a, p.b, 18, false); if (p.post || p.last) post(x, p.b, 18); });
+buildReception();
+buildPantry();
+// the photocopier, a bookshelf against Office 2's wall, the picture, the clock, the screen and the whiteboard
+furn(COPIER_AT[0], COPIER_AT[1], COPIER_AT[0] + 18, COPIER_AT[1] + 14, 22, () => at(COPIER_AT[0] - 70, COPIER_AT[1] - 1, () => drawCopier(g)));
+furn(SHELF[0], SHELF[1], SHELF[2], SHELF[3], 30, () => wallShelf(...SHELF), { depth: SHELF[0] + SHELF[1] + 4 });
+addItem(PRINT[0] + PRINT[1] - 1, PRINT[0], PRINT[1], PRINT[0], PRINT[2], 44, () => {
+  poly(g, quadX(PRINT[0], PRINT[1] - 1, PRINT[2] + 1, 21, 41), "#ffffff", FRAME, .7);
+  const im = HUMANISE_IMG[0];
+  if (im.complete && im.naturalWidth) textOnX(PRINT[0] + .05, PRINT[2], 40, () => g.drawImage(im, 83, 0, 394, 315, 0, 0, PRINT[2] - PRINT[1], 18));
+});
+addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0], CLOCK_AT[1] - 6, CLOCK_AT[0], CLOCK_AT[1] + 6, 44, () => wallClock(CLOCK_AT[0], CLOCK_AT[1], 36, 5.5));
+addItem(PUMPKIN.x0 + PUMPKIN.y0 + 20, PUMPKIN.x0 + 56, PUMPKIN.y0, PUMPKIN.x0 + 92, PUMPKIN.y0, 32, now => {
+  poly(g, quadY(PUMPKIN.y0 + .3, PUMPKIN.x0 + 56, PUMPKIN.x0 + 92, 12, 30), "#141019", FRAME, .6);
+  const pts = []; for (let k = 0; k <= 30; k++) { const x = PUMPKIN.x0 + 58 + k * 1.07, beat = (k + Math.floor(now / 140)) % 30, z = 21 + (beat === 8 ? 5 : beat === 9 ? -4 : beat === 10 ? 2 : 0); pts.push(iso(x, PUMPKIN.y0 + .35, z)); }
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.strokeStyle = "#9fe3c8"; g.lineWidth = .5; g.stroke();
+  textOnY(PUMPKIN.y0 + .4, PUMPKIN.x0 + 60, 27, () => { g.fillStyle = "#ee6f6a"; g.font = "400 3px Passenger Sans, Figtree, sans-serif"; g.fillText("plum tv", 0, 0); });
+});
+addItem(JACKFRUIT.x0 + JACKFRUIT.y0 + 40, JACKFRUIT.x0, JACKFRUIT.y0 + 30, JACKFRUIT.x0, JACKFRUIT.y1 - 16, 32, () => {
+  poly(g, quadX(JACKFRUIT.x0 + .4, JACKFRUIT.y0 + 30, JACKFRUIT.y1 - 16, 10, 30), "#ffffff", FRAME, .6);
+  const r = mulberry(4);
+  for (let k = 0; k < 5; k++) { const y = JACKFRUIT.y1 - 20 - k * 8, h = 3 + r() * 10; poly(g, quadX(JACKFRUIT.x0 + .5, y - 4, y, 13, 13 + h), ["#ee6f6a", "#5b6ee1", "#2f7f57"][k % 3], null); }
+  textOnX(JACKFRUIT.x0 + .5, JACKFRUIT.y1 - 18, 28, () => { g.fillStyle = "#2b2b2e"; g.font = "400 4px Caveat, Figtree, cursive"; g.fillText("SOEB 2026", 0, 0); });
+});
+function wallClock(x, y, z, r) {
+  const pts = []; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; pts.push(iso(x, y + Math.cos(a) * r, z + Math.sin(a) * r)); }
+  poly(g, pts, "#ffffff", FRAME, .8);
+  const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, mi = d.getMinutes() / 60 * Math.PI * 2;
+  seg(g, iso(x, y, z), iso(x, y - Math.sin(h) * r * .5, z + Math.cos(h) * r * .5), FRAME, .7);
+  seg(g, iso(x, y, z), iso(x, y - Math.sin(mi) * r * .8, z + Math.cos(mi) * r * .8), FRAME, .45);
+}
+// out-of-office boards pinned to the dividers of four empty desks
+BOARD_DESKS.forEach(d => {
+  const i0 = ITEMS.length;
+  addItem(d.x + d.y + .5, d.x - 8, d.y - 8, d.x + 8, d.y + 8, 30, () => {
+    const L = d.L;
+    poly(g, [iso(...L(-6, 6.3, 25.5)), iso(...L(6, 6.3, 25.5)), iso(...L(6, 6.3, 16.5)), iso(...L(-6, 6.3, 16.5))], "#c98d5e", FRAME, .4);
+    [[-3.5, 23, "#ffffff"], [2, 22, "#ffd95c"], [-1, 19, "#a6d8f6"]].forEach(([u, z, c]) => poly(g, [iso(...L(u, 6.2, z)), iso(...L(u + 3, 6.2, z)), iso(...L(u + 3, 6.2, z - 3)), iso(...L(u, 6.2, z - 3))], c, null));
+  });
+});
+// every desk is an item; the person at it is drawn with it
+DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now)));
+buildPlants();
+buildGrid();
+// the shelf, print and clock sit against walls you stand in front of; make sure their stand spots are free
+EGGS.forEach(e => { if (!canStand(...e.stand)) { const i = nearestFree(...e.stand); if (i >= 0) e.stand = [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2]; } });
+NPCS.forEach(m => { if (!canStand(...m.stand)) { const i = nearestFree(...m.stand); if (i >= 0) m.stand = [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2]; } });
+if (!canStand(ME.x, ME.y)) { const i = nearestFree(ME.x, ME.y); ME.x = (i % GW) * CELL + 2; ME.y = Math.floor(i / GW) * CELL + 2; }
+
+/* ---------- Camera ---------- */
+const cam = { x: 0, y: 0, z: 2.6, k: 1, ox: 0, oy: 0 };
+function fitZoom() { return Math.max(1.6, Math.min(3.4, Math.min(innerWidth / 430, innerHeight / 300))); }
+cam.z = fitZoom();
+{ const p = iso(ME.x, ME.y, 16); cam.x = p[0]; cam.y = p[1]; }
+function resize() { const dpr = Math.min(2.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; }
+addEventListener("resize", resize); resize();
+function setZoom(z) { cam.z = Math.max(1.1, Math.min(6, z)); $("zoomOut").textContent = Math.round(cam.z / fitZoom() * 100) + "%"; }
+$("zoomPlus").onclick = () => setZoom(cam.z * 1.25);
+$("zoomMinus").onclick = () => setZoom(cam.z / 1.25);
+$("zoomFit").onclick = () => setZoom(fitZoom());
+cv.addEventListener("wheel", e => { e.preventDefault(); setZoom(cam.z * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+const toLogical = (cx, cy) => { const dpr = cv.width / innerWidth; return [(cx * dpr - cam.ox) / cam.k, (cy * dpr - cam.oy) / cam.k]; };
+const toScreen = (lx, ly) => { const dpr = cv.width / innerWidth; return [(lx * cam.k + cam.ox) / dpr, (ly * cam.k + cam.oy) / dpr]; };
+
+/* ---------- Moving about: keys or WASD on screen directions, or tap where to go ---------- */
+const keys = new Set();
+const KEYMAP = { ArrowUp: [-1, -1], w: [-1, -1], W: [-1, -1], ArrowDown: [1, 1], s: [1, 1], S: [1, 1], ArrowLeft: [-1, 1], a: [-1, 1], A: [-1, 1], ArrowRight: [1, -1], d: [1, -1], D: [1, -1] };
+let pending = null;   // what to do on arrival: talk to someone or open an egg
+function walkTo(x, y, then) {
+  const p = findPath(ME.x, ME.y, x, y);
+  ME.path = p && p.length ? p : null; pending = then || null;
+  if (!ME.path && then && Math.hypot(ME.x - x, ME.y - y) < 24) { pending = null; then(); }
+  if (!ME.path && !then) bump();
+}
+function bump() { const el = $("hint"); el.textContent = "Can't get there"; el.hidden = false; clearTimeout(bump.t); bump.t = setTimeout(() => { el.hidden = true; }, 1000); }
+const faceOf = (vx, vy) => Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? "E" : "W") : (vy > 0 ? "S" : "N");
+function step(dt) {
+  if (dlg.open || document.querySelector(".poplayer > [role=dialog]")) { ME.moving = false; return; }
+  let vx = 0, vy = 0;
+  for (const k of keys) { const v = KEYMAP[k]; if (v) { vx += v[0]; vy += v[1]; } }
+  if (vx || vy) { ME.path = null; pending = null; }
+  else if (ME.path) {
+    const [tx, ty] = ME.path[0], dx = tx - ME.x, dy = ty - ME.y, dd = Math.hypot(dx, dy);
+    if (dd < 1.5) { ME.path.shift(); if (!ME.path.length) { ME.path = null; ME.moving = false; if (pending) { const f = pending; pending = null; f(); } } return; }
+    vx = dx / dd; vy = dy / dd;
+  }
+  const len = Math.hypot(vx, vy);
+  if (!len) { ME.moving = false; return; }
+  vx /= len; vy /= len;
+  const s = SPEED * dt, nx = ME.x + vx * s, ny = ME.y + vy * s;
+  // slide along walls: try the move, then each axis on its own
+  if (canStand(nx, ny)) { ME.x = nx; ME.y = ny; }
+  else if (canStand(nx, ME.y)) ME.x = nx;
+  else if (canStand(ME.x, ny)) ME.y = ny;
+  else if (ME.path) {
+    // wedged on a corner while following a path: skip to the next point, or call it arrived
+    ME.path.shift();
+    if (!ME.path.length) { ME.path = null; ME.moving = false; if (pending) { const f = pending; pending = null; f(); } return; }
+  }
+  ME.f = faceOf(vx, vy); ME.moving = true;
+}
+addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea")) return;
+  if (dlg.open) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); dlgNext(); }
+    else if (e.key === "Escape") closeDlg();
+    return;
+  }
+  if (e.key === "Escape") { if (closePopups()) return; if (!$("menu").hidden) setMenu(false); return; }
+  if (document.querySelector(".poplayer > [role=dialog]") || !$("intro").hidden) return;
+  if (KEYMAP[e.key]) { e.preventDefault(); keys.add(e.key); }
+  else if (e.key === " " || e.key === "Enter" || e.key === "e" || e.key === "E") { e.preventDefault(); const n = nearest(); if (n) n.use(); }
+  else if (e.key === "+" || e.key === "=") setZoom(cam.z * 1.25);
+  else if (e.key === "-") setZoom(cam.z / 1.25);
+  else if (e.key === "0") setZoom(fitZoom());
+});
+addEventListener("keyup", e => keys.delete(e.key));
+addEventListener("blur", () => keys.clear());
+
+// what's within reach: people and Easter eggs
+function targets() {
+  const out = [];
+  for (const m of NPCS) out.push({ kind: "npc", m, x: m.seat.x, y: m.seat.y, stand: m.stand, label: `Talk to ${m.name}`, use: () => talkTo(m), head: () => headOf(m) });
+  for (const e of EGGS) out.push({ kind: "egg", e, x: e.stand[0], y: e.stand[1], stand: e.stand, label: e.hint, use: () => useEgg(e), head: () => { const b = e.box(); return [b.reduce((s, p) => s + p[0], 0) / b.length, Math.min(...b.map(p => p[1]))]; } });
+  return out;
+}
+const TARGETS = targets();
+function nearest() {
+  let best = null, bd = 22;
+  for (const t of TARGETS) { const d = Math.hypot(t.stand[0] - ME.x, t.stand[1] - ME.y); if (d < bd) { bd = d; best = t; } }
+  return best;
+}
+function useEgg(e) { closeDlg(); e.open(); foundEgg(e); }
+function headOf(m) { const s = m.seat; return iso(s.x, s.y, s.seated ? 31 : 40); }
+
+// a tap or click: on someone or something, walk over and use it; on the floor, walk there
+let downAt = null;
+cv.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; });
+cv.addEventListener("click", e => {
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
+  if (!$("intro").hidden) return;
+  if (closePopups()) return;
+  if (dlg.open) { dlgNext(); return; }
+  const [lx, ly] = toLogical(e.clientX, e.clientY);
+  const hit = hitTest(lx, ly);
+  if (hit) { const near = Math.hypot(hit.stand[0] - ME.x, hit.stand[1] - ME.y) < 22; if (near) hit.use(); else walkTo(hit.stand[0], hit.stand[1], () => hit.use()); return; }
+  const [wx, wy] = unIso(lx, ly);
+  if (!onFloor(wx, wy)) return;
+  walkTo(wx, wy);
+  marker = { x: wx, y: wy, t: performance.now() };
+});
+let marker = null;
+function hitTest(lx, ly) {
+  let best = null, bd = -1e9;
+  for (const t of TARGETS) {
+    if (t.kind === "npc") { const [sx, sy] = iso(t.x, t.y), top = t.m.seat.seated ? 31 : 40; if (lx > sx - 7 && lx < sx + 7 && ly > sy - top - 6 && ly < sy + 3 && t.x + t.y > bd) { best = t; bd = t.x + t.y; } }
+    else if (inPoly({ x: lx, y: ly }, t.e.box()) && t.x + t.y > bd) { best = t; bd = t.x + t.y; }
+  }
+  return best;
+}
+function inPoly(p, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > p.y) !== (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi) c = !c; } return c; }
+
+/* ---------- Talking ---------- */
+const dlg = { open: false, m: null, i: 0, shown: 0, t0: 0 };
+const talkTyping = () => dlg.open && dlg.shown < (dlg.m ? dlg.m.lines[dlg.i].length : 0);
+function talkTo(m) {
+  closePopups();
+  dlg.open = true; dlg.m = m; dlg.i = 0; dlg.shown = 0; dlg.t0 = performance.now();
+  m.talking = true;
+  // standing people turn to face you
+  if (!m.seat.seated) m.seat.f = faceOf(ME.x - m.seat.x, ME.y - m.seat.y);
+  if (!m.seat.seated) m.role = "explain", m.seat.place = "explain";
+  ME.f = faceOf(m.seat.x - ME.x, m.seat.y - ME.y);
+  $("dlg").hidden = false; $("dlgName").textContent = m.name; $("dlgTeam").textContent = m.team;
+  drawPortrait(m); renderDlg();
+}
+function renderDlg() {
+  const L = dlg.m.lines[dlg.i];
+  $("dlgText").textContent = L.slice(0, Math.floor(dlg.shown));
+  $("dlgNext").textContent = dlg.i < dlg.m.lines.length - 1 ? "Next" : "Bye";
+}
+function dlgNext() {
+  const L = dlg.m.lines[dlg.i];
+  if (dlg.shown < L.length) { dlg.shown = L.length; renderDlg(); return; }
+  if (dlg.i < dlg.m.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
+  closeDlg();
+}
+function closeDlg() {
+  if (!dlg.open) return;
+  const m = dlg.m; m.talking = false; m.seat.f = m.baseF; m.role = m.baseAct; m.seat.place = m.seat.seated ? "desk" : m.baseAct;
+  dlg.open = false; dlg.m = null; $("dlg").hidden = true;
+}
+$("dlgNext").onclick = e => { e.stopPropagation(); dlgNext(); };
+$("dlgClose").onclick = e => { e.stopPropagation(); closeDlg(); };
+$("dlg").addEventListener("click", e => { if (e.target.closest("button")) return; dlgNext(); });
+// the speaker's face, drawn small at the side of the box
+function drawPortrait(m) {
+  const pc = $("dlgFace"), c = pc.getContext("2d"), s = pc.width / 34;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, pc.width, pc.height); c.setTransform(s, 0, 0, s, 0, 0);
+  const look = lookFor(m), H = { hx: 17, hy: 15, r: 9, d: 1, front: true, mouth: "smile" };
+  c.fillStyle = look.top; c.beginPath(); c.ellipse(17, 36, 13, 10, 0, 0, 7); c.fill();
+  HEADS.behind(c, look, H); HEADS.over(c, look, H); HEADS.head(c, look, H); HEADS.front(c, look, H);
+  if (look.hat) festiveHat(c, look.hat, H);
+}
+
+/* ---------- Drawing each frame ---------- */
+const particles = [];
+function confetti(x, y, n) { for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * 2.2, vy: -Math.random() * 2.4 - .4, life: 1, color: ["#ee6f6a", "#ffd95c", "#5b6ee1", "#2f7f57", "#f6a6c9"][i % 5] }); }
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
+let lastT = performance.now(), roomNow = null;
+function frame(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  step(dt);
+  if (dlg.open) { dlg.shown = Math.min(dlg.m.lines[dlg.i].length, dlg.shown + dt * 55); renderDlg(); }
+  // the camera eases after you
+  const want = iso(ME.x, ME.y, 16);
+  cam.x += (want[0] - cam.x) * Math.min(1, dt * 6); cam.y += (want[1] - cam.y) * Math.min(1, dt * 6);
+  const dpr = cv.width / innerWidth, k = cam.z * dpr;
+  cam.k = k; cam.ox = cv.width / 2 - cam.x * k; cam.oy = cv.height / 2 - cam.y * k;
+  const wantSC = Math.max(2, Math.min(7, Math.ceil(k)));
+  if (wantSC !== SC) { SC = wantSC; layer.width = LAYER_W * SC; layer.height = LAYER_H * SC; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, cv.width, cv.height);
+  g.setTransform(k, 0, 0, k, cam.ox, cam.oy);
+  const view = [-cam.ox / k - 20, -cam.oy / k - 60, (cv.width - cam.ox) / k + 20, (cv.height - cam.oy) / k + 60];
+  drawFloors(view);
+  drawWalls(now);
+  if (marker && now - marker.t < 700) { ellipseFloor(g, marker.x, marker.y, 3 + (now - marker.t) / 160, .1, null, PAL.coral); }
+  // everything in depth order, only what's on screen
+  const list = ITEMS.filter(it => it.box[2] > view[0] && it.box[0] < view[2] && it.box[3] > view[1] && it.box[1] < view[3]);
+  for (const m of NPCS) {
+    if (m.desk) continue;
+    const [sx, sy] = iso(m.seat.x, m.seat.y);
+    if (sx < view[0] || sx > view[2] || sy < view[1] || sy > view[3] + 40) continue;
+    list.push({ depth: m.seat.x + m.seat.y, draw: () => drawStanding(m, m.seat, now) });
+  }
+  const meSeat = { kind: "spot", place: ME.moving ? "walk" : "stand", x: ME.x, y: ME.y, f: ME.f, seated: false };
+  list.push({ depth: ME.x + ME.y, draw: () => drawStanding(ME, meSeat, now) });
+  list.sort((a, b) => a.depth - b.depth);
+  for (const it of list) it.draw(now);
+  // what you can use next, with a little key prompt
+  const n = dlg.open ? null : nearest();
+  for (const t of TARGETS) if (t.kind === "egg" && !FOUND.has(t.e.id)) sparkle(t, now);
+  showPrompt(n);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += .05; p.life -= .012;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    g.globalAlpha = Math.min(1, p.life * 1.5); g.fillStyle = p.color; g.fillRect(p.x, p.y, 2, 1.2); g.globalAlpha = 1;
+  }
+  // which room you're in
+  const r = ROOMS.find(o => ME.x > o.x0 && ME.x < o.x1 && ME.y > o.y0 && ME.y < o.y1);
+  const zone = r ? `${r.name} · Room ${r.n}` : inRect(ME, RECEPTION) ? "Reception" : inRect(ME, PANTRY) ? "The pantry" : ME.x < pw(298, 0)[0] ? "Office 2" : "Office 1";
+  if (zone !== roomNow) { roomNow = zone; $("where").textContent = zone; }
+  drawMini();
+  requestAnimationFrame(frame);
+}
+const inRect = (p, [x0, y0, x1, y1]) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
+const BG = "#f1ede6";
+function drawStanding(m, seat, now) {
+  const F = figure(m, seat, pose(m, seat, clockFor(m, now))), anchor = iso(seat.x, seat.y, 0);
+  shadowAt(seat.x, seat.y, 5);
+  crayon(anchor, c => drawLower(c, F)); crayon(anchor, c => drawUpper(c, F)); drawHeld(F);
+  if (m.talking && talkTyping()) speechBubble(F.S.head, now);
+}
+// unfound eggs glint now and then, so there's something to spot
+function sparkle(t, now) {
+  const ph = ((now / 1000 + t.x * .013) % 3.2) / 3.2;
+  if (ph > .18) return;
+  const [hx, hy] = t.head(), a = Math.sin(ph / .18 * Math.PI), s = 2.4 * a;
+  g.save(); g.globalAlpha = a; g.strokeStyle = "#ffd95c"; g.lineWidth = .7;
+  g.beginPath(); g.moveTo(hx - s, hy - 3); g.lineTo(hx + s, hy - 3); g.moveTo(hx, hy - 3 - s); g.lineTo(hx, hy - 3 + s); g.stroke(); g.restore();
+}
+function showPrompt(n) {
+  const el = $("prompt");
+  if (!n || document.querySelector(".poplayer > [role=dialog]")) { el.hidden = true; return; }
+  const [hx, hy] = n.head(), [sx, sy] = toScreen(hx, hy - 8);
+  el.hidden = false; el.style.left = sx + "px"; el.style.top = sy + "px";
+  if (el.dataset.label !== n.label) { el.dataset.label = n.label; $("promptText").textContent = n.label; }
+}
+
+/* ---------- The map in the corner ---------- */
+const mini = $("mini"), mctx = mini.getContext("2d");
+function drawMini() {
+  const w = mini.width, h = mini.height, s = Math.min(w / WX, h / WY) * .94, ox = (w - WX * s) / 2, oy = (h - WY * s) / 2;
+  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.setTransform(s, 0, 0, s, ox, oy);
+  mctx.fillStyle = "#ffffff"; mctx.strokeStyle = "#3a3a3c"; mctx.lineWidth = 1.5 / s * 1.2;
+  for (const f of FLOORS) { mctx.beginPath(); f.forEach(([x, y], i) => i ? mctx.lineTo(x, y) : mctx.moveTo(x, y)); mctx.closePath(); mctx.fill(); mctx.stroke(); }
+  mctx.fillStyle = "#dedbd4"; for (const [a, b, c, d] of BARS) { const [x0, y0, x1, y1] = prect(a, b, c, d); mctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  mctx.strokeStyle = "#8a8f9c"; mctx.lineWidth = 1 / s; for (const r of ROOMS) mctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+  mctx.fillStyle = "#f5eee2"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY]) mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (const m of NPCS) { mctx.fillStyle = "#5b6ee1"; mctx.beginPath(); mctx.arc(m.seat.x, m.seat.y, 2.6 / s, 0, 7); mctx.fill(); }
+  mctx.fillStyle = "#ee6f6a"; mctx.beginPath(); mctx.arc(ME.x, ME.y, 4 / s, 0, 7); mctx.fill();
+  mini._t = { s, ox, oy };
+}
+mini.addEventListener("click", e => {
+  const r = mini.getBoundingClientRect(), { s, ox, oy } = mini._t, px = (e.clientX - r.left) * mini.width / r.width, py = (e.clientY - r.top) * mini.height / r.height;
+  const x = (px - ox) / s, y = (py - oy) / s;
+  if (onFloor(x, y)) walkTo(x, y);
+});
+
+/* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
+// only one popup is open at a time; this closes whichever it is and says whether there was one
+function closePopups() {
+  const open = !!document.querySelector(".poplayer > [role=dialog]");
+  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock();
+  return open;
+}
+new MutationObserver(list => {
+  for (const rec of list) for (const n of rec.addedNodes) {
+    if (!(n instanceof HTMLElement) || n.getAttribute("role") !== "dialog") continue;
+    $("poplayer").appendChild(n);
+    requestAnimationFrame(() => {
+      const r = n.getBoundingClientRect();
+      n.style.left = Math.max(8, (innerWidth - r.width) / 2) + "px"; n.style.top = Math.max(8, (innerHeight - r.height) / 2) + "px";
+    });
+  }
+}).observe(cv.parentElement, { childList: true });
+document.addEventListener("click", e => { if (e.target !== cv && !e.target.closest("[role=dialog]") && !e.target.closest(".hud, .menu, .dlg, .mini")) closePopups(); });
+
+/* ---------- Menu and the welcome ---------- */
+function setMenu(open) { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); }
+$("menuBtn").onclick = e => { e.stopPropagation(); setMenu($("menu").hidden); };
+$("menuClose").onclick = () => setMenu(false);
+$("helpBtn").onclick = () => { setMenu(false); $("intro").hidden = false; };
+$("resetBtn").onclick = () => { FOUND = new Set(); try { localStorage.removeItem("plum-office-eggs"); } catch (e) {} syncEggs(); toast("Easter eggs reset"); };
+$("introGo").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} cv.focus(); };
+let seen = false;
+try { seen = !!localStorage.getItem("plum-office-seen"); } catch (e) {}
+$("intro").hidden = seen && !new URLSearchParams(location.search).has("welcome");
+document.querySelectorAll(".logo-src").forEach(i => { i.src = document.querySelector(".byline img").src; });
+syncEggs();
+requestAnimationFrame(frame);

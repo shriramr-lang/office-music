@@ -1,0 +1,342 @@
+/* ---------- Drawing the office: floors, walls, glass rooms, desks and the festive bits ---------- */
+const CARPET = "#e7e4de", CARPET_DARK = "#d9d6cf", MARBLE = "#f5eee2", GLASS_TINT = "rgba(206,228,240,.22)", FRAME = "#2b2b2e";
+// text painted flat on a wall: along +x on a north wall, along -y on a west wall (so it reads left to right)
+function textOnY(y, x0, z, fn) { const [ex, ey] = iso(x0, y, z); g.save(); g.transform(K, K / 2, 0, K, ex, ey); fn(); g.restore(); }
+function textOnX(x, y0, z, fn) { const [ex, ey] = iso(x, y0, z); g.save(); g.transform(K, -K / 2, 0, K, ex, ey); fn(); g.restore(); }
+const at = (dx, dy, fn) => { g.save(); g.translate((dx - dy) * K, (dx + dy) * K / 2); fn(); g.restore(); };   // draw something made for another spot, moved
+
+// the floor: carpet, darker under the desks, marble at reception and in the pantry, and the light well
+function drawFloors(view) {
+  for (const f of FLOORS) poly(g, f.map(([x, y]) => iso(x, y)), CARPET, INK_LINE, .5);
+  // darker carpet under each row of desks, as in the office
+  for (const [a, b, c, d] of BARS) { const [x0, y0, x1, y1] = prect(a, b, c, d), h = x1 - x0 >= y1 - y0; poly(g, floorRect(x0 - (h ? 2 : 20), y0 - (h ? 20 : 2), x1 + (h ? 2 : 20), y1 + (h ? 20 : 2)), CARPET_DARK, null); }
+  for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY]) {
+    poly(g, floorRect(x0, y0, x1, y1), MARBLE, INK_LINE, .35);
+    for (let x = x0 + 16; x < x1; x += 16) seg(g, iso(x, y0), iso(x, y1), "rgba(200,180,150,.45)", .25);
+    for (let y = y0 + 16; y < y1; y += 16) seg(g, iso(x0, y), iso(x1, y), "rgba(200,180,150,.45)", .25);
+  }
+  // room floors a touch cooler than the corridor
+  for (const r of ROOMS) poly(g, floorRect(r.x0, r.y0, r.x1, r.y1), "#e1e4e6", null);
+}
+/* Outer walls stand on the back edges only (the far side and the left), so you can see in.
+   Windows run along them with snow coming down outside. */
+const WALLS = [];
+function wallsFromFloor(pts) {
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (a[1] === b[1] && b[0] > a[0]) WALLS.push({ axis: "y", at: a[1], from: a[0], to: b[0] });   // a north edge, the floor below it
+    if (a[0] === b[0] && b[1] < a[1]) WALLS.push({ axis: "x", at: a[0], from: b[1], to: a[1] });   // a west edge, the floor to its right
+  }
+}
+wallsFromFloor(OFFICE1); wallsFromFloor(OFFICE2);
+// Office 2's east edge is the wall shared with Office 1: drawn low, as a partition, with the passage open
+const PARTITION = (() => { const [x] = pw(298, 0); return [[x, pw(0, 107)[1], pw(0, 155)[1]], [x, pw(0, 185)[1], pw(0, 555)[1]]]; })();
+// the left wall of Office 1 is outside wall only below Office 2; above that it's the partition
+for (const w of WALLS) if (w.axis === "x" && Math.abs(w.at - PARTITION[0][0]) < .5) w.from = pw(0, 555)[1];
+const WIN_H = [16, 46];
+function drawWalls(now) {
+  for (const w of WALLS) {
+    if (w.skip) continue;
+    const H = WH;
+    if (w.axis === "y") {
+      box(g, w.from, w.at - 3, 0, w.to, w.at, H, { top: "#ffffff", left: PAL.wallShade, right: "#ffffff" }, .45);
+      for (let x = w.from + 10; x + 30 < w.to; x += 44) windowY(w.at, x, x + 30, now);
+      lightsY(w.at, w.from, w.to, now);
+    } else {
+      box(g, w.at - 3, w.from, 0, w.at, w.to, H, { top: "#ffffff", left: "#ffffff", right: PAL.wallShade }, .45);
+      for (let y = w.from + 10; y + 30 < w.to; y += 44) windowX(w.at, y, y + 30, now);
+      lightsX(w.at, w.from, w.to, now);
+    }
+  }
+}
+// a window: sky, the city through it, and snow drifting down
+function windowY(y, x0, x1, now) {
+  const [z0, z1] = WIN_H, pts = quadY(y + .05, x0, x1, z0, z1);
+  poly(g, pts, "#cfe3f1", FRAME, .5);
+  g.save(); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
+  for (let k = 0; k < 4; k++) { const bx = x0 + 3 + k * 7, h = 8 + ((k * 37 + x0) % 9); poly(g, quadY(y + .06, bx, bx + 5.5, z0, z0 + h), "#b4c9db", null); }
+  snowIn(x0, x1, z0, z1, now, (u, z) => iso(u, y + .07, z));
+  g.restore();
+  seg(g, iso((x0 + x1) / 2, y + .08, z0), iso((x0 + x1) / 2, y + .08, z1), FRAME, .4);
+}
+function windowX(x, y0, y1, now) {
+  const [z0, z1] = WIN_H, pts = quadX(x + .05, y0, y1, z0, z1);
+  poly(g, pts, "#cfe3f1", FRAME, .5);
+  g.save(); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
+  for (let k = 0; k < 4; k++) { const by = y0 + 3 + k * 7, h = 8 + ((k * 29 + y0) % 9); poly(g, quadX(x + .06, by, by + 5.5, z0, z0 + h), "#b4c9db", null); }
+  snowIn(y0, y1, z0, z1, now, (u, z) => iso(x + .07, u, z));
+  g.restore();
+  seg(g, iso(x + .08, (y0 + y1) / 2, z0), iso(x + .08, (y0 + y1) / 2, z1), FRAME, .4);
+}
+function snowIn(u0, u1, z0, z1, now, P) {
+  if (reduceMotion) now = 0;
+  g.fillStyle = "#ffffff";
+  for (let k = 0; k < 16; k++) {
+    const s = (k * 9301 + u0 * 49297) % 233280 / 233280, sp = 2.5 + s * 3, u = u0 + ((s * 97 + k * 3.7) % 1) * (u1 - u0) + Math.sin(now / 900 + k) * 1.2;
+    const z = z1 - (((now / 1000) * sp + s * (z1 - z0)) % (z1 - z0));
+    const [px, py] = P(u, z); g.beginPath(); g.arc(px, py, .55, 0, 7); g.fill();
+  }
+}
+// fairy lights strung along the top of the walls, twinkling
+const BULBS = ["#ee6f6a", "#ffd95c", "#7cc7f2", "#7bd389", "#f6a6c9"];
+function lightsY(y, x0, x1, now) {
+  const z = WH - 5, sag = 2.2;
+  let prev = null;
+  for (let x = x0 + 4; x <= x1 - 4; x += 4) {
+    const k = ((x - x0) / 12) % 1, pz = z - Math.sin(k * Math.PI) * sag, p = iso(x, y + .2, pz);
+    if (prev) seg(g, prev, p, "#3a5a3a", .35); prev = p;
+    const i = Math.round(x / 4), on = reduceMotion || (Math.floor(now / 600) + i) % 3 !== 0;
+    g.beginPath(); g.arc(p[0], p[1] + .8, .85, 0, 7); g.fillStyle = on ? BULBS[i % 5] : shade(BULBS[i % 5], .6); g.fill();
+  }
+}
+function lightsX(x, y0, y1, now) {
+  const z = WH - 5, sag = 2.2;
+  let prev = null;
+  for (let y = y0 + 4; y <= y1 - 4; y += 4) {
+    const k = ((y - y0) / 12) % 1, pz = z - Math.sin(k * Math.PI) * sag, p = iso(x + .2, y, pz);
+    if (prev) seg(g, prev, p, "#3a5a3a", .35); prev = p;
+    const i = Math.round(y / 4), on = reduceMotion || (Math.floor(now / 600) + i) % 3 !== 0;
+    g.beginPath(); g.arc(p[0], p[1] + .8, .85, 0, 7); g.fillStyle = on ? BULBS[i % 5] : shade(BULBS[i % 5], .6); g.fill();
+  }
+}
+
+/* ---------- Things drawn in depth order ----------
+   Each item has a depth (x + y of its front), a screen box for skipping what's off screen, and draw(). */
+const ITEMS = [];
+function addItem(depth, wx0, wy0, wx1, wy1, h, draw) {
+  const pts = [iso(wx0, wy0, 0), iso(wx1, wy0, 0), iso(wx1, wy1, 0), iso(wx0, wy1, 0), iso(wx0, wy0, h), iso(wx1, wy1, h), iso(wx1, wy0, h), iso(wx0, wy1, h)];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  ITEMS.push({ depth, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], draw });
+}
+
+// glass rooms: black-framed glass with a frosted band of little shapes, a name sign by the door
+const GH_ROOM = 34;
+function glassRun(axis, at, from, to, door) {
+  // split into short pieces so people inside and out sort against each piece
+  const parts = [];
+  let a = from;
+  const cuts = door ? [[door[0], door[1]]] : [];
+  while (a < to) { const b = Math.min(to, a + 10); parts.push([a, b]); a = b; }
+  return parts.map(([a, b], k) => {
+    const segs = []; let s = a;
+    for (const [d0, d1] of cuts) { if (d1 <= s || d0 >= b) continue; if (d0 > s) segs.push([s, d0]); s = Math.max(s, d1); }
+    if (s < b) segs.push([s, b]);
+    return { a, b, segs, post: k % 3 === 0, last: k === parts.length - 1 };
+  });
+}
+function paneY(y, x0, x1, h, frosted) {
+  poly(g, quadY(y, x0, x1, 0, h), GLASS_TINT, null);
+  if (frosted) { poly(g, quadY(y, x0, x1, 9, 15), "rgba(255,255,255,.55)", null); for (let x = x0 + 1.2; x < x1 - .6; x += 2.4) { const p = iso(x, y, 12 + ((x * 7) % 3 - 1)); g.fillStyle = "rgba(120,130,140,.35)"; g.fillRect(p[0] - .35, p[1] - .35, .7, .7); } }
+  seg(g, iso(x0, y, h), iso(x1, y, h), FRAME, .7); seg(g, iso(x0, y, 0), iso(x1, y, 0), FRAME, .7);
+}
+function paneX(x, y0, y1, h, frosted) {
+  poly(g, quadX(x, y0, y1, 0, h), GLASS_TINT, null);
+  if (frosted) { poly(g, quadX(x, y0, y1, 9, 15), "rgba(255,255,255,.55)", null); for (let y = y0 + 1.2; y < y1 - .6; y += 2.4) { const p = iso(x, y, 12 + ((y * 7) % 3 - 1)); g.fillStyle = "rgba(120,130,140,.35)"; g.fillRect(p[0] - .35, p[1] - .35, .7, .7); } }
+  seg(g, iso(x, y0, h), iso(x, y1, h), FRAME, .7); seg(g, iso(x, y0, 0), iso(x, y1, 0), FRAME, .7);
+}
+const post = (x, y, h) => seg(g, iso(x, y, 0), iso(x, y, h), FRAME, 1.1);
+function addRoom(r) {
+  const d = doorOf(r), h = GH_ROOM;
+  const doorY = d.side === "N" || d.side === "S" ? [d.x0, d.x1] : null, doorX = d.side === "W" || d.side === "E" ? [d.y0, d.y1] : null;
+  // back walls (north and west), drawn before what's inside
+  for (const p of glassRun("y", r.y0, r.x0, r.x1, d.side === "N" ? doorY : null)) addItem(p.a + r.y0 - .5, p.a, r.y0, p.b, r.y0, h, () => { p.segs.forEach(([a, b]) => paneY(r.y0, a, b, h, true)); if (p.post) post(p.a, r.y0, h); });
+  for (const p of glassRun("x", r.x0, r.y0, r.y1, d.side === "W" ? doorX : null)) addItem(r.x0 + p.a - .5, r.x0, p.a, r.x0, p.b, h, () => { p.segs.forEach(([a, b]) => paneX(r.x0, a, b, h, true)); if (p.post) post(r.x0, p.a, h); });
+  // front walls (south and east), drawn after
+  for (const p of glassRun("y", r.y1, r.x0, r.x1, d.side === "S" ? doorY : null)) addItem(p.b + r.y1 + .5, p.a, r.y1, p.b, r.y1, h, () => { p.segs.forEach(([a, b]) => paneY(r.y1, a, b, h, true)); if (p.post || p.last) post(p.b, r.y1, h); if (p.post) post(p.a, r.y1, h); });
+  for (const p of glassRun("x", r.x1, r.y0, r.y1, d.side === "E" ? doorX : null)) addItem(r.x1 + p.b + .5, r.x1, p.a, r.x1, p.b, h, () => { p.segs.forEach(([a, b]) => paneX(r.x1, a, b, h, true)); if (p.post || p.last) post(r.x1, p.b, h); if (p.post) post(r.x1, p.a, h); });
+  // the door's own dark frame and the name sign on it, like the office's
+  const sd = d.side === "N" || d.side === "S" ? (d.side === "N" ? r.y0 : r.y1) : (d.side === "W" ? r.x0 : r.x1);
+  const signDepth = d.side === "N" || d.side === "W" ? (d.x0 + d.y0) - .2 : (d.x1 + d.y1) + 1;
+  addItem(signDepth, d.x0, d.y0, d.x1, d.y1, h, () => {
+    if (d.side === "N" || d.side === "S") {
+      post(d.x0, sd, h); post(d.x1, sd, h); seg(g, iso(d.x0, sd, h), iso(d.x1, sd, h), FRAME, 1.4);
+      const sx = d.x1 + 1, sx2 = Math.min(d.x1 + 9, d.side === "N" ? r.x1 - .5 : r.x1 - .5);
+      if (sx2 > sx + 3) { poly(g, quadY(sd + (d.side === "N" ? -.1 : .1), sx, sx2, 21, 26), "#2d2a2c", FRAME, .3); roomLabel(r, iso((sx + sx2) / 2, sd, 23.5)); }
+    } else {
+      post(sd, d.y0, h); post(sd, d.y1, h); seg(g, iso(sd, d.y0, h), iso(sd, d.y1, h), FRAME, 1.4);
+      const sy = d.y1 + 1, sy2 = Math.min(d.y1 + 9, r.y1 - .5);
+      if (sy2 > sy + 3) { poly(g, quadX(sd + (d.side === "W" ? -.1 : .1), sy, sy2, 21, 26), "#2d2a2c", FRAME, .3); roomLabel(r, iso(sd, (sy + sy2) / 2, 23.5)); }
+    }
+  });
+  // a table and chairs inside, sized to the room
+  const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  if (Math.min(w, dd) < 40) {
+    // a small booth: a round table and two chairs
+    r.table = { box: [cx - 5, cy - 5, cx + 5, cy + 5] };
+    addItem(cx + cy, cx - 5, cy - 5, cx + 5, cy + 5, 16, () => { ellipseFloor(g, cx, cy, 3, 0, null); seg(g, iso(cx, cy, 0), iso(cx, cy, 15), INK_LINE, .7); ellipseFloor(g, cx, cy, 6, 15, "#ffffff"); });
+    [[cx - 9, cy, "x"], [cx + 9, cy, "x"]].forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, "#3a3a3c", f)));
+  } else {
+    const tw = Math.max(16, w - 26), td = Math.max(12, dd - 26), x0 = cx - tw / 2, y0 = cy - td / 2;
+    r.table = { box: [x0, y0, x0 + tw, y0 + td] };
+    addItem(cx + cy, x0, y0, x0 + tw, y0 + td, 16, () => {
+      [[x0 + 2, y0 + 2], [x0 + tw - 2, y0 + 2], [x0 + 2, y0 + td - 2], [x0 + tw - 2, y0 + td - 2]].forEach(([x, y]) => seg(g, iso(x, y, 0), iso(x, y, 14.5), INK_LINE, .6));
+      box(g, x0, y0, 14.5, x0 + tw, y0 + td, 16, { top: r.n === 1 ? "#a8724f" : "#ffffff", left: PAL.wallShade, right: PAL.wallShade });
+      if (r.n % 3 === 0) plant(g, cx, cy, 16, .45, "succulent", "white");
+    });
+    const along = tw >= td;
+    for (let k = 0; k < Math.max(1, Math.floor((along ? tw : td) / 11)); k++) {
+      const u = (along ? x0 : y0) + 6 + k * 11;
+      const pts = along ? [[u, y0 - 4, "y"], [u, y0 + td + 4, "y"]] : [[x0 - 4, u, "x"], [x0 + tw + 4, u, "x"]];
+      pts.forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, r.n % 2 ? "#3a3a3c" : PAL.coral, f)));
+    }
+  }
+}
+function roomLabel(r, p) {
+  g.save(); g.fillStyle = "#ee6f6a"; g.font = "400 2.4px Passenger Sans, Figtree, sans-serif"; g.textAlign = "center";
+  g.fillText(r.name, p[0], p[1] + .8); g.restore();
+}
+
+// a desk: legs, a white top, a divider between the pair, a big monitor and a black mesh chair
+const DIVIDER = ["#ece6c9", "#d9dcd6", "#e8e2cf"];
+function drawDesk(d, person, now) {
+  const L = d.L, hw = d.w / 2, r = mulberry(d.seed);
+  const chair = () => {
+    const [cx, cy] = L(0, -15);
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566 + .3; seg(g, iso(cx, cy, 2), iso(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5, .5), INK_LINE, .5); }
+    seg(g, iso(cx, cy, 2), iso(cx, cy, 9), INK_LINE, .8);
+    lbox(g, L, -4, -19, 9, 4, -11, 10.6, { top: "#3a3a3c", left: "#2b2b2e", right: "#2b2b2e" });
+  };
+  const backrest = () => lbox(g, L, -4, -20.5, 10, 4, -19.5, person ? 19 : 22, { top: "#3a3a3c", left: "#2f2f33", right: "#26262a" });
+  const top = () => {
+    [[-hw + 1, -6], [hw - 1, -6], [-hw + 1, 6], [hw - 1, 6]].forEach(([u, v]) => { const [x, y] = L(u, v); seg(g, iso(x, y, 0), iso(x, y, 14), INK_LINE, .55); });
+    lbox(g, L, -hw, -7, 14, hw, 7, 15.4, { top: "#ffffff", left: PAL.wallShade, right: PAL.wallShade });
+    if (d.back) lbox(g, L, -hw, 6.4, 15.4, hw, 7.6, 25, { top: "#ffffff", left: DIVIDER[d.bar % 3], right: shade(DIVIDER[d.bar % 3], .92) }, .35);
+    // the monitor on its stand, facing the chair
+    const mw = 6.5;
+    lbox(g, L, -1, 3, 15.4, 1, 4, 18.5, { top: "#3a3a3c", left: "#2b2b2e", right: "#2b2b2e" }, .3);
+    lbox(g, L, -mw, 2.4, 18, mw, 3.2, 27, { top: "#2b2b2e", left: "#1d1d20", right: "#242428" }, .35);
+    const glow = person ? "#3d5a8a" : "#2f3b55";
+    poly(g, [iso(...L(-mw + .6, 2.3, 18.6)), iso(...L(mw - .6, 2.3, 18.6)), iso(...L(mw - .6, 2.3, 26.4)), iso(...L(-mw + .6, 2.3, 26.4))], glow, null);
+    // a few things people keep on their desks: a money plant, a bottle, sticky notes
+    const pick3 = Math.floor(r() * 5);
+    if (pick3 === 0) { const [x, y] = L(hw - 5, 4); plant(g, x, y, 15.4, .35, "pothos", "white"); }
+    else if (pick3 === 1) { const [x, y] = L(hw - 4, 3.5); cylinder(g, x, y, 15.4, 22, 1.1, "#3a3a3c", .3); }
+    else if (pick3 === 2) { const [x, y] = L(-hw + 4, 3); mug(x, y, 15.4, PAL.coral); }
+    if (d.back && r() < .5) { const u = -hw + 3 + r() * (hw * 2 - 8); poly(g, [iso(...L(u, 6.3, 21)), iso(...L(u + 2.4, 6.3, 21)), iso(...L(u + 2.4, 6.3, 23.4)), iso(...L(u, 6.3, 23.4))], [PAL.yellow, "#f6a6c9", "#a6d8f6"][Math.floor(r() * 3)], null); }
+    if (!person) { const [x, y] = L(-2, -2); poly(g, floorRect(x - 2, y - 1.5, x + 2, y + 1.5, 15.45), "#eeeeec", INK_LINE, .3); }
+  };
+  if (!person) { const behind = d.f === "S" || d.f === "E"; if (behind) { backrest(); chair(); top(); } else { top(); chair(); backrest(); } return; }
+  const F = person.F, anchor = iso(person.seat.x, person.seat.y, 0);
+  const lower = () => crayon(anchor, c => drawLower(c, F)), upper = () => { crayon(anchor, c => drawUpper(c, F)); drawHeld(F); };
+  shadowAt(...L(0, -15), 6);
+  if (d.f === "S" || d.f === "E") { backrest(); chair(); lower(); top(); upper(); }
+  else { top(); lower(); chair(); upper(); backrest(); }
+}
+
+/* Furniture and decorations at fixed spots: each has a footprint (to walk round) and a draw. */
+const FURNITURE = [];
+function furn(x0, y0, x1, y1, h, draw, opts = {}) {
+  const f = { x0, y0, x1, y1, h, draw, block: opts.walkable ? null : [x0, y0, x1, y1], ...opts };
+  FURNITURE.push(f);
+  addItem(opts.depth != null ? opts.depth : x1 + y1 - 4, x0, y0, x1, y1, h, draw);
+  return f;
+}
+// reception: the curved desk with its garland, the red Plum sign on the wall, the tree, presents
+const [RX0, RY0, RX1, RY1] = RECEPTION;
+function buildReception() {
+  const dx0 = RX0 + 34, dy0 = RY0 + 18;
+  furn(dx0, dy0, dx0 + 14, dy0 + 34, 20, () => {
+    box(g, dx0, dy0, 0, dx0 + 14, dy0 + 34, 18, { top: "#ffffff", left: "#e9e5dd", right: "#8a5a3c" });
+    poly(g, quadX(dx0 + 14.05, dy0 + 3, dy0 + 31, 2, 16), "#6e4429", INK_LINE, .35);
+    box(g, dx0 - 1, dy0 - 1, 18, dx0 + 15, dy0 + 35, 19.5, { top: "#f3efe8", left: "#e9e5dd", right: "#e0dbd2" });
+    // garland and a bell along the front
+    for (let y = dy0 + 1; y < dy0 + 34; y += 1.6) { const p = iso(dx0 + 14.2, y, 17.4 - Math.sin((y - dy0) / 34 * Math.PI * 3) * .8); g.beginPath(); g.arc(p[0], p[1], .9, 0, 7); g.fillStyle = (y | 0) % 3 ? "#2f7f57" : "#3f9a68"; g.fill(); }
+    const b = iso(dx0 + 14.3, dy0 + 17, 10); g.fillStyle = "#e2a23b"; g.beginPath(); g.arc(b[0], b[1], 1.6, 0, 7); g.fill(); g.fillStyle = "#d63a3a"; g.fillRect(b[0] - 1.6, b[1] - 3, 3.2, 1);
+    // a monitor and the sanitiser on top
+    lbox(g, (u, v, z = 0) => [dx0 + 7 + v, dy0 + 10 + u, z], -4, -1, 19.5, 4, 0, 26, { top: "#2b2b2e", left: "#1d1d20", right: "#242428" });
+    cylinder(g, dx0 + 10, dy0 + 28, 19.5, 23, .9, "#f4f1d6", .3);
+  });
+  // the Plum sign on the back wall, and the wreath above the corridor
+  addItem(RX0 + RY0 - 30, RX0, RY0, RX0, RY1, WH, () => {
+    const y0 = RY0 + 30, y1 = RY0 + 70;
+    poly(g, quadX(RX0 + .1, y0, y1, 6, 44), "#f3ead9", INK_LINE, .35);
+    textOnX(RX0 + .2, y1 - 5, 30, () => { g.fillStyle = "#e4252b"; g.font = "700 13px Figtree, sans-serif"; g.fillText("plum", 0, 0); });
+  });
+  christmasTree(RX0 + 12, RY0 + 12, 1);
+  // presents round the tree
+  [[RX0 + 22, RY0 + 6, "#e2a23b", 4], [RX0 + 6, RY0 + 22, "#ee6f6a", 3.4], [RX0 + 20, RY0 + 20, "#5b6ee1", 3]].forEach(([x, y, col, s]) => furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)));
+  furn(RX0 + 3, RY1 - 30, RX0 + 12, RY1 - 6, 10, () => { box(g, RX0 + 3, RY1 - 30, 0, RX0 + 12, RY1 - 6, 8, { top: "#c98a5a", left: "#b67a4c", right: "#a56b40" }); poly(g, floorRect(RX0 + 5, RY1 - 26, RX0 + 10, RY1 - 18, 8.05), "#f3e6c8", INK_LINE, .3); });
+}
+function present(x, y, s, col) {
+  box(g, x - s, y - s, 0, x + s, y + s, s * 1.4, { top: shade(col, 1.12), left: col, right: shade(col, .85) }, .4);
+  seg(g, iso(x, y - s, s * 1.4 + .02), iso(x, y + s, s * 1.4 + .02), "#ffffff", .8);
+  seg(g, iso(x - s, y, s * 1.4 + .02), iso(x + s, y, s * 1.4 + .02), "#ffffff", .8);
+  const t = iso(x, y, s * 1.4); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(t[0] - 1, t[1] - .6, 1.1, .6, -.4, 0, 7); g.ellipse(t[0] + 1, t[1] - .6, 1.1, .6, .4, 0, 7); g.fill();
+}
+// a Christmas tree: tiers of green, baubles, a little garland and a gold star
+function christmasTree(x, y, s) {
+  furn(x - 8 * s, y - 8 * s, x + 8 * s, y + 8 * s, 52 * s, now => {
+    box(g, x - 2.5 * s, y - 2.5 * s, 0, x + 2.5 * s, y + 2.5 * s, 4 * s, { top: "#c0392b", left: "#a83226", right: "#8f2a20" });
+    const base = iso(x, y, 4 * s), tiers = [[0, 11, 16], [11, 9, 14], [20, 7, 12], [29, 5, 10], [37, 3, 8]];
+    for (const [z0, r, hh] of tiers) {
+      const b = iso(x, y, (4 + z0) * s), top = iso(x, y, (4 + z0 + hh) * s);
+      g.beginPath(); g.moveTo(b[0] - r * s * 1.25, b[1]); g.quadraticCurveTo(b[0], b[1] + r * s * .45, b[0] + r * s * 1.25, b[1]); g.lineTo(top[0], top[1]); g.closePath();
+      g.fillStyle = "#2f7f57"; g.fill(); g.strokeStyle = INK_LINE; g.lineWidth = .35; g.stroke();
+      g.beginPath(); g.moveTo(b[0], b[1] + r * s * .2); g.lineTo(top[0], top[1]); g.lineTo(b[0] + r * s * 1.25, b[1]); g.fillStyle = "#3f9a68"; g.fill();
+    }
+    const rr = mulberry(31), t = (typeof now === "number" ? now : performance.now()) / 1000;
+    for (let k = 0; k < 18; k++) {
+      const z = 6 + rr() * 36, maxr = 11 * (1 - (z - 4) / 46) * 1.2, a = rr() * 2 - 1, p = iso(x, y, z * s);
+      const px = p[0] + a * maxr * s, py = p[1] + (1 - Math.abs(a)) * 1.6 * s;
+      g.beginPath(); g.arc(px, py, 1.15 * s, 0, 7); g.fillStyle = ["#d63a3a", "#e2a23b", "#ffffff", "#5b6ee1"][k % 4]; g.fill();
+      if (k % 3 === 0 && !reduceMotion && (Math.floor(t * 2) + k) % 4 === 0) { g.beginPath(); g.arc(px, py, 2 * s, 0, 7); g.fillStyle = "rgba(255,240,180,.35)"; g.fill(); }
+    }
+    const st = iso(x, y, 47 * s); starShape(st[0], st[1] - 1.5 * s, 3.2 * s, "#f2c230");
+  });
+}
+function starShape(cx, cy, r, col) {
+  g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = INK_LINE; g.lineWidth = .3; g.stroke();
+}
+// the pantry: plum-coloured cabinets on the back wall, the coffee machine, the water cooler, a long
+// wooden table with white stools, and the snack shelf
+const [PX0w, PY0w, PX1w, PY1w] = PANTRY;
+const MAROON = "#7a2433";
+function buildPantry() {
+  const cx0 = PX0w + 18, cx1 = PX0w + 150;
+  furn(cx0, PY0w, cx1, PY0w + 12, 50, () => {
+    box(g, cx0, PY0w, 0, cx1, PY0w + 12, 22, { top: "#f6f2ea", left: MAROON, right: shade(MAROON, .85) });
+    for (let x = cx0 + 12; x < cx1; x += 12) seg(g, iso(x, PY0w + 12.05, 1), iso(x, PY0w + 12.05, 21), shade(MAROON, .7), .35);
+    box(g, cx0, PY0w, 36, cx1, PY0w + 7, 52, { top: "#ffffff", left: MAROON, right: shade(MAROON, .85) });
+    for (let x = cx0 + 16; x < cx1; x += 16) seg(g, iso(x, PY0w + 7.05, 37), iso(x, PY0w + 7.05, 51), shade(MAROON, .7), .35);
+    // cups stacked on the counter, the coffee machine and the snack boxes
+    for (let k = 0; k < 6; k++) cylinder(g, cx0 + 4 + k * 3, PY0w + 4, 22, 25, 1.2, "#ffffff", .3);
+    drawEspresso(g, cx0 + 30, PY0w + 1.5);
+    SNACK_BOXES.forEach(([, , k], i) => at(cx0 + 60 + i * 7 - 4, PY0w, () => drawSnack(g, 0, 22, PAL[k], i)));
+  }, { depth: cx0 + PY0w + 8 });
+  // the water cooler at the end of the counter
+  furn(cx1 + 4, PY0w + 2, cx1 + 12, PY0w + 10, 38, () => at(cx1 + 4 - 92, PY0w, () => drawCooler(g)), { depth: cx1 + PY0w + 6 });
+  // the long oval table with its stools, as in the photo
+  const tx = PX0w + 60, ty = PY0w + 34, tw = 90, td = 16;
+  const mid = tx + tw / 2 + ty + td / 2;
+  furn(tx, ty, tx + tw, ty + td, 22, () => {
+    seg(g, iso(tx + tw / 2, ty + td / 2, 0), iso(tx + tw / 2, ty + td / 2, 20), INK_LINE, .5);
+    box(g, tx + 8, ty + 4, 0, tx + tw - 8, ty + td - 4, 20, { top: "#ffffff", left: "#f3f1ec", right: "#e6e3dc" }, .35);
+    const pts = [];
+    for (let k = 0; k <= 32; k++) { const a = k / 32 * Math.PI * 2, x = tx + tw / 2 + Math.cos(a) * tw / 2, y = ty + td / 2 + Math.sin(a) * td / 2; pts.push(iso(x, y, 21)); }
+    poly(g, pts, "#b8784a", INK_LINE, .4);
+    cylinder(g, tx + tw * .7, ty + td / 2, 21, 26, 1, "#9a9a9c", .3);
+  }, { depth: mid });
+  for (let k = 0; k < 4; k++) [[tx + 14 + k * 20, ty - 6, -200], [tx + 14 + k * 20, ty + td + 6, 200]].forEach(([x, y, dd]) => furn(x - 3, y - 3, x + 3, y + 3, 14, () => {
+    [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([a, b]) => seg(g, iso(x + a, y + b, 0), iso(x + a * .7, y + b * .7, 12), "#ffffff", 1.1));
+    cylinder(g, x, y, 12, 13.6, 3, "#e2a23b", .35);
+  }, { depth: mid + dd + x * .01 }));
+  // a New Year banner over the pantry
+  addItem(PX0w + PY0w + 40, PX0w + 20, PY0w, PX0w + 130, PY0w, WH, now => {
+    const x0 = PX0w + 30, x1 = PX0w + 140, z = 52;
+    let prev = null;
+    for (let i = 0; i <= 14; i++) {
+      const x = x0 + (x1 - x0) * i / 14, zz = z - Math.sin(i / 14 * Math.PI) * 4, p = iso(x, PY0w + .3, zz);
+      if (prev) seg(g, prev, p, INK_LINE, .3);
+      if (i < 14) { const q = iso(x + (x1 - x0) / 28, PY0w + .3, zz - 4.5); g.beginPath(); g.moveTo(...p); g.lineTo(...iso(x + (x1 - x0) / 14, PY0w + .3, z - Math.sin((i + 1) / 14 * Math.PI) * 4)); g.lineTo(...q); g.closePath(); g.fillStyle = ["#e2a23b", "#ee6f6a", "#5b6ee1", "#2f7f57"][i % 4]; g.fill(); }
+      prev = p;
+    }
+    textOnY(PY0w + .4, x0 + 30, z - 9, () => { g.fillStyle = "#2b2b2e"; g.font = "400 6px Caveat, Figtree, cursive"; g.fillText("Happy New Year 2027!", 0, 0); });
+  });
+}
+// plants dotted round, all in the agave style
+function buildPlants() {
+  const spots = [[372, 140, "palm"], [405, 320, "snake"], [612, 250, "fern"], [740, 610, "agave"], [300, 700, "palm"], [120, 230, "snake"], [230, 470, "fern"], [860, 110, "agave"], [560, 520, "snake"], [720, 300, "pothos"]];
+  spots.forEach(([a, b, kind], i) => { const [x, y] = pw(a, b); if (!canPlace(x, y)) return; furn(x - 4, y - 4, x + 4, y + 4, 26, () => plant(g, x, y, 0, 1, kind, ["white", "mint", "pink", "yellow", "sky"][i % 5])); });
+}
+const canPlace = (x, y) => onFloor(x, y) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6);

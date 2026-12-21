@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plum Office</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Walk round Plum's office, meet the team and find the Easter eggs. Holiday edition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Caveat:wght@400&display=swap">
+<style>
+/*STYLE*/
+/* ---------- Plum Office ---------- */
+html, body { height: 100%; overflow: hidden; }
+body { background: #f1ede6; touch-action: manipulation; }
+.board { position: fixed; inset: 0; width: auto; transform: none; }
+canvas#office { position: absolute; inset: 0; display: block; outline: none; cursor: pointer; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; border: 0; box-shadow: none; background: none; }
+.hud { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); z-index: 5; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; background: #fff; color: #2b2b2d; border: 1px solid #3a3a3c; font: 400 14px/1 var(--font-label); box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 4px 4px 0 #cfd6e2, 4px 4px 0 1px #3a3a3c; }
+.chip svg { width: 16px; height: 16px; flex: none; }
+.chip b { font-weight: 400 !important; color: #d6545a; }
+.where { background: #fffbe9; }
+.mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 168px; height: 140px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
+.mini canvas { width: 100%; height: 100%; display: block; }
+.mini span { position: absolute; left: 6px; bottom: 4px; font: 400 10px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: #6b6b6e; pointer-events: none; }
+.prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
+.prompt kbd { font: 400 11px/1 var(--font-label); padding: 2px 5px; background: #fff; color: #2b2b2d; }
+.prompt::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #2b2b2d; }
+@media (hover: none) { .prompt kbd { display: none; } }
+.prompt[hidden], .hint[hidden], .toast[hidden] { display: none; }
+.hint { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); z-index: 6; padding: 6px 10px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); pointer-events: none; }
+.dlg { position: fixed; z-index: 7; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(620px, calc(100vw - 32px)); display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 14px 16px 14px 14px; background: #fff; color: #2b2b2d; border: 1px solid #3a3a3c; box-shadow: 2px 2px 0 #cfd6e2, 4px 4px 0 #cfd6e2, 6px 6px 0 #cfd6e2, 6px 6px 0 1px #3a3a3c; cursor: pointer; }
+.dlg[hidden] { display: none; }
+.dlg .face { width: 92px; height: 92px; background: #fdeaa0; border: 1px solid #3a3a3c; }
+.dlg .face canvas { width: 100%; height: 100%; display: block; }
+.dlg .who { display: flex; gap: 8px; align-items: baseline; margin: 0 0 6px; }
+.dlg .who strong { font: 400 20px/1.1 var(--font-display); font-weight: 400 !important; }
+.dlg .who span { font: 400 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: #d6545a; }
+.dlg p.say { margin: 0; font-size: 16px; line-height: 1.45; min-height: 3em; }
+.dlg .acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.dlg .x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border: 1px solid #3a3a3c; background: #fff; cursor: pointer; font: 400 16px/1 var(--font-label); }
+.toasts { position: fixed; left: 50%; top: calc(max(12px, env(safe-area-inset-top, 0px)) + 58px); transform: translateX(-50%); z-index: 8; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.toast { padding: 9px 14px; background: #2b2b2d; color: #fff; font: 400 14px/1.3 var(--font-label); max-width: min(520px, calc(100vw - 32px)); text-align: center; animation: toastIn .25s ease-out; }
+@keyframes toastIn { from { transform: translateY(-8px); opacity: 0; } }
+.zoomer { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 5; }
+.menu .eggs { display: grid; gap: 6px; }
+.menu .eggs h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.menu .eggs ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: #6b6b6e; }
+.menu .eggs li.got { color: #2b2b2d; }
+.intro .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 15px; }
+.intro .keys kbd { font: 400 12px/1 var(--font-label); padding: 4px 7px; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #3a3a3c; background: #fff; color: #2b2b2d; white-space: nowrap; justify-self: start; }
+@media (max-width: 640px) {
+  .mini { width: 120px; height: 100px; }
+  .dlg { grid-template-columns: 64px 1fr; gap: 10px; }
+  .dlg .face { width: 64px; height: 64px; }
+  .where { display: none; }
+  .byline { display: none; }
+}
+.touch-only { display: none; }
+.key-only { display: contents; }
+@media (hover: none) { .touch-only { display: contents; } .key-only { display: none; } }
+</style>
+</head>
+<body>
+<div class="board" id="stage">
+  <canvas id="office" tabindex="0" role="img" aria-label="Plum's office, drawn from above at an angle. You can walk round it, talk to the people at their desks and find hidden Easter eggs."></canvas>
+</div>
+<a class="byline" href="https://www.plumhq.com/" target="_blank" rel="noopener" aria-label="By Plum"><span>by</span><img class="logo-img" src="/*LOGO*/" alt="Plum"></a>
+<div class="hud">
+  <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
+  <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg>Easter eggs <b id="eggCount">0/10</b></span>
+  <span class="chip where" id="where">Reception</span>
+</div>
+<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map</span></div>
+<div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
+<div class="hint" id="hint" hidden></div>
+<div class="dlg" id="dlg" role="dialog" aria-live="polite" aria-label="Conversation" hidden>
+  <div class="face"><canvas id="dlgFace" width="184" height="184"></canvas></div>
+  <div>
+    <p class="who"><strong id="dlgName"></strong><span id="dlgTeam"></span></p>
+    <p class="say" id="dlgText"></p>
+    <div class="acts"><button class="btn play" id="dlgNext" type="button">Next</button></div>
+  </div>
+  <button class="x" id="dlgClose" type="button" aria-label="End the conversation">×</button>
+</div>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
+  <div class="card">
+    <div class="brand"><img class="logo-src" alt="Plum"><h1 id="introTitle">Plum <em>Office</em></h1></div>
+    <p class="ilabel">Holiday edition</p>
+    <h2>Come and see where we work</h2>
+    <p>This is our real office in Bengaluru, room by room. Walk around, say hi to the team, and they'll tell you what they do and how we do it.</p>
+    <p>There are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <div class="keys">
+      <span class="key-only"><kbd>Arrow keys or WASD</kbd><span>Walk around (or click where you want to go)</span>
+      <kbd>Space</kbd><span>Talk to someone, or look at something</span></span>
+      <span class="touch-only"><kbd>Tap</kbd><span>Tap the floor to walk there</span>
+      <kbd>Tap</kbd><span>Tap someone to talk, or something to look at it</span></span>
+      <kbd>Map</kbd><span>Tap the map in the corner to walk there</span>
+    </div>
+    <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
+  </div>
+</div>
+<aside class="menu" id="menu" hidden>
+  <button class="close" id="menuClose" aria-label="Close menu">×</button>
+  <header class="top">
+    <div class="brand">
+      <img class="menu-logo logo-src" alt="Plum">
+      <h1>Plum <em>Office</em></h1>
+      <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
+    </div>
+    <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
+    <div class="transport">
+      <button class="btn" id="helpBtn" type="button">How to play</button>
+      <button class="btn" id="resetBtn" type="button">Reset Easter eggs</button>
+    </div>
+  </header>
+  <footer class="foot">
+    <span class="keys"><kbd>Arrows</kbd> or <kbd>WASD</kbd> walk · <kbd>Space</kbd> talk or look · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>0</kbd> reset zoom · <kbd>Esc</kbd> close</span>
+  </footer>
+</aside>
+<div class="poplayer" id="poplayer"></div>
+<div class="zoomer" role="group" aria-label="Zoom">
+  <output id="zoomOut" aria-live="polite">100%</output>
+  <button class="btn" id="zoomMinus" type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+  <button class="btn" id="zoomFit" type="button" aria-label="Reset zoom"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+  <button class="btn" id="zoomPlus" type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
