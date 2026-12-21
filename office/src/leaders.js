@@ -12,7 +12,7 @@ const LEADERS = [
       ["Why the claim?", "It's the moment that matters. Every HR head we spoke to before we started ended up there."],
       ["What's next?", "Making benefits effortless for HR teams, and covering millions more people."],
     ] },
-  { name: "Saurabh Arora", title: "Co-founder and CTO", zone: "EPD", pod: [790, 662], he: true,
+  { name: "Saurabh Arora", title: "Co-founder and CTO", zone: "EPD", pod: [717, 662], he: true,
     say: [
       "My team takes the forms, couriers and follow-up calls out of insurance and turns them into a few taps in the app.",
       "Most claims now go through without anyone touching them.",
@@ -44,7 +44,7 @@ const LEADERS = [
       "So the first call isn't a pitch. It's closer to a consultation.",
     ],
     ask: [] },
-  { name: "Chaitaanya Pravin", nick: "CP", title: "VP, Rollover Sales", zone: "Rollover + BDR", pod: [810, 265], he: true,
+  { name: "Chaitaanya Pravin", nick: "CP", title: "VP, Rollover Sales", zone: "Rollover + BDR", pod: [715, 185], he: true,
     say: [
       "My customers already have insurance. We look at the policy they have and show them, like for like, what moving to Plum would look like.",
     ],
@@ -68,7 +68,7 @@ const LEADERS = [
       ["Why would I need more than my company's cover?", "Because work cover ends when the job does. A personal policy comes with you."],
       ["What's a super top-up?", "Extra cover that sits on top of your group policy."],
     ] },
-  { name: "Arun Veetil", title: "Director, Business Insurance", zone: "Non EB", pod: [632, 662], he: true,
+  { name: "Arun Veetil", title: "Director, Business Insurance", zone: "Non EB", pod: [815, 265], he: true,
     say: [
       "Most of Plum looks after people. My team looks after the company itself.",
       "Getting hacked, being sued, a client saying your work cost them money: those are the risks we insure.",
@@ -85,7 +85,7 @@ const LEADERS = [
     ask: [
       ["Broker or insurer: what's the difference?", "The insurer carries the risk and pays the claim. We help you choose the cover and look after your people's claims."],
     ] },
-  { name: "Prayat Shah", title: "VP, Healthcare & Wellness", zone: "H&W", pod: [717, 662], he: true,
+  { name: "Prayat Shah", title: "VP, Healthcare & Wellness", zone: "H&W", pod: [790, 662], he: true,
     say: [
       "Insurance pays once you're already sick. My team works on staying well: doctors on call, checkups and therapy.",
     ],
@@ -93,7 +93,7 @@ const LEADERS = [
       ["Can I just text a doctor?", "Yes. Chat with a GP in the app, no booking needed."],
       ["What if it's an emergency?", "One tap in the app books an ambulance."],
     ] },
-  { name: "Ashish Khandelwal", title: "VP, Product", zone: "EPD", pod: [865, 662], he: true,
+  { name: "Ashish Khandelwal", title: "VP, Product", zone: "EPD", pod: [900, 760], he: true,
     say: [
       "Here, product managers don't just write specs. They build and ship features themselves, with AI doing much of the coding.",
     ],

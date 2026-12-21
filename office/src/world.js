@@ -39,7 +39,8 @@ const ROOMS = [
 // each team's area, coloured as on the layout, with a few pods of desks to suggest it
 const ZONES = [
   { name: "CS", col: "#e8457d", rects: [[560, 40, 845, 95]], pods: [[620, 66], [720, 66], [800, 66]] },
-  { name: "Rollover + BDR", col: "#6b4fe0", rects: [[600, 105, 770, 215], [755, 232, 875, 298]], pods: [[640, 140], [715, 185], [810, 265]] },
+  { name: "Rollover + BDR", col: "#6b4fe0", rects: [[600, 105, 770, 215]], pods: [[640, 140], [715, 185]] },
+  { name: "Non EB", col: "#3fb950", rects: [[755, 232, 875, 298]], pods: [[815, 265]] },
   { name: "Fresh + BDR", col: "#d9b81e", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
   { name: "Collab", col: "#c7b04a", rects: [[838, 105, 884, 200]], pods: [], collab: true },
   { name: "Ent Sales", col: "#d93ad0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
@@ -51,9 +52,8 @@ const ZONES = [
   { name: "Marketing", col: "#2b2b2e", rects: [[885, 565, 985, 600], [905, 640, 962, 700]], pods: [[935, 582], [935, 670]] },
   { name: "Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
   { name: "SMB & MM", col: "#8b1a1a", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
-  { name: "Non EB", col: "#3fb950", rects: [[600, 625, 665, 700]], pods: [[632, 662]] },
-  { name: "H&W", col: "#2bb7da", rects: [[685, 625, 750, 700]], pods: [[717, 662]] },
-  { name: "EPD", col: "#f29b17", rects: [[755, 625, 902, 700], [840, 717, 962, 855]], pods: [[790, 662], [865, 662], [900, 760], [900, 830]] },
+  { name: "H&W", col: "#2bb7da", rects: [[755, 625, 902, 700]], pods: [[790, 662], [865, 662]] },
+  { name: "EPD", col: "#f29b17", rects: [[685, 625, 750, 700], [840, 717, 962, 855]], pods: [[717, 662], [900, 760], [900, 830]] },
 ].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
 // big concrete columns, where the layout has them
 const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
@@ -72,7 +72,7 @@ ZONES.forEach((z, zi) => z.pods.slice(0, z.name === "CS" || z.name === "EPD" ? 3
   }
 }));
 // the north wing's Abhishek & Jose share a pair of desks
-{ const [cx, cy] = pw(963, 287); for (const u of [-14, 14]) DESKS.push({ x: cx + u, y: cy - 7, f: "S", w: 27, bar: 5, i: 0, back: true, zone: ZONES[5], L: deskSpace(cx + u, cy - 7, "S") }); }
+{ const [cx, cy] = pw(963, 287); for (const u of [-14, 14]) DESKS.push({ x: cx + u, y: cy - 7, f: "S", w: 27, bar: 5, i: 0, back: true, zone: ZONES.find(z => z.name === "Abhishek & Jose"), L: deskSpace(cx + u, cy - 7, "S") }); }
 DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, -15); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
