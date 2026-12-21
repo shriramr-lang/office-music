@@ -16,7 +16,8 @@ function lbox(c, L, u0, v0, z0, u1, v1, z1, f, lw) {
   const [ax, ay] = L(u0, v0), [bx, by] = L(u1, v1);
   box(c, Math.min(ax, bx), Math.min(ay, by), z0, Math.max(ax, bx), Math.max(ay, by), z1, f, lw);
 }
-const cv = $("office"), g = cv.getContext("2d");
+const cv = $("office"), mainG = cv.getContext("2d");
+let g = mainG;   // drawing goes here: the screen, or the cache of the still parts of the office
 // what the shared drawing code expects from the old music office: no night, no music
 const A = { night: false, mode: "ambient", bpm: 88 };
 const NIGHT_PLAN = {};

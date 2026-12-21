@@ -111,10 +111,10 @@ function lightsX(x, y0, y1, now) {
 /* ---------- Things drawn in depth order ----------
    Each item has a depth (x + y of its front), a screen box for skipping what's off screen, and draw(). */
 const ITEMS = [];
-function addItem(depth, wx0, wy0, wx1, wy1, h, draw) {
+function addItem(depth, wx0, wy0, wx1, wy1, h, draw, anim = false) {
   const pts = [iso(wx0, wy0, 0), iso(wx1, wy0, 0), iso(wx1, wy1, 0), iso(wx0, wy1, 0), iso(wx0, wy0, h), iso(wx1, wy1, h), iso(wx1, wy0, h), iso(wx0, wy1, h)];
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  ITEMS.push({ depth, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], draw });
+  ITEMS.push({ depth, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], draw, anim });
 }
 
 // glass rooms: black-framed glass with a frosted band of little shapes, a name sign by the door
@@ -183,7 +183,7 @@ function addRoom(r) {
     addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
     // a table sized to the room's seats (2P, 4P ... 18P), with a chair or two a side rather than a crowd
-    const cap = +(r.name.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = Math.max(1, Math.min(4, Math.round(cap / 4)));
+    const cap = +(r.name.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = cap >= 18 ? 3 : cap >= 8 ? 2 : 1;
     const along = w >= dd, len = perSide * 13 + 6, dep = 12;
     const tw = Math.min(w - 16, along ? len : dep), td = Math.min(dd - 16, along ? dep : len), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
@@ -357,20 +357,9 @@ function buildNorth() {
   furn(a + 30, b + 30, a + 40, b + 62, 20, () => { box(g, a + 30, b + 30, 0, a + 40, b + 62, 18, { top: "#ffffff", left: "#e9e5dd", right: "#bfe3ef" }); box(g, a + 29, b + 29, 18, a + 41, b + 63, 19.5, { top: "#f3efe8", left: "#e9e5dd", right: "#e0dbd2" }); });
   christmasTree(a + 12, d - 14, .7);
 }
-// a New Year banner across the long passage, and the columns from the layout
+// the columns from the layout, and beanbags
 function buildDecor() {
   for (const [x, y] of PILLARS) addItem(x + y + 4, x - 5, y - 5, x + 5, y + 5, WH, () => pillar(x, y));
-  const [bx0, by] = pw(560, 403), [bx1] = pw(700, 403);
-  addItem(bx1 + by + 2, bx0, by, bx1, by, WH, () => {
-    let prev = null; const z = 46, n = 14;
-    for (let i = 0; i <= n; i++) {
-      const x = bx0 + (bx1 - bx0) * i / n, zz = z - Math.sin(i / n * Math.PI) * 4, p = iso(x, by, zz);
-      if (prev) seg(g, prev, p, INK_LINE, .3);
-      if (i < n) { const q = iso(x + (bx1 - bx0) / (2 * n), by, zz - 4.5); g.beginPath(); g.moveTo(...p); g.lineTo(...iso(x + (bx1 - bx0) / n, by, z - Math.sin((i + 1) / n * Math.PI) * 4)); g.lineTo(...q); g.closePath(); g.fillStyle = ["#e2a23b", "#ee6f6a", "#5b6ee1", "#2f7f57"][i % 4]; g.fill(); }
-      prev = p;
-    }
-    textOnY(by, bx0 + 52, 36, () => { g.fillStyle = "#2b2b2e"; g.font = "400 7px Caveat, Figtree, cursive"; g.fillText("Happy New Year 2027!", 0, 0); });
-  });
   // beanbags in the collab corners
   [[930, 340, "#e0483e"], [955, 370, PAL.cobalt], [860, 150, PAL.yellow], [865, 185, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
 }

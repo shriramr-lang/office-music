@@ -60,11 +60,11 @@ const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 
 
 // desks: pods of four, two each side of a low divider
 const DESKS = [];
-ZONES.forEach((z, zi) => z.pods.forEach(([a, b], pi) => {
+ZONES.forEach((z, zi) => z.pods.slice(0, z.name === "CS" || z.name === "EPD" ? 3 : 2).forEach(([a, b], pi) => {
   let [cx, cy] = pw(a, b);
   // keep pods clear of the columns: slide along the row, away from the column
   for (const [px, py] of PILLARS) if (Math.abs(px - cx) < 40 && Math.abs(py - cy) < 22) cx = px + (cx >= px ? 40 : -40);
-  for (const [u, f, back] of [[-14, "S", true], [14, "S", true], [-14, "N", false], [14, "N", false]]) {
+  for (const [u, f, back] of [[0, "S", true], [0, "N", false]]) {
     const y = f === "S" ? cy - 7 : cy + 7;
     DESKS.push({ x: cx + u, y, f, w: 27, bar: zi, i: pi, back, zone: z, L: deskSpace(cx + u, y, f) });
   }

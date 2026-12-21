@@ -143,7 +143,7 @@ BOARD_DESKS.forEach(d => {
   });
 });
 // every desk is an item; the person at it is drawn with it
-DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now)));
+DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now), !!d.person));
 buildPlants();
 buildGrid();
 // each team's name goes in the most open part of its area, which is also where fast travel puts you
@@ -158,7 +158,7 @@ const cam = { x: 0, y: 0, z: 2.6, k: 1, ox: 0, oy: 0 };
 function fitZoom() { return Math.max(1.6, Math.min(3.4, Math.min(innerWidth / 430, innerHeight / 300))); }
 cam.z = fitZoom();
 { const p = iso(ME.x, ME.y, 16); cam.x = p[0]; cam.y = p[1]; }
-function resize() { const dpr = Math.min(2.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; }
+function resize() { const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; }
 addEventListener("resize", resize); resize();
 function setZoom(z) { cam.z = Math.max(1.1, Math.min(6, z)); $("zoomOut").textContent = Math.round(cam.z / fitZoom() * 100) + "%"; }
 $("zoomPlus").onclick = () => setZoom(cam.z * 1.25);
@@ -332,26 +332,38 @@ function frame(now) {
   cam.x += (want[0] - cam.x) * Math.min(1, dt * 6); cam.y += (want[1] - cam.y) * Math.min(1, dt * 6);
   const dpr = cv.width / innerWidth, k = cam.z * dpr;
   cam.k = k; cam.ox = cv.width / 2 - cam.x * k; cam.oy = cv.height / 2 - cam.y * k;
-  const wantSC = Math.max(2, Math.min(7, Math.ceil(k)));
+  const wantSC = Math.max(2, Math.min(4, Math.ceil(k)));
   if (wantSC !== SC) { SC = wantSC; layer.width = LAYER_W * SC; layer.height = LAYER_H * SC; }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, cv.width, cv.height);
-  g.setTransform(k, 0, 0, k, cam.ox, cam.oy);
   const view = [-cam.ox / k - 20, -cam.oy / k - 60, (cv.width - cam.ox) / k + 20, (cv.height - cam.oy) / k + 60];
-  drawFloors(view);
-  drawWalls(now);
+  // the still parts of the office come from a cache, redrawn only when you zoom or walk out of it
+  if (!cache.k || cache.k !== k || view[0] < cache.r[0] || view[1] < cache.r[1] || view[2] > cache.r[2] || view[3] > cache.r[3]) paintCache(view, k, now);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(cache.cv, Math.round(cache.r[0] * k + cam.ox), Math.round(cache.r[1] * k + cam.oy));
+  g.setTransform(k, 0, 0, k, cam.ox, cam.oy);
   if (marker && now - marker.t < 700) { ellipseFloor(g, marker.x, marker.y, 3 + (now - marker.t) / 160, .1, null, PAL.coral); }
-  // everything in depth order, only what's on screen
-  const list = ITEMS.filter(it => it.box[2] > view[0] && it.box[0] < view[2] && it.box[3] > view[1] && it.box[1] < view[3]);
+  // the moving parts: people and the desks they sit at, in depth order; after each, whatever still
+  // thing stands in front of it is drawn again over it, clipped to it, so it hides behind desks and walls
+  const inView = it => it.box[2] > view[0] && it.box[0] < view[2] && it.box[3] > view[1] && it.box[1] < view[3];
+  const dyn = ITEMS.filter(it => it.anim && inView(it));
   for (const m of NPCS) {
     if (m.desk) continue;
     const [sx, sy] = iso(m.seat.x, m.seat.y);
     if (sx < view[0] || sx > view[2] || sy < view[1] || sy > view[3] + 40) continue;
-    list.push({ depth: m.seat.x + m.seat.y, draw: () => drawStanding(m, m.seat, now) });
+    dyn.push({ depth: m.seat.x + m.seat.y, box: [sx - 11, sy - 50, sx + 11, sy + 5], draw: () => drawStanding(m, m.seat, now) });
   }
-  const meSeat = { kind: "spot", place: ME.moving ? "walk" : "stand", x: ME.x, y: ME.y, f: ME.f, seated: false };
-  list.push({ depth: ME.x + ME.y, draw: () => drawStanding(ME, meSeat, now) });
-  list.sort((a, b) => a.depth - b.depth);
-  for (const it of list) it.draw(now);
+  const meSeat = { kind: "spot", place: ME.moving ? "walk" : "stand", x: ME.x, y: ME.y, f: ME.f, seated: false }, [mx, my] = iso(ME.x, ME.y);
+  dyn.push({ depth: ME.x + ME.y, box: [mx - 11, my - 50, mx + 11, my + 5], draw: () => drawStanding(ME, meSeat, now) });
+  dyn.sort((a, b) => a.depth - b.depth);
+  const still = ITEMS.filter(it => !it.anim && inView(it));
+  for (const d of dyn) {
+    d.draw(now);
+    const [x0, y0, x1, y1] = d.box;
+    const over = still.filter(s => s.depth > d.depth && s.box[2] > x0 && s.box[0] < x1 && s.box[3] > y0 && s.box[1] < y1);
+    if (!over.length) continue;
+    g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+    for (const s of over) s.draw(now);
+    g.restore();
+  }
   // what you can use next, with a little key prompt
   const n = dlg.open ? null : nearest();
   for (const t of TARGETS) if (t.kind === "egg" && !FOUND.has(t.e.id)) sparkle(t, now);
@@ -366,6 +378,20 @@ function frame(now) {
   if (zone !== roomNow) { roomNow = zone; $("where").textContent = zone; }
   drawMini();
   requestAnimationFrame(frame);
+}
+// the cache: floor, walls and every still item over a stretch a good way past the screen
+const cache = { cv: document.createElement("canvas"), k: 0, r: [0, 0, 0, 0] };
+function paintCache(view, k, now) {
+  const mw = (view[2] - view[0]) * .35, mh = (view[3] - view[1]) * .35;
+  const r = [view[0] - mw, view[1] - mh, view[2] + mw, view[3] + mh];
+  cache.r = r; cache.k = k;
+  cache.cv.width = Math.ceil((r[2] - r[0]) * k); cache.cv.height = Math.ceil((r[3] - r[1]) * k);
+  const c = cache.cv.getContext("2d");
+  g = c;
+  c.setTransform(k, 0, 0, k, -r[0] * k, -r[1] * k);
+  drawFloors(r); drawWalls(now);
+  ITEMS.filter(it => !it.anim && it.box[2] > r[0] && it.box[0] < r[2] && it.box[3] > r[1] && it.box[1] < r[3]).sort((a, b) => a.depth - b.depth).forEach(it => it.draw(now));
+  g = mainG;
 }
 const inRect = (p, [x0, y0, x1, y1]) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
 const BG = "#f1ede6";
@@ -393,17 +419,23 @@ function showPrompt(n) {
 
 /* ---------- The map in the corner ---------- */
 const mini = $("mini"), mctx = mini.getContext("2d");
+let miniBase = null;
 function drawMini() {
   const w = mini.width, h = mini.height, s = Math.min(w / WX, h / WY) * .94, ox = (w - WX * s) / 2, oy = (h - WY * s) / 2;
-  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.setTransform(s, 0, 0, s, ox, oy);
+  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h);
+  if (miniBase) { mctx.drawImage(miniBase, 0, 0); mctx.setTransform(s, 0, 0, s, ox, oy); miniDots(s); mini._t = { s, ox, oy }; return; }
+  mctx.setTransform(s, 0, 0, s, ox, oy);
   mctx.fillStyle = "#ffffff"; mctx.strokeStyle = "#3a3a3c"; mctx.lineWidth = 1.5 / s * 1.2;
   for (const f of FLOORS) { mctx.beginPath(); f.forEach(([x, y], i) => i ? mctx.lineTo(x, y) : mctx.moveTo(x, y)); mctx.closePath(); mctx.fill(); mctx.stroke(); }
   for (const z of ZONES) { mctx.fillStyle = hexA(z.col, .35); for (const [x0, y0, x1, y1] of z.rects) mctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
   mctx.fillStyle = "#f3dfbf"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   mctx.strokeStyle = "#6b6b6e"; mctx.lineWidth = 1 / s; for (const r of ROOMS) mctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+  miniBase = document.createElement("canvas"); miniBase.width = w; miniBase.height = h; miniBase.getContext("2d").drawImage(mini, 0, 0);
+  miniDots(s); mini._t = { s, ox, oy };
+}
+function miniDots(s) {
   for (const m of NPCS) { mctx.fillStyle = "#5b6ee1"; mctx.beginPath(); mctx.arc(m.seat.x, m.seat.y, 2.6 / s, 0, 7); mctx.fill(); }
   mctx.fillStyle = "#ee6f6a"; mctx.beginPath(); mctx.arc(ME.x, ME.y, 4 / s, 0, 7); mctx.fill();
-  mini._t = { s, ox, oy };
 }
 mini.addEventListener("click", e => {
   const r = mini.getBoundingClientRect(), { s, ox, oy } = mini._t, px = (e.clientX - r.left) * mini.width / r.width, py = (e.clientY - r.top) * mini.height / r.height;
