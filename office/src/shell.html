@@ -12,6 +12,8 @@
 <style>
 /*STYLE*/
 /* ---------- Plum Office ---------- */
+h1.wordmark { display: flex; align-items: baseline; gap: .28em; flex-wrap: wrap; }
+h1.wordmark img { height: .82em !important; width: auto; display: inline-block; align-self: center; margin: 0 !important; }
 html, body { height: 100%; overflow: hidden; }
 body { background: #f1ede6; touch-action: manipulation; }
 .board { position: fixed; inset: 0; width: auto; transform: none; }
@@ -109,7 +111,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
 </div>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
   <div class="card">
-    <div class="brand"><img class="logo-src" alt="Plum"><h1 id="introTitle">Plum <em>Office</em></h1></div>
+    <div class="brand"><h1 id="introTitle" class="wordmark" aria-label="Plum Office"><img class="logo-src" alt=""><em>Office</em></h1></div>
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, drawn from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
@@ -128,8 +130,7 @@ canvas#office { position: absolute; inset: 0; display: block; outline: none; cur
   <button class="close" id="menuClose" aria-label="Close menu">×</button>
   <header class="top">
     <div class="brand">
-      <img class="menu-logo logo-src" alt="Plum">
-      <h1>Plum <em>Office</em></h1>
+      <h1 class="wordmark" aria-label="Plum Office"><img class="menu-logo logo-src" alt=""><em>Office</em></h1>
       <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
     </div>
     <nav class="travel" aria-label="Meet the leaders"><h3>Meet the leaders</h3><div class="tlist" id="leadList"></div></nav>
