@@ -3,7 +3,7 @@
    the dialogue is placeholder text: each person says hello, what their team does, and how. */
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
 const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
-const COPIER_AT = pw(447, 568);
+const COPIER_AT = pw(447, 576);
 // the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [
   { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
@@ -162,19 +162,19 @@ buildDecor();
 // the photocopier, the bookshelf in the collab corner, the picture, the clock, the screen and the whiteboard
 furn(COPIER_AT[0], COPIER_AT[1], COPIER_AT[0] + 18, COPIER_AT[1] + 14, 22, () => at(COPIER_AT[0] - 70, COPIER_AT[1] - 1, () => drawCopier(g)));
 furn(SHELF[0], SHELF[1], SHELF[2], SHELF[3], 30, () => wallShelf(...SHELF), { depth: SHELF[0] + (SHELF[1] + SHELF[3]) / 2 });
-addItem(PRINT[0] + PRINT[1] - 1, PRINT[0], PRINT[1], PRINT[0], PRINT[2], 44, () => {
+addItem(PRINT[0] + PRINT[1] - 1, PRINT[0] + .8, PRINT[1], PRINT[0] + .8, PRINT[2], 44, () => {
   poly(g, quadX(PRINT[0], PRINT[1] - 1, PRINT[2] + 1, 21, 41), "#ffffff", FRAME, .7);
   const im = HUMANISE_IMG[0];
   if (im.complete && im.naturalWidth) textOnX(PRINT[0] + .05, PRINT[2], 40, () => g.drawImage(im, 83, 0, 394, 315, 0, 0, PRINT[2] - PRINT[1], 18));
 });
-addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0] - 6, 0, CLOCK_AT[0] + 6, 0, 44, () => wallClockY(CLOCK_AT[0], CLOCK_AT[1] + .1, 36, 5.5));
-addItem(B.x0 + B.y0 + 20, B.x0 + 16, B.y0, B.x0 + 64, B.y0, 32, now => {
+addItem(CLOCK_AT[0] + CLOCK_AT[1] - 1, CLOCK_AT[0] - 6, .8, CLOCK_AT[0] + 6, .8, 44, () => wallClockY(CLOCK_AT[0], CLOCK_AT[1] + .1, 36, 5.5));
+addItem(B.x0 + B.y0 + 20, B.x0 + 16, B.y0 + .8, B.x0 + 64, B.y0 + .8, 32, now => {
   poly(g, quadY(B.y0 + .3, B.x0 + 16, B.x0 + 64, 12, 30), "#141019", FRAME, .6);
   const pts = []; for (let k = 0; k <= 40; k++) { const x = B.x0 + 18 + k * 1.1, beat = (k + Math.floor(now / 140)) % 40, z = 21 + (beat === 8 ? 5 : beat === 9 ? -4 : beat === 10 ? 2 : 0); pts.push(iso(x, B.y0 + .35, z)); }
   g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.strokeStyle = "#9fe3c8"; g.lineWidth = .5; g.stroke();
   textOnY(B.y0 + .4, B.x0 + 20, 27, () => { g.fillStyle = "#ee6f6a"; g.font = "400 3px Passenger Sans, Figtree, sans-serif"; g.fillText("plum tv", 0, 0); });
 });
-addItem(W10.x0 + W10.y0 + 30, W10.x0, W10.y0 + 14, W10.x0, W10.y1 - 14, 32, () => {
+addItem(W10.x0 + W10.y0 + 30, W10.x0 + .8, W10.y0 + 14, W10.x0 + .8, W10.y1 - 14, 32, () => {
   poly(g, quadX(W10.x0 + .4, W10.y0 + 14, W10.y1 - 14, 10, 30), "#ffffff", FRAME, .6);
   const r = mulberry(4);
   for (let k = 0; k < 5; k++) { const y = W10.y1 - 18 - k * 8, h = 3 + r() * 10; poly(g, quadX(W10.x0 + .5, y - 4, y, 13, 13 + h), ["#ee6f6a", "#5b6ee1", "#2f7f57"][k % 3], null); }
@@ -418,19 +418,19 @@ function frame(now) {
     if (m.desk) continue;
     const [sx, sy] = iso(m.seat.x, m.seat.y);
     if (sx < view[0] || sx > view[2] || sy < view[1] || sy > view[3] + 40) continue;
-    dyn.push({ depth: m.seat.x + m.seat.y, box: [sx - 11, sy - 50, sx + 11, sy + 5], draw: () => drawStanding(m, m.seat, now) });
+    dyn.push({ depth: m.seat.x + m.seat.y, w: [m.seat.x - 2, m.seat.y - 2, m.seat.x + 2, m.seat.y + 2], box: [sx - 11, sy - 50, sx + 11, sy + 5], draw: () => drawStanding(m, m.seat, now) });
   }
   const meSeat = { kind: "spot", place: ME.moving ? "walk" : "stand", x: ME.x, y: ME.y, f: ME.f, seated: false }, [mx, my] = iso(ME.x, ME.y);
-  dyn.push({ depth: ME.x + ME.y, box: [mx - 11, my - 50, mx + 11, my + 5], draw: () => drawStanding(ME, meSeat, now) });
+  dyn.push({ depth: ME.x + ME.y, w: [ME.x - 2, ME.y - 2, ME.x + 2, ME.y + 2], box: [mx - 11, my - 50, mx + 11, my + 5], draw: () => drawStanding(ME, meSeat, now) });
   dyn.sort((a, b) => a.depth - b.depth);
   const still = ITEMS.filter(it => !it.anim && inView(it));
   for (const d of dyn) {
     d.draw(now);
     const [x0, y0, x1, y1] = d.box;
-    const over = still.filter(s => s.depth > d.depth && s.box[2] > x0 && s.box[0] < x1 && s.box[3] > y0 && s.box[1] < y1);
+    const over = still.filter(s => drawOrder(d, s) < 0 && s.box[2] > x0 && s.box[0] < x1 && s.box[3] > y0 && s.box[1] < y1);
     if (!over.length) continue;
     g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
-    for (const s of over) s.draw(now);
+    over.sort((a, b) => a.order - b.order); for (const s of over) s.draw(now);
     g.restore();
   }
   // what you can use next, with a little key prompt
@@ -448,6 +448,38 @@ function frame(now) {
   drawMini();
   requestAnimationFrame(frame);
 }
+// Which of two things is drawn first. Where their footprints are clear of each other along x or y,
+// the one further back on that axis goes first; where they overlap, their depth decides.
+function drawOrder(A, B) {
+  const a = A.w, b = B.w, e = .05;
+  const sx = a[2] <= b[0] + e ? -1 : b[2] <= a[0] + e ? 1 : 0, sy = a[3] <= b[1] + e ? -1 : b[3] <= a[1] + e ? 1 : 0;
+  if (sx && sy && sx !== sy) return (a[0] + a[2] + a[1] + a[3]) - (b[0] + b[2] + b[1] + b[3]);
+  if (sx || sy) return sx || sy;
+  return A.depth - B.depth;
+}
+// put every thing in the office in an order that respects drawOrder for each pair that overlaps on screen
+(function sortItems() {
+  const n = ITEMS.length, after = ITEMS.map(() => []), need = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    const A = ITEMS[i];
+    for (let j = i + 1; j < n; j++) {
+      const B = ITEMS[j];
+      if (A.box[2] <= B.box[0] || B.box[2] <= A.box[0] || A.box[3] <= B.box[1] || B.box[3] <= A.box[1]) continue;
+      const o = drawOrder(A, B);
+      if (o < 0) { after[i].push(j); need[j]++; } else if (o > 0) { after[j].push(i); need[i]++; }
+    }
+  }
+  // take whatever is free to draw, nearest the back first; if a loop is left, break it at the back
+  const done = new Array(n).fill(false); let ready = [];
+  for (let i = 0; i < n; i++) if (!need[i]) ready.push(i);
+  for (let k = 0; k < n; k++) {
+    let pick;
+    if (ready.length) { let bi = 0; for (let q = 1; q < ready.length; q++) if (ITEMS[ready[q]].depth < ITEMS[ready[bi]].depth) bi = q; pick = ready[bi]; ready.splice(bi, 1); }
+    else { pick = -1; for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || ITEMS[i].depth < ITEMS[pick].depth)) pick = i; }
+    done[pick] = true; ITEMS[pick].order = k;
+    for (const j of after[pick]) if (!done[j] && --need[j] === 0) ready.push(j);
+  }
+})();
 // the cache: floor, walls and every still item over a stretch a good way past the screen
 const cache = { cv: document.createElement("canvas"), k: 0, r: [0, 0, 0, 0] };
 function paintCache(view, k, now) {
@@ -459,7 +491,7 @@ function paintCache(view, k, now) {
   g = c;
   c.setTransform(k, 0, 0, k, -r[0] * k, -r[1] * k);
   drawFloors(r); drawWalls(now);
-  ITEMS.filter(it => !it.anim && it.box[2] > r[0] && it.box[0] < r[2] && it.box[3] > r[1] && it.box[1] < r[3]).sort((a, b) => a.depth - b.depth).forEach(it => it.draw(now));
+  ITEMS.filter(it => !it.anim && it.box[2] > r[0] && it.box[0] < r[2] && it.box[3] > r[1] && it.box[1] < r[3]).sort((a, b) => a.order - b.order).forEach(it => it.draw(now));
   g = mainG;
 }
 const inRect = (p, [x0, y0, x1, y1]) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;

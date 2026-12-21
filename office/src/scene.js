@@ -114,7 +114,7 @@ const ITEMS = [];
 function addItem(depth, wx0, wy0, wx1, wy1, h, draw, anim = false) {
   const pts = [iso(wx0, wy0, 0), iso(wx1, wy0, 0), iso(wx1, wy1, 0), iso(wx0, wy1, 0), iso(wx0, wy0, h), iso(wx1, wy1, h), iso(wx1, wy0, h), iso(wx0, wy1, h)];
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  ITEMS.push({ depth, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], draw, anim });
+  ITEMS.push({ depth, w: [Math.min(wx0, wx1), Math.min(wy0, wy1), Math.max(wx0, wx1), Math.max(wy0, wy1)], box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], draw, anim });
 }
 
 // glass rooms: black-framed glass with a frosted band of little shapes, a name sign by the door
@@ -316,6 +316,8 @@ const [PX0w, PY0w, PX1w, PY1w] = PANTRY;
 const MAROON = "#7a2433";
 function buildPantry() {
   const cx0 = PX0w + 4, cx1 = PX0w + 62;
+  // a full-height kitchen wall behind the counter, so it doesn't read as part of the meeting room behind
+  addItem(PX0w + PY0w, PX0w, PY0w + .3, PX1w - 2, PY0w + .3, 30, () => { wallY(PY0w + .3, PX0w, PX1w - 2, 30); post(PX0w, PY0w + .3, 30); post(PX1w - 2, PY0w + .3, 30); });
   furn(cx0, PY0w + 1, cx1, PY0w + 12, 30, () => {
     box(g, cx0, PY0w + 1, 0, cx1, PY0w + 12, 22, { top: "#f6f2ea", left: MAROON, right: shade(MAROON, .85) });
     for (let x = cx0 + 12; x < cx1; x += 12) seg(g, iso(x, PY0w + 12.05, 1), iso(x, PY0w + 12.05, 21), shade(MAROON, .7), .35);

@@ -57,6 +57,8 @@ const ZONES = [
 ].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
 // big concrete columns, where the layout has them
 const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
+// a pillar that lands inside a room is left out, so it never stands in the middle of a table
+for (let i = PILLARS.length - 1; i >= 0; i--) { const p = PILLARS[i]; if (ROOMS.some(o => p[0] > o.x0 + 1 && p[0] < o.x1 - 1 && p[1] > o.y0 + 1 && p[1] < o.y1 - 1)) PILLARS.splice(i, 1); }
 
 // desks: pods of four, two each side of a low divider
 const DESKS = [];
