@@ -177,9 +177,10 @@ function addRoom(r) {
   const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.kind === "booth" || Math.min(w, dd) < 34) {
     // a booth: a small round table and one chair
-    r.table = { box: [cx - 4, cy - 4, cx + 4, cy + 4] };
+    r.table = { box: [cx - 4, cy - 4, cx + 4, cy + 4], round: true, top: "#ffffff" };
     addItem(cx + cy, cx - 5, cy - 5, cx + 5, cy + 5, 16, () => { ellipseFloor(g, cx, cy, 2.5, 0, null); seg(g, iso(cx, cy, 0), iso(cx, cy, 15), INK_LINE, .7); ellipseFloor(g, cx, cy, 4.5, 15, "#ffffff"); });
     const [x, y] = w >= dd ? [cx - 8, cy] : [cx, cy - 8];
+    r.chairs = [[x, y, w >= dd ? "x" : "y", PAL.coral]];
     addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
     // a table sized to the room's seats (2P, 4P ... 18P), with a chair or two a side rather than a crowd
@@ -188,6 +189,7 @@ function addRoom(r) {
     const tw = Math.min(w - 16, along ? len : dep), td = Math.min(dd - 16, along ? dep : len), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
     const top = r.kind === "cabin" ? "#c98a5a" : r.name.startsWith("18P") ? "#a8724f" : "#ffffff";
+    r.table.top = top; r.chairs = [];
     addItem(cx + cy, x0, y0, x0 + tw, y0 + td, 16, () => {
       [[x0 + 2, y0 + 2], [x0 + tw - 2, y0 + 2], [x0 + 2, y0 + td - 2], [x0 + tw - 2, y0 + td - 2]].forEach(([x, y]) => seg(g, iso(x, y, 0), iso(x, y, 14.5), INK_LINE, .6));
       box(g, x0, y0, 14.5, x0 + tw, y0 + td, 16, { top, left: PAL.wallShade, right: PAL.wallShade });
@@ -199,6 +201,7 @@ function addRoom(r) {
       const u = (along ? x0 : y0) + gap * (k + .5);
       const pts = along ? [[u, y0 - 5, "y"], [u, y0 + td + 5, "y"]] : [[x0 - 5, u, "x"], [x0 + tw + 5, u, "x"]];
       // a cabin has its own chair behind the desk and one for a visitor
+      (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => r.chairs.push([x, y, f, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral]));
       (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral, f)));
     }
   }
@@ -247,8 +250,9 @@ function drawDesk(d, person, now) {
 
 /* Furniture and decorations at fixed spots: each has a footprint (to walk round) and a draw. */
 const FURNITURE = [];
+let FK = {};   // what the next piece of furniture is, for the 3D office
 function furn(x0, y0, x1, y1, h, draw, opts = {}) {
-  const f = { x0, y0, x1, y1, h, draw, block: opts.walkable ? null : [x0, y0, x1, y1], ...opts };
+  const f = { x0, y0, x1, y1, h, draw, block: opts.walkable ? null : [x0, y0, x1, y1], ...FK, ...opts };
   FURNITURE.push(f);
   addItem(opts.depth != null ? opts.depth : x1 + y1 - 4, x0, y0, x1, y1, h, draw);
   return f;
@@ -257,6 +261,7 @@ function furn(x0, y0, x1, y1, h, draw, opts = {}) {
 const [RX0, RY0, RX1, RY1] = RECEPTION;
 function buildReception() {
   const dx0 = RX0 + 34, dy0 = RY0 + 18;
+  FK = { kind: "recdesk" };
   furn(dx0, dy0, dx0 + 14, dy0 + 34, 20, () => {
     box(g, dx0, dy0, 0, dx0 + 14, dy0 + 34, 18, { top: "#ffffff", left: "#e9e5dd", right: "#8a5a3c" });
     poly(g, quadX(dx0 + 14.05, dy0 + 3, dy0 + 31, 2, 16), "#6e4429", INK_LINE, .35);
@@ -275,8 +280,10 @@ function buildReception() {
     textOnX(RX0 + .2, y1 - 5, 30, () => { g.fillStyle = "#e4252b"; g.font = "700 13px Figtree, sans-serif"; g.fillText("plum", 0, 0); });
   });
   christmasTree(RX0 + 12, RY0 + 12, 1);
+  FK = { kind: "present" };
   // presents round the tree
-  [[RX0 + 22, RY0 + 6, "#e2a23b", 4], [RX0 + 6, RY0 + 22, "#ee6f6a", 3.4], [RX0 + 20, RY0 + 20, "#5b6ee1", 3]].forEach(([x, y, col, s]) => furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)));
+  [[RX0 + 22, RY0 + 6, "#e2a23b", 4], [RX0 + 6, RY0 + 22, "#ee6f6a", 3.4], [RX0 + 20, RY0 + 20, "#5b6ee1", 3]].forEach(([x, y, col, s]) => { FK = { kind: "present", col }; furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)); });
+  FK = { kind: "cabinet" };
   furn(RX0 + 3, RY1 - 30, RX0 + 12, RY1 - 6, 10, () => { box(g, RX0 + 3, RY1 - 30, 0, RX0 + 12, RY1 - 6, 8, { top: "#c98a5a", left: "#b67a4c", right: "#a56b40" }); poly(g, floorRect(RX0 + 5, RY1 - 26, RX0 + 10, RY1 - 18, 8.05), "#f3e6c8", INK_LINE, .3); });
 }
 function present(x, y, s, col) {
@@ -287,6 +294,7 @@ function present(x, y, s, col) {
 }
 // a Christmas tree: tiers of green, baubles, a little garland and a gold star
 function christmasTree(x, y, s) {
+  FK = { kind: "tree", s };
   furn(x - 8 * s, y - 8 * s, x + 8 * s, y + 8 * s, 52 * s, now => {
     box(g, x - 2.5 * s, y - 2.5 * s, 0, x + 2.5 * s, y + 2.5 * s, 4 * s, { top: "#c0392b", left: "#a83226", right: "#8f2a20" });
     const base = iso(x, y, 4 * s), tiers = [[0, 11, 16], [11, 9, 14], [20, 7, 12], [29, 5, 10], [37, 3, 8]];
@@ -318,6 +326,7 @@ function buildPantry() {
   const cx0 = PX0w + 4, cx1 = PX0w + 62;
   // a full-height kitchen wall behind the counter, so it doesn't read as part of the meeting room behind
   addItem(PX0w + PY0w, PX0w, PY0w + .3, PX1w - 2, PY0w + .3, 30, () => { wallY(PY0w + .3, PX0w, PX1w - 2, 30); post(PX0w, PY0w + .3, 30); post(PX1w - 2, PY0w + .3, 30); });
+  FK = { kind: "counter", col: MAROON };
   furn(cx0, PY0w + 1, cx1, PY0w + 12, 30, () => {
     box(g, cx0, PY0w + 1, 0, cx1, PY0w + 12, 22, { top: "#f6f2ea", left: MAROON, right: shade(MAROON, .85) });
     for (let x = cx0 + 12; x < cx1; x += 12) seg(g, iso(x, PY0w + 12.05, 1), iso(x, PY0w + 12.05, 21), shade(MAROON, .7), .35);
@@ -327,10 +336,12 @@ function buildPantry() {
     SNACK_BOXES.forEach(([, , k], i) => at(cx0 + 32 + i * 5.5 - 4, PY0w + 1.5, () => drawSnack(g, 0, 22, PAL[k], i)));
   }, { depth: cx0 + PY0w + 8 });
   // the water cooler at the end of the counter
+  FK = { kind: "cooler" };
   furn(cx1 + 4, PY0w + 3, cx1 + 12, PY0w + 11, 38, () => at(cx1 + 4 - 92, PY0w + 1, () => drawCooler(g)), { depth: cx1 + PY0w + 8 });
   // the oval table with its stools, as in the photo
   const tx = PX0w + 12, ty = PY0w + 34, tw = 66, td = 14;
   const mid = tx + tw / 2 + ty + td / 2;
+  FK = { kind: "ovaltable" };
   furn(tx, ty, tx + tw, ty + td, 22, () => {
     box(g, tx + 8, ty + 4, 0, tx + tw - 8, ty + td - 4, 20, { top: "#ffffff", left: "#f3f1ec", right: "#e6e3dc" }, .35);
     const pts = [];
@@ -338,6 +349,7 @@ function buildPantry() {
     poly(g, pts, "#b8784a", INK_LINE, .4);
     cylinder(g, tx + tw * .7, ty + td / 2, 21, 26, 1, "#9a9a9c", .3);
   }, { depth: mid });
+  FK = { kind: "stool" };
   for (let k = 0; k < 3; k++) [[tx + 13 + k * 20, ty - 6, -200], [tx + 13 + k * 20, ty + td + 6, 200]].forEach(([x, y, dd]) => furn(x - 3, y - 3, x + 3, y + 3, 14, () => stoolWhite(x, y), { depth: mid + dd + x * .01 }));
 }
 function stoolWhite(x, y) {
@@ -347,15 +359,19 @@ function stoolWhite(x, y) {
 // the north wing: a small pantry with a high table, and its own front desk
 function buildNorth() {
   const [x0, y0, x1, y1] = NPANTRY;
+  FK = { kind: "counter", col: "#e9b97a" };
   furn(x0 + 4, y0 + 1, x0 + 50, y0 + 11, 30, () => {
     box(g, x0 + 4, y0 + 1, 0, x0 + 50, y0 + 11, 22, { top: "#f6f2ea", left: "#e9b97a", right: "#d9a564" });
     for (let k = 0; k < 3; k++) cylinder(g, x0 + 8 + k * 3, y0 + 5, 22, 25, 1.2, "#ffffff", .3);
     box(g, x0 + 24, y0 + 2, 22, x0 + 32, y0 + 8, 32, { top: "#3a3a3c", left: "#2b2b2e", right: "#242428" }, .35);
   }, { depth: x0 + y0 + 6 });
   const hx = x0 + 62, hy = y0 + 26;
+  FK = { kind: "hightable" };
   furn(hx - 9, hy - 5, hx + 9, hy + 5, 22, () => { box(g, hx - 1, hy - 1, 0, hx + 1, hy + 1, 20, { top: "#3a3a3c", left: "#2b2b2e", right: "#2b2b2e" }, .3); box(g, hx - 9, hy - 5, 20, hx + 9, hy + 5, 21.5, { top: "#c98a5a", left: "#b67a4c", right: "#a56b40" }); });
+  FK = { kind: "stool" };
   [[hx - 6, hy - 9], [hx + 6, hy - 9], [hx - 6, hy + 9], [hx + 6, hy + 9]].forEach(([x, y]) => furn(x - 3, y - 3, x + 3, y + 3, 14, () => stoolWhite(x, y)));
   const [a, b, c, d] = NRECEPTION;
+  FK = { kind: "recdesk" };
   furn(a + 30, b + 30, a + 40, b + 62, 20, () => { box(g, a + 30, b + 30, 0, a + 40, b + 62, 18, { top: "#ffffff", left: "#e9e5dd", right: "#bfe3ef" }); box(g, a + 29, b + 29, 18, a + 41, b + 63, 19.5, { top: "#f3efe8", left: "#e9e5dd", right: "#e0dbd2" }); });
   christmasTree(a + 12, d - 14, .7);
 }
@@ -363,11 +379,11 @@ function buildNorth() {
 function buildDecor() {
   for (const [x, y] of PILLARS) addItem(x + y + 4, x - 5, y - 5, x + 5, y + 5, WH, () => pillar(x, y));
   // beanbags in the collab corners
-  [[930, 340, "#e0483e"], [955, 370, PAL.cobalt], [860, 150, PAL.yellow], [865, 185, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
+  [[930, 340, "#e0483e"], [955, 370, PAL.cobalt], [860, 150, PAL.yellow], [865, 185, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); FK = { kind: "beanbag", col }; furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
 }
 // plants dotted round, all in the agave style
 function buildPlants() {
   const spots = [[470, 330, "palm"], [586, 402, "snake"], [884, 300, "fern"], [982, 410, "agave"], [876, 612, "snake"], [682, 612, "palm"], [478, 708, "fern"], [958, 712, "agave"], [570, 102, "snake"], [850, 228, "pothos"], [552, 225, "fiddle"], [980, 100, "palm"]];
-  spots.forEach(([a, b, kind], i) => { const [x, y] = pw(a, b); if (!canPlace(x, y)) return; furn(x - 4, y - 4, x + 4, y + 4, 26, () => plant(g, x, y, 0, 1, kind, ["white", "mint", "pink", "yellow", "sky"][i % 5])); });
+  spots.forEach(([a, b, kind], i) => { const [x, y] = pw(a, b); if (!canPlace(x, y)) return; FK = { kind: "plant", plant: kind, pot: ["#ffffff", PAL.mint, PAL.coralLight, PAL.yellow, PAL.sky][i % 5] }; furn(x - 4, y - 4, x + 4, y + 4, 26, () => plant(g, x, y, 0, 1, kind, ["white", "mint", "pink", "yellow", "sky"][i % 5])); });
 }
 const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 26);
