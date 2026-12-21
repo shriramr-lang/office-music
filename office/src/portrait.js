@@ -93,12 +93,17 @@ function drawPortraitFace(c, m) {
   } else if (P.hair === "short" || P.hair === "pony" || P.hair === "long") {
     const line0 = P.hairline || 30, part = P.part === undefined ? -1 : P.part;   // part: -1 left, 1 right, 0 none
     c.beginPath(); c.moveTo(X(29.6), 46);
-    c.bezierCurveTo(X(27), 24, X(38), P.hair === "short" ? 11 : 13, 51, P.hair === "short" ? 11.5 : 13.5);
-    c.bezierCurveTo(X(65), 12, X(74), 24, X(70.4), 46);
+    const topY = (P.hair === "short" ? 11.5 : 13.5) + (P.flat || 0), rec = P.recede || 0, cy = Math.max(line0 - rec, topY + 7);
+    c.bezierCurveTo(X(27), 24, X(38), topY - .5, 51, topY);
+    c.bezierCurveTo(X(65), topY + .5, X(74), 24, X(70.4), 46);
     c.lineTo(X(68.5), 46); c.lineTo(X(68), 38);
-    c.bezierCurveTo(X(67), line0 + 1, X(60), line0 - 2, 50 + part * 6, line0 - 1.5);
-    c.bezierCurveTo(X(42), line0 - 1, X(34), line0 + 1, X(32), 38);
-    c.lineTo(X(31.5), 46); c.closePath(); fill(P.hairCol); ink(1);
+    c.quadraticCurveTo(X(67.5), line0 + 2, X(62), cy);
+    c.quadraticCurveTo(X(56), line0 - rec * .6, 50, line0);
+    c.quadraticCurveTo(X(44), line0 - rec * .6, X(38), cy);
+    c.quadraticCurveTo(X(32.5), line0 + 2, X(32), 38);
+    c.lineTo(X(31.5), 46); c.closePath();
+    if (P.thin) { c.globalAlpha = 1 - P.thin; fill(P.hairCol); c.globalAlpha = 1; } else fill(P.hairCol);
+    ink(1);
     // strands swept away from the parting, and grey through it for some
     c.save(); c.clip();
     c.strokeStyle = pShade(P.hairCol, 1.7); c.lineWidth = .5; c.globalAlpha = .22;
@@ -109,6 +114,8 @@ function drawPortraitFace(c, m) {
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * (X(70) - 50 - .3), 38); c.lineTo(50 + s * (X(70) - 50 - 2.6), 38); c.lineTo(50 + s * (X(70) - 50 - 2.2), 49); c.lineTo(50 + s * (X(70) - 50 - .3), 50); c.closePath(); fill(P.hairCol); }
     if (P.hair === "pony") E(50, 12, 6, 4.5, P.hairCol);
   } else if (P.hair === "curly") {
+    c.beginPath(); c.moveTo(X(29), 46); c.bezierCurveTo(X(26), 22, X(38), 12, 50, 12); c.bezierCurveTo(X(62), 12, X(74), 22, X(71), 46);
+    c.lineTo(X(68), 46); c.quadraticCurveTo(X(66), 28, 50, 29); c.quadraticCurveTo(X(34), 28, X(32), 46); c.closePath(); fill(P.hairCol);
     for (let i = 0; i < 20; i++) { const t = i / 19, x = X(29) + t * (X(71) - X(29)), y = 22 - Math.sin(t * Math.PI) * 9 + (r() - .5) * 3; E(x, y, 5 + r() * 2.4, 5 + r() * 2.4, P.hairCol); }
     for (let i = 0; i < 9; i++) { const t = i / 8, x = X(33) + t * (X(67) - X(33)), y = 28 - Math.sin(t * Math.PI) * 3 + r() * 2; E(x, y, 3.6 + r() * 1.5, 3.4 + r(), P.hairCol); }
     for (const s of [-1, 1]) for (let y = 30; y < 50; y += 5) E(50 + s * (X(71) - 50 + 1), y, 3.6 + r() * 1.5, 3.4, P.hairCol);
@@ -119,19 +126,30 @@ function drawPortraitFace(c, m) {
 
   // beard: a shape round the jaw that leaves the mouth clear, then grain and grey
   if (P.beard) {
-    const len = P.beard === "full" ? 75 : P.beard === "stubble" ? 69.5 : 72, top = P.beard === "goatee" ? 56 : 46.5;
+    // the beard hugs the jaw: its outer edge is the jawline pushed out a little, rounded at the chin
+    const ext = P.beard === "full" ? 2.6 : P.beard === "short" ? 1.2 : 0, o = ext * .35;
     const beardPath = () => {
       c.beginPath();
       if (P.beard === "goatee") { c.moveTo(42, 60); c.quadraticCurveTo(41.5, 70.5, 50, 71); c.quadraticCurveTo(58.5, 70.5, 58, 60); c.lineTo(56, 61); c.quadraticCurveTo(55, 66.5, 50, 66.6); c.quadraticCurveTo(45, 66.5, 44, 61); c.closePath(); return; }
-      c.moveTo(X(30.2), top - 4);
-      c.bezierCurveTo(X(30.5), 60, X(39), len, 50, len + .5);
-      c.bezierCurveTo(X(61), len, X(69.5), 60, X(69.8), top - 4);
-      c.lineTo(X(66.5), top - 3); c.bezierCurveTo(X(64), 53.5, X(59), 55, 56, 56.5);
-      c.lineTo(44, 56.5); c.bezierCurveTo(X(41), 55, X(36), 53.5, X(33.5), top - 3); c.closePath();
+      c.moveTo(X(30) - o, 42);
+      c.bezierCurveTo(X(30.4) - o, 56 + ext * .3, X(37.5) - o, 67.5 + ext, 50, 69.5 + ext);
+      c.bezierCurveTo(X(62.5) + o, 67.5 + ext, X(69.6) + o, 56 + ext * .3, X(70) + o, 42);
+      c.lineTo(X(67), 42);
+      c.bezierCurveTo(X(66.5), 50, X(62), 54, 57, 56.8);
+      c.lineTo(43, 56.8);
+      c.bezierCurveTo(X(38), 54, X(33.5), 50, X(33), 42); c.closePath();
     };
-    c.save(); headPath(); c.rect(0, 62, 100, 20); c.clip();
-    if (P.beard === "stubble") { c.globalAlpha = .28; beardPath(); fill(P.beardCol); c.globalAlpha = 1; beardPath(); c.clip(); grain(P.beardCol, 110, 28, 42, 72, 72, .9, .4, .35); }
-    else { c.globalAlpha = P.beard === "short" ? .82 : 1; beardPath(); fill(P.beardCol); c.globalAlpha = 1; beardPath(); c.clip(); grain(pShade(P.beardCol, 1.9), 45, 28, 42, 72, 76, 1.6, .5, .2); if (P.beardGrey) grain(P.beardGrey, 120, 28, 54, 72, 76, 1.4, .6, .6); }
+    c.save();
+    if (P.beard === "stubble") { headPath(); c.clip(); c.globalAlpha = .3; beardPath(); fill(P.beardCol); c.globalAlpha = 1; beardPath(); c.clip(); grain(P.beardCol, 90, 28, 42, 72, 72, .8, .35, .3); }
+    else {
+      beardPath(); fill(P.beardCol);
+      // a soft lighter sheen down the cheek, a few strands, and grey where there is grey
+      beardPath(); c.clip();
+      c.strokeStyle = pShade(P.beardCol, 2.2); c.lineWidth = .4; c.globalAlpha = .18;
+      for (let i = 0; i < 18; i++) { const x = X(33) + r() * (X(67) - X(33)), y = 58 + r() * 12; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + (x < 50 ? 1 : -1) * .8, y + 1.8, x + (50 - x) * .08, y + 3); c.stroke(); }
+      c.globalAlpha = 1;
+      if (P.beardGrey) grain(P.beardGrey, 90, 30, 54, 70, 74, 1.2, .5, .55);
+    }
     c.restore();
     // moustache
     if (P.beard !== "stubble") {
