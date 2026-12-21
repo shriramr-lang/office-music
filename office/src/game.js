@@ -31,13 +31,32 @@ const lines = p => p.greeter ? [
 // the leaders sit with their teams; the CEO and People Success are in their cabins
 // leaders' faces, from the photos they shared: skin, hair, beard, glasses and what they wear
 const LEADER_LOOK = {
-  Shreyas: { skin: "#c98f5e", hair: "#1f1b19", hairStyle: "bald", beard: "full", brows: true, top: "#232326" },
-  Abhishek: { skin: "#d9a273", hair: "#1a1716", hairStyle: "short", glasses: { col: "#141212" }, beard: "stubble", brows: true, top: "#243150" },
-  Saurabh: { skin: "#d09a6c", hair: "#1f1b19", hairStyle: "short", beard: "full", brows: true, top: "#cfe0f4" },
-  Debankur: { skin: "#c98f62", hair: "#2a2522", hairStyle: "bald", beard: "full", beardCol: "#7a7470", glasses: { col: "#9a9a9e" }, brows: true, top: "#dfe5ec" },
-  Priya: { skin: "#b97f55", hair: "#2a1c14", hairStyle: "curly", top: "#2c3a5c" },
-  Atul: { skin: "#c48a5c", hair: "#1f1b19", hairStyle: "short", glasses: { col: "#141212" }, beard: "scruff", brows: true, top: "#f6f6f4" },
-  Avik: { skin: "#e0aa7c", hair: "#4a4644", hairStyle: "short", top: "#f4f4f2" },
+  Shreyas: { skin: "#c98f5e", hair: "#1f1b19", hairStyle: "bald", beard: "full", brows: true, top: "#232326",
+    portrait: { bg: "#ead0e6", face: 1.06, wear: "tee", smile: "teeth", beardCol: "#1c1816" } },
+  Abhishek: { skin: "#d9a273", hair: "#1a1716", hairStyle: "short", glasses: { col: "#141212" }, beard: "stubble", brows: true, top: "#243150",
+    portrait: { bg: "#f0d2e4", face: .98, wear: "blazer", inner: "#f4f4f2", smile: "teeth", hairline: 29, part: -1, beard: "stubble", beardCol: "#1a1412" } },
+  Saurabh: { skin: "#d09a6c", hair: "#1f1b19", hairStyle: "short", beard: "full", brows: true, top: "#cfe0f4",
+    portrait: { bg: "#74345f", bgDots: "#3e1430", face: 1, wear: "shirt", smile: "teeth", hairline: 27, part: 1, beard: "short" } },
+  Avik: { skin: "#e0aa7c", hair: "#4a4644", hairStyle: "short", top: "#f4f4f2",
+    portrait: { bg: "#efd5e2", face: 1.08, wear: "shirt", smile: "soft", hairCol: "#3a3634", grey: "#9a9692", hairline: 29, part: -1 } },
+  Debankur: { skin: "#c98f62", hair: "#2a2522", hairStyle: "bald", beard: "full", beardCol: "#7a7470", glasses: { col: "#9a9a9e" }, brows: true, top: "#dfe5ec",
+    portrait: { bg: "#74345f", bgDots: "#3e1430", face: 1.02, wear: "shirt", smile: "closed", beard: "short", beardCol: "#3a3430", beardGrey: "#c9c4be", glasses: { col: "#8a8a90", rim: "thin" }, browCol: "#2a2522" } },
+  Priya: { skin: "#b97f55", hair: "#2a1c14", hairStyle: "curly", top: "#2c3a5c",
+    portrait: { bg: "#f26b5b", face: 1, wear: "tee", smile: "teeth", ends: "#7a4a2a", earrings: "#1f9e9a", pattern: "#c9b79a", brows: "thin" } },
+  Atul: { skin: "#c48a5c", hair: "#1f1b19", hairStyle: "short", glasses: { col: "#141212" }, beard: "scruff", brows: true, top: "#f6f6f4",
+    portrait: { bg: "#ecd3ea", face: 1.02, wear: "polo", smile: "teeth", hairline: 28, part: -1, beard: "full" } },
+  Akshay: { skin: "#c9905f", hair: "#1f1b19", hairStyle: "short", glasses: { col: "#141212" }, beard: "scruff", brows: true, top: "#f2f2f0",
+    portrait: { bg: "#6a4a3a", face: 1.02, wear: "tee", smile: "teeth", hairline: 24, part: 0, beard: "short" } },
+  Chaitaanya: { skin: "#c48a5c", hair: "#1f1b19", hairStyle: "short", beard: "full", brows: true, top: "#1f1f22",
+    portrait: { bg: "#c9c9c9", face: 1.08, wear: "tee", smile: "teeth", hairline: 28, part: 1, beard: "short" } },
+  Arun: { skin: "#b9805a", hair: "#1f1b19", hairStyle: "short", beard: "goatee", brows: true, top: "#2a3344",
+    portrait: { bg: "#9fbf8a", face: 1.04, wear: "blazer", tie: "#8a1f2c", smile: "teeth", hairline: 27, part: -1 } },
+  Prayat: { skin: "#c48a5c", hair: "#1a1716", hairStyle: "short", beard: "full", brows: true, top: "#22305a",
+    portrait: { bg: "#6fa8dc", bgDots: "#3f78b0", face: 1.04, wear: "blazer", collar: true, smile: "closed", hairline: 26, part: 0, beard: "full" } },
+  Sarthak: { skin: "#c48a5c", hair: "#1a1716", hairStyle: "messy", beard: "scruff", brows: true, top: "#5568a8",
+    portrait: { bg: "#8cc152", bgDots: "#5f9a2e", face: .98, wear: "polo", smile: "closed", hair: "short", hairline: 32, part: 1, beard: "short" } },
+  Aditya: { skin: "#c98f62", hair: "#151313", hairStyle: "short", glasses: { col: "#b0aca6" }, beard: "stubble", brows: true, top: "#1d2742",
+    portrait: { bg: "#bcd9e0", face: 1.14, wear: "polo", smile: "teeth", hairline: 27, part: 0, beard: "stubble", glasses: { col: "#a8a49e", rim: "thin" } } },
 };
 const MALE_HAIR = ["short", "messy", "spiky", "short", "bald"];
 const PEOPLE = [
@@ -52,7 +71,7 @@ const NPCS = PEOPLE.map((p, i) => {
   m.look = { ...lookFor(m) };
   if (p.leader) {
     const r = rng(m.seed + 3);
-    if (LEADER_LOOK[first]) Object.assign(m.look, LEADER_LOOK[first]);
+    if (LEADER_LOOK[first]) { const { portrait, ...look } = LEADER_LOOK[first]; Object.assign(m.look, look); m.portrait = portrait; }
     // until there are photos or sketches, everyone gets the same neutral skin and dark hair
     else if (p.he) Object.assign(m.look, { skin: "#e3ad7f", hair: "#1f1b19", hairStyle: pick(MALE_HAIR.filter(h => h !== "bald"), r) });
     else Object.assign(m.look, { skin: "#e3ad7f", hairStyle: "straight", hair: "#1f1b19" });
@@ -362,12 +381,9 @@ $("dlgClose").onclick = e => { e.stopPropagation(); closeDlg(); };
 $("dlg").addEventListener("click", e => { if (e.target.closest("button")) return; if (!dlg.choosing) dlgNext(); });
 // the speaker's face, drawn small at the side of the box
 function drawPortrait(m) {
-  const pc = $("dlgFace"), c = pc.getContext("2d"), s = pc.width / 34;
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, pc.width, pc.height); c.setTransform(s, 0, 0, s, 0, 0);
-  const look = lookFor(m), H = { hx: 17, hy: 15, r: 9, d: 1, front: true, mouth: "smile" };
-  c.fillStyle = look.top; c.beginPath(); c.ellipse(17, 36, 13, 10, 0, 0, 7); c.fill();
-  HEADS.behind(c, look, H); HEADS.over(c, look, H); HEADS.head(c, look, H); HEADS.front(c, look, H);
-  if (look.hat) festiveHat(c, look.hat, H);
+  const pc = $("dlgFace"), c = pc.getContext("2d"), s = pc.width / 100;
+  c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 100, 100);
+  drawPortraitFace(c, m);
 }
 
 /* ---------- Drawing each frame ---------- */
