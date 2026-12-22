@@ -44,11 +44,11 @@ const QUESTS = [
       { thing: "copier", task: () => "Pick up the agreement from the copier", take: "Partner agreement", got: "Still warm from the printer." },
       { who: "Aditya", task: () => "Bring the agreement to Aditya", need: "Partner agreement", say: ["That's the one. Thank you!", "One more insurer and claims move even faster. Here, a partnerships pin for your trouble."] },
     ] },
-  { id: "poster", giver: "Saurabh", title: "A poster for Engineering", reward: "Builder's Residency sticker",
-    offer: ["Yes, actually! Small thing.", "Priya has the new Builder's Residency poster, and I'd love it up here in Engineering, Product & Design. Could you ask her for it? She's in the HR cabin."],
+  { id: "soeb", giver: "Saurabh", title: "A copy of SOEB", reward: "Plum laptop sticker",
+    offer: ["Yes, actually! Small thing.", "I want to show the team a chart from SOEB, our big report this year. There's a copy in the library in the deep work space. Could you grab it for me?"],
     steps: [
-      { who: "Priya", task: () => "Ask Priya for the Builder's Residency poster", say: ["The poster? Saurabh's been asking all week.", "Here you go. We're looking for people who can both think and build. Tell him to put it somewhere people will actually see it!"], take: "Residency poster" },
-      { who: "Saurabh", task: () => "Bring the poster to Saurabh", need: "Residency poster", say: ["Brilliant, thank you!", "That's going right next to Ashish's desk. Have a sticker!"] },
+      { thing: "library", task: () => "Borrow SOEB from the library in the deep work space", take: "SOEB 2026 report", got: "The Standard of Employee Benefits 2026-27, a little dog-eared." },
+      { who: "Saurabh", task: () => "Bring SOEB to Saurabh", need: "SOEB 2026 report", say: ["That's the one, thank you!", "Have you read the bit about the wall of Fudai? Ask Shreyas about it sometime. Here, have a sticker!"] },
     ] },
   { id: "welcome", giver: "Priya", title: "A welcome kit", reward: "Plum hoodie",
     offer: ["Oh, could you? Someone new joins tomorrow and I want their desk ready.", "There's a welcome kit waiting at reception. Would you bring it to me?"],
@@ -57,8 +57,8 @@ const QUESTS = [
       { who: "Priya", task: () => "Bring the welcome kit to Priya", need: "Welcome kit", say: ["That's it, thank you!", "First days matter so much. Here, we had a spare hoodie. Happy holidays!"] },
     ] },
 ];
-const ITEM_ICON = { "Customer logo pack": "🗂️", "Claim file": "📁", "Coffee": "☕", "CP's sign-off": "✍️", "Sarthak's sign-off": "✍️", "Partner agreement": "📄", "Residency poster": "🖼️", "Welcome kit": "🎁",
-  "Plum Office pass": "🎫", "Thank-you note from Avik": "💌", "Claims Buddy badge": "🏅", "Plum mug": "☕", "Honorary sales badge": "🏅", "Partnerships pin": "📌", "Builder's Residency sticker": "✨", "Plum hoodie": "🧥", "Speedy runner badge": "⚡" };
+const ITEM_ICON = { "Customer logo pack": "🗂️", "Claim file": "📁", "Coffee": "☕", "CP's sign-off": "✍️", "Sarthak's sign-off": "✍️", "Partner agreement": "📄", "SOEB 2026 report": "📘", "Welcome kit": "🎁",
+  "Plum Office pass": "🎫", "Thank-you note from Avik": "💌", "Claims Buddy badge": "🏅", "Plum mug": "☕", "Honorary sales badge": "🏅", "Partnerships pin": "📌", "Plum laptop sticker": "✨", "Plum hoodie": "🧥", "Speedy runner badge": "⚡" };
 
 /* ---------- What you've done so far ---------- */
 const QS = { met: new Set(), bag: [], q: {}, track: "main" };
@@ -106,8 +106,20 @@ const THINGS = (() => {
   if (cop) L.push({ id: "copier", name: "Copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
   const rec = FURNITURE.find(f => f.kind === "recdesk");
   if (rec) L.push({ id: "reception", name: "Reception desk", pos: [(rec.x0 + rec.x1) / 2, (rec.y0 + rec.y1) / 2, 21], stand: [rec.x1 + 14, (rec.y0 + rec.y1) / 2], idle: "Reception. A bowl of sweets, a visitors' book and a lot of holiday cards." });
+  // the library shelf in the deep work space: opened as an Easter egg, so it isn't a target of its own
+  L.push({ id: "library", name: "Library", hidden: true, pos: [(SHELF[0] + SHELF[2]) / 2, (SHELF[1] + SHELF[3]) / 2, 20], stand: [SHELF[0] - 10, (SHELF[1] + SHELF[3]) / 2], idle: "" });
   return L;
 })();
+// browsing the library shelf picks up whatever a quest wants from it
+function libraryVisit() {
+  for (const q of QUESTS) {
+    const s = curStep(q);
+    if (!stepWants(s, null, "library")) continue;
+    toast(`${ITEM_ICON[s.take] || "•"} ${s.got || ""} Got: ${s.take}`);
+    advance(q, false, true);
+    return;
+  }
+}
 
 /* ---------- Talking: what the quests add to a conversation ---------- */
 // lines to say first, and what happens when they've been said

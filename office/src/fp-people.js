@@ -14,6 +14,32 @@ const CYL = (rt, rb, n = 8, open = false, ts = 0, tl = Math.PI * 2) => geoOf(`c$
 const BOX = geoOf("box", () => new T3.BoxGeometry(1, 1, 1));
 const CONE = n => geoOf("cone" + n, () => new T3.ConeGeometry(1, 1, n));
 const TOR = (tube, rs, ts, arc = Math.PI * 2) => geoOf(`t${tube},${rs},${ts},${arc.toFixed(3)}`, () => new T3.TorusGeometry(1, tube, rs, ts, arc));
+// hair as a shell over a unit head, whose edge follows a hairline instead of a straight band:
+// up on the forehead, down at the temples, low at the nape (each the height on the unit sphere)
+const HAIRCUT = (front, temple, back) => geoOf(`hc${front.toFixed(2)},${temple.toFixed(2)},${back.toFixed(2)}`, () => {
+  const W = 28, H = 7, pos = [];
+  const edge = phi => {
+    const c = Math.cos(phi - Math.PI / 2);   // 1 at the front, 0 at the sides, -1 at the back
+    const y = c > 0 ? temple + (front - temple) * Math.pow(c, 1.6) : temple + (back - temple) * Math.pow(-c, .9);
+    return Math.acos(Math.max(-.97, Math.min(.99, y)));
+  };
+  const pt = (phi, j) => { const th = edge(phi) * j / H; return [-Math.cos(phi) * Math.sin(th), Math.cos(th), Math.sin(phi) * Math.sin(th)]; };
+  for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) {
+    const a = i / W * Math.PI * 2, b = (i + 1) / W * Math.PI * 2;
+    const p00 = pt(a, j), p10 = pt(b, j), p01 = pt(a, j + 1), p11 = pt(b, j + 1);
+    for (const t of [[p00, p01, p11], [p00, p11, p10]]) {
+      // wind each triangle to face outwards
+      const [A, B, C] = t, u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const out = n[0] * (A[0] + B[0] + C[0]) + n[1] * (A[1] + B[1] + C[1]) + n[2] * (A[2] + B[2] + C[2]) >= 0;
+      for (const q of out ? [A, B, C] : [A, C, B]) pos.push(...q);
+    }
+  }
+  const g = new T3.BufferGeometry();
+  g.setAttribute("position", new T3.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new T3.Float32BufferAttribute(pos.slice(), 3));
+  return g;
+});
 const _q = new T3.Quaternion(), _e = new T3.Euler(), _s = new T3.Vector3(), _p = new T3.Vector3(), _nm = new T3.Matrix3(), _tv = new T3.Vector3();
 // a placement: where, how big on each axis, and turned how (x, y, z)
 function TR(x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) {
@@ -50,6 +76,7 @@ function buildFigure(look, o = {}) {
   let hair = look.hair || "#1f1b19";
   if (pt.grey) hair = mixHex(pt.hairCol || hair, pt.grey, .45);
   if (pt.thin) hair = mixHex(hair, skin, pt.thin);
+  hair = mixHex(hair, "#7a6658", .14);
   const tw = fem ? 4.5 : 5.1, tb = fem ? 4.2 : 4.5, sx = tw + .9;
   // legs and shoes
   for (const s of [-1, 1]) {
@@ -132,7 +159,7 @@ function buildFigure(look, o = {}) {
   if (hs === "bald") {
     h(SPH(12, 3, Math.PI * .9, Math.PI * 1.2, Math.PI * .42, Math.PI * .16), hair, 0, 0, 0, R * 1.03);
   } else if (["straight", "wavy", "curlyLong", "pony", "sidePony"].includes(hs) || (hs === "curly" && fem)) {
-    cap(.12, 1.08, .52); back(.75);
+    h(HAIRCUT(.5, -.05, -.62), hair, 0, .1, -.1, R * 1.06, R * 1.08, R * 1.06); back(.75);
     if (hs === "pony") { h(SPH(8, 6), hair, 0, 1.4, -5.6, 1.9); h(SPH(8, 6), hair, 0, -2.6, -6.4, 1.6, 2.6, 1.5); }
     else if (hs === "sidePony") { h(SPH(8, 6), hair, 4.6, -.5, -2.6, 1.8); h(SPH(8, 6), hair, 5.4, -4.2, -2.4, 1.5, 2.6, 1.5); }
     else if (hs === "curly" || hs === "curlyLong") {
@@ -149,10 +176,12 @@ function buildFigure(look, o = {}) {
     }
   } else {
     // short cuts: a cap and the back; a quiff, a fringe, spikes or curls on top
-    const tight = cut === "crop" || cut === "fade" ? 1.045 : 1.07;
-    cap(.3 + recede, tight); back(.66);
-    if (hs === "messy" || cut === "messy" || cut === "swept") { const lean = pt.lean || 1; for (const [x, y, z] of [[-2.2, 4.6, 2], [0, 5.1, 1.4], [2.2, 4.5, 2.2], [1, 5.2, -.8], [-1.4, 5, -1.2]]) h(SPH(8, 5), hair, x + lean * .5, y, z, 2.2, 1.1, 2); }
-    if (cut === "quiff" || pt.lift) h(SPH(10, 6), hair, (pt.lean || 0) * .6, 4.9 + (pt.lift || 3) * .12, 2.4, 3.2, 1.6, 2.4, -.3);
+    // a shell that follows the hairline, a little fuller on top, and sideburns in front of the ears
+    const tight = cut === "crop" || cut === "fade" ? 1.02 : 1.035;
+    h(HAIRCUT(Math.min(.86, .58 + recede * 1.2), .26, -.5), hair, 0, 0, -.05, R * tight, R * tight * 1.05, R * tight);
+    for (const s of [-1, 1]) h(BOX, hair, s * 4.86, .2, 1.25, .45, 2.1, 1.1, 0, s * .25, 0);
+    if (hs === "messy" || cut === "messy" || cut === "swept") { const lean = pt.lean || 1; for (const [x, y, z] of [[-2.2, 4.3, 2], [0, 4.8, 1.4], [2.2, 4.2, 2.2], [1, 4.9, -.8], [-1.4, 4.7, -1.2]]) h(SPH(8, 5), hair, x + lean * .5, y, z, 1.9, .9, 1.8); }
+    if (cut === "quiff" || pt.lift) h(SPH(10, 6), hair, (pt.lean || 0) * .6, 4.4 + (pt.lift || 3) * .1, 2.6, 2.8, 1.2, 2.1, -.35);
     if (cut === "fringe") h(BOX, hair, 0, 3.6, 4.3, 6.4, 1.6, 1.6, -.5);
     if (hs === "spiky" || pt.spiky) for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, rr = k % 2 ? 2.6 : 1.2; h(CONE(5), hair, Math.cos(a) * rr, 5.6, Math.sin(a) * rr + .6, 1.1, 2.6, 1.1, Math.sin(a) * .5 - .25, 0, -Math.cos(a) * .5); }
     if (hs === "curly") for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.6, 4.2 + (k % 2) * .4, Math.sin(a) * 3.6 - .3, 1.7); }

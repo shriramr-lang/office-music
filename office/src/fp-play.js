@@ -201,7 +201,7 @@ const personTarget = m => ({ kind: "npc", m, pos: () => [m.x, m.y, m.seated ? 31
 const TARGETS = [
   ...NPCS.map(personTarget), ...CROWD.map(personTarget),
   ...EGGS.map(e => ({ kind: "egg", e, pos: () => e.pos, label: e.hint, use: () => useEgg(e), stand: () => e.stand })),
-  ...THINGS.map(th => ({ kind: "thing", th, pos: () => th.pos, label: th.name, use: () => useThing(th), stand: () => th.stand })),
+  ...THINGS.filter(th => !th.hidden).map(th => ({ kind: "thing", th, pos: () => th.pos, label: th.name, use: () => useThing(th), stand: () => th.stand })),
 ];
 // how far you can talk to someone from: across a desk or two, as long as nothing's in the way
 const TALK_NEAR = 60, TALK_FAR = 110;
