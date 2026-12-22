@@ -51,7 +51,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 168px; height: 140px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
 .mini canvas { width: 100%; height: 100%; display: block; }
 .mini span { position: absolute; left: 6px; bottom: 4px; font: 400 10px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: #6b6b6e; pointer-events: none; }
-.prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
+.prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
 .prompt kbd { font: 400 11px/1 var(--font-label); padding: 2px 5px; background: #fff; color: #2b2b2d; }
 .prompt::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #2b2b2d; }
 @media (hover: none) { .prompt kbd { display: none; } }
@@ -107,6 +107,33 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
   .where { display: none; }
   .byline { display: none; }
 }
+
+/* quests: the tracker under the top bar, the log and the bag in the menu */
+.chip.bag { cursor: pointer; }
+.quest { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); display: grid; gap: 2px; max-width: min(300px, calc(100vw - 180px)); padding: 9px 13px 10px; text-align: left; cursor: pointer; font: 400 13px/1.3 var(--font-label); border-width: 3px; }
+.quest[hidden] { display: none; }
+.quest .qk { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.quest .qk::before { content: "★ "; color: #e2a23b; }
+.quest strong { font: 400 15px/1.2 var(--font-display); font-weight: 400 !important; }
+.quest #questTask { color: #4a4a4e; }
+.quest .timer { justify-self: start; margin-top: 4px; padding: 2px 7px; background: #2b2b2d; color: #fff; font-variant-numeric: tabular-nums; }
+.quest .timer.late { background: #d6545a; }
+.quest .timer[hidden] { display: none; }
+.dlg .choices > .quest { color: #9a6a10; }
+.dlg .choices > .quest::after { content: "★"; color: #e2a23b; margin-left: 4px; }
+.menu .qlog { display: grid; gap: 8px; }
+.menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.menu .qlog ol, .menu .qlog ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.menu .qlog li { display: grid; gap: 2px; font-size: 14px; }
+.menu .qlog li b { font-weight: 400 !important; }
+.menu .qlog li span { font-size: 13px; color: #6b6b6e; }
+.menu .qlog li.on button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid #3a3a3c; background: #fffbe9; color: #2b2b2d; font: inherit; cursor: pointer; }
+.menu .qlog li.open { color: #6b6b6e; }
+.menu .qlog li.done b::after { content: " ✓"; color: #2f7f57; }
+.menu .bagl li { display: flex; gap: 8px; align-items: center; }
+.menu .bagl li.none { color: #6b6b6e; font-size: 13px; }
+.joy.run { border-color: #d6545a; background: rgba(238,111,106,.25); }
+@media (max-width: 640px) { .hud .lbl { display: none; } .hud .chip { padding: 0 10px; } .quest { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); max-width: calc(100vw - 160px); padding: 7px 10px; } .quest strong { font-size: 14px; } }
 .touch-only { display: none; }
 .key-only { display: contents; }
 @media (hover: none) { .touch-only { display: contents; } .key-only { display: none; } }
@@ -120,9 +147,12 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 <a class="byline" href="https://www.plumhq.com/" target="_blank" rel="noopener" aria-label="By Plum"><span>by</span><img class="logo-img" src="/*LOGO*/" alt="Plum"></a>
 <div class="hud">
   <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
-  <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg>Easter eggs <b id="eggCount">0/10</b></span>
+  <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg><span class="lbl">Easter eggs</span> <b id="eggCount">0/10</b></span>
   <span class="chip where" id="where">Reception</span>
+  <button class="chip bag" id="bagBtn" type="button" title="Your bag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10l-1 9H4z" fill="#e2a23b" stroke="#2b2b2d" stroke-width="1"/><path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="#2b2b2d" stroke-width="1.2"/></svg><span class="lbl">Bag</span> <b id="bagCount">0</b></button>
 </div>
+<button class="quest pk" id="quest" type="button" hidden><span class="qk">Quest</span><strong id="questTitle"></strong><span id="questTask"></span><span class="timer" id="questTimer" hidden></span>
+</button>
 <div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map</span></div>
 <div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
 <div class="hint" id="hint" hidden></div>
@@ -146,15 +176,15 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>There are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <p>Some of the leaders could use a hand, too: look for a star over their heads and ask. And there are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
     <div class="keys">
-      <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn)</span>
+      <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
       <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
-      <kbd>Space</kbd><span>Talk to someone, or look at something. In a conversation, pick with the arrow keys and Space</span></span>
-      <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk</span>
+      <kbd>Space</kbd><span>Talk to whoever you're looking at, from across the room. Or click them. In a conversation, pick with the arrow keys and Space</span></span>
+      <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk. Push it all the way to run</span>
       <kbd>Drag</kbd><span>Drag anywhere else to look around</span>
       <kbd>Tap</kbd><span>Tap someone to talk, something to look at it, or the floor to walk there</span></span>
-      <kbd>Menu</kbd><span>Jump straight to any area or leader, or tap the map in the corner to walk there</span>
+      <kbd>Menu</kbd><span>Your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -166,6 +196,8 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
       <h1 class="wordmark" aria-label="Plum Office"><img class="menu-logo logo-src" alt=""><em>Office</em></h1>
       <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
     </div>
+    <section class="qlog" id="questLog" aria-label="Quests"><h3>Quests</h3><ol id="questList"></ol></section>
+    <section class="qlog" id="bagSec" aria-label="Your bag"><h3>Your bag</h3><ul class="bagl" id="bagList"></ul></section>
     <nav class="travel" aria-label="Meet the leaders"><h3>Meet the leaders</h3><div class="tlist" id="leadList"></div></nav>
     <nav class="travel" aria-label="Go to a place"><h3>Go to</h3><div class="tlist" id="travel"></div></nav>
     <div class="links"><h3>Visit plumhq.com</h3><div>
@@ -176,11 +208,11 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
     <div class="transport">
       <button class="btn" id="helpBtn" type="button">How to play</button>
-      <button class="btn" id="resetBtn" type="button">Reset Easter eggs</button>
+      <button class="btn" id="resetBtn" type="button">Start over</button>
     </div>
   </header>
   <footer class="foot">
-    <span class="keys"><kbd>WASD</kbd> walk · <kbd>←</kbd> <kbd>→</kbd> turn · drag to look · <kbd>Space</kbd> talk or look · <kbd>Esc</kbd> close</span>
+    <span class="keys"><kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>←</kbd> <kbd>→</kbd> turn · drag to look · <kbd>Space</kbd> talk or look · <kbd>Esc</kbd> close</span>
   </footer>
 </aside>
 <div class="fade" id="fade" hidden></div>

@@ -2,7 +2,7 @@
    The same floor plan, rooms, desks and furniture as before, now as solid geometry you walk through.
    World units stay as they were: x along the plan, y down it, z up. In three.js that is (x, z, y). */
 const T3 = THREE;
-const EYE = 33, CEIL = WH;
+const EYE = 33, CEIL = 68;   // a higher ceiling than the plan's walls, so it feels open
 const view3 = $("view");
 const renderer = new T3.WebGLRenderer({ canvas: view3, antialias: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -10,10 +10,10 @@ renderer.useLegacyLights = true;   // plain, bright lighting; the drawing does t
 const scene3 = new T3.Scene();
 const SKY = "#f1ede6";
 scene3.background = new T3.Color(SKY);
-scene3.fog = new T3.Fog(SKY, 240, 640);
+scene3.fog = new T3.Fog(SKY, 340, 950);
 const camera = new T3.PerspectiveCamera(70, 1, .8, 1800);
-scene3.add(new T3.HemisphereLight("#ffffff", "#d9cfc2", .95));
-const sun = new T3.DirectionalLight("#fff6e8", .55); sun.position.set(.6, 1, .35); scene3.add(sun);
+scene3.add(new T3.HemisphereLight("#fffaf0", "#e6d8c6", 1.02));
+const sun = new T3.DirectionalLight("#fff1dc", .6); sun.position.set(.6, 1, .35); scene3.add(sun);
 const V = (x, y, z = 0) => new T3.Vector3(x, z, y);
 
 /* A builder: every still thing goes into one mesh (vertex coloured) plus one set of ink lines, so the
@@ -108,13 +108,14 @@ const signAspect = t => t.image.width / t.image.height;
 
 /* ---------- The floor, ceiling and outer walls ---------- */
 const CARPET3 = "#e4e0d8", MARBLE3 = "#f4ede0", ROOMFLOOR = "#e2e5e6", CONCRETE3 = "#c8c4bc", WALL3 = "#fbfaf7", INK3 = "#3a3a3c";
-const mixHex = (a, b, t) => { const A = colOf(a).clone().convertLinearToSRGB(), Bc = colOf(b).clone().convertLinearToSRGB(); return "#" + A.lerp(Bc, t).getHexString(); };
+// mix two colours as written (sRGB), t of the way from a to b
+const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return "#" + [16, 8, 0].map(k => Math.round((A >> k & 255) * (1 - t) + (B >> k & 255) * t).toString(16).padStart(2, "0")).join(""); };
 function floorPoly(pts, z, col, B = LIT, down = false) {
   const tris = T3.ShapeUtils.triangulateShape(pts.map(([x, y]) => new T3.Vector2(x, y)), []);
   for (const [a, b, c] of tris) tri(B, [...pts[a], z], [...pts[b], z], [...pts[c], z], col, [0, 0, down ? -1 : 1]);
 }
 function buildShell() {
-  for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f6f4ef", LIT, true); }
+  for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f3efe7", FLAT, true); }
   // each team's area: a tint of its colour on the carpet, edged with tape
   for (const z of ZONES) {
     const tint = mixHex(CARPET3, z.col, .16), tape = mixHex(CARPET3, z.col, .6);
@@ -145,13 +146,13 @@ function buildShell() {
     wallRun(a, b, nx, ny, windows);
   }
 }
-const WIN_Z = [12, 46];
+const WIN_Z = [8, 58];
 function wallRun(a, b, nx, ny, windows) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, t = 3;
   const P = (s, z, off = 0) => [a[0] + ux * s - nx * off, a[1] + uy * s - ny * off, z];
   const face = (s0, s1, z0, z1, col = WALL3) => quad(LIT, P(s0, z0), P(s1, z0), P(s1, z1), P(s0, z1), col, [nx, ny, 0]);
   const opens = [];
-  if (windows) for (let s = 10; s + 30 < L - 6; s += 44) opens.push([s, s + 30]);
+  if (windows) for (let s = 8; s + 36 < L - 6; s += 43) opens.push([s, s + 36]);
   let s = 0;
   for (const [o0, o1] of opens) { face(s, o0, 0, CEIL); face(o0, o1, 0, WIN_Z[0]); face(o0, o1, WIN_Z[1], CEIL); s = o1; }
   face(s, L, 0, CEIL);
@@ -178,7 +179,7 @@ function wallRun(a, b, nx, ny, windows) {
 const GLASS = [], BULB_PTS = [];
 
 /* ---------- Meeting rooms: white partitions, glass above, concrete posts and a door ---------- */
-const PART_LO = 20, PART_HI = 44;
+const PART_LO = 9, PART_HI = 52;
 function partition(axis, at, from, to, door, inside) {
   // axis "y": a wall along x at y = at; "x": along y at x = at. door: [d0, d1] gap along the wall.
   const segs = []; let s = from;
@@ -198,12 +199,14 @@ function partition(axis, at, from, to, door, inside) {
   B(from, to, PART_HI, CEIL, WALL3, { ink: false });
   if (door) for (const d of door) B(d - .5, d + .5, 0, PART_HI, "#2b2b2e", { ink: false });
 }
+const ACCENTS = ["#f3d9d4", "#e6e0f1", "#f5e6c6", "#d7eadd", "#f6dfe8"];
 function post3(x, y, h = CEIL) { box3(x - 1.6, y - 1.6, 0, x + 1.6, y + 1.6, h, CONCRETE3); }
 function buildRoom(r) {
   const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.kind === "solid") {
-    box3(r.x0, r.y0, 0, r.x1, r.y1, CEIL, "#efece6", { top: "#efece6" });
-    const t = signTex(r.name.toUpperCase(), { size: 30, fg: "#6b6b6e", bg: "#efece6" }), h = 3.4;
+    const acc = ACCENTS[ROOMS.indexOf(r) % ACCENTS.length];
+    box3(r.x0, r.y0, 0, r.x1, r.y1, CEIL, acc, { top: acc });
+    const t = signTex(r.name.toUpperCase(), { size: 30, fg: "#5a5a5e", bg: acc }), h = 3.4;
     panel(t, cx, r.y1 + .15, 30, h * signAspect(t), h, "S"); panel(t, r.x1 + .15, cy, 30, h * signAspect(t), h, "E"); panel(t, r.x0 - .15, cy, 30, h * signAspect(t), h, "W");
     return;
   }
@@ -215,7 +218,7 @@ function buildRoom(r) {
   for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]) post3(x, y);
   // the room's name by the door, on the outside
   const t = signTex(r.name, { size: 30, fg: "#2b2b2d", bg: "#ffffff" }), h = 2.6, w = h * signAspect(t);
-  const off = 1.2, zz = PART_LO + 4;
+  const off = 1.2, zz = 30;
   if (d.side === "N") panel(t, Math.min(r.x1 - w / 2 - 2, d.x1 + w / 2 + 1), r.y0 - off, zz, w, h, "N");
   if (d.side === "S") panel(t, Math.min(r.x1 - w / 2 - 2, d.x1 + w / 2 + 1), r.y1 + off, zz, w, h, "S");
   if (d.side === "W") panel(t, r.x0 - off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "W");
@@ -479,6 +482,7 @@ function fallSnow(dt) {
   p.needsUpdate = true;
 }
 
+
 /* ---------- Put it all together ---------- */
 function buildOffice() {
   buildShell();
@@ -487,6 +491,7 @@ function buildOffice() {
   buildFurniture();
   buildWallThings();
   buildSigns();
+  buildDecor3();
   buildOutside();
   const lit = finish(LIT, new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }));
   finish(FLAT, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide }));

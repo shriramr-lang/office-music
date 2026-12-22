@@ -496,7 +496,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 168px; height: 140px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
 .mini canvas { width: 100%; height: 100%; display: block; }
 .mini span { position: absolute; left: 6px; bottom: 4px; font: 400 10px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: #6b6b6e; pointer-events: none; }
-.prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: none; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
+.prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
 .prompt kbd { font: 400 11px/1 var(--font-label); padding: 2px 5px; background: #fff; color: #2b2b2d; }
 .prompt::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #2b2b2d; }
 @media (hover: none) { .prompt kbd { display: none; } }
@@ -552,6 +552,33 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
   .where { display: none; }
   .byline { display: none; }
 }
+
+/* quests: the tracker under the top bar, the log and the bag in the menu */
+.chip.bag { cursor: pointer; }
+.quest { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); display: grid; gap: 2px; max-width: min(300px, calc(100vw - 180px)); padding: 9px 13px 10px; text-align: left; cursor: pointer; font: 400 13px/1.3 var(--font-label); border-width: 3px; }
+.quest[hidden] { display: none; }
+.quest .qk { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.quest .qk::before { content: "★ "; color: #e2a23b; }
+.quest strong { font: 400 15px/1.2 var(--font-display); font-weight: 400 !important; }
+.quest #questTask { color: #4a4a4e; }
+.quest .timer { justify-self: start; margin-top: 4px; padding: 2px 7px; background: #2b2b2d; color: #fff; font-variant-numeric: tabular-nums; }
+.quest .timer.late { background: #d6545a; }
+.quest .timer[hidden] { display: none; }
+.dlg .choices > .quest { color: #9a6a10; }
+.dlg .choices > .quest::after { content: "★"; color: #e2a23b; margin-left: 4px; }
+.menu .qlog { display: grid; gap: 8px; }
+.menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.menu .qlog ol, .menu .qlog ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.menu .qlog li { display: grid; gap: 2px; font-size: 14px; }
+.menu .qlog li b { font-weight: 400 !important; }
+.menu .qlog li span { font-size: 13px; color: #6b6b6e; }
+.menu .qlog li.on button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid #3a3a3c; background: #fffbe9; color: #2b2b2d; font: inherit; cursor: pointer; }
+.menu .qlog li.open { color: #6b6b6e; }
+.menu .qlog li.done b::after { content: " ✓"; color: #2f7f57; }
+.menu .bagl li { display: flex; gap: 8px; align-items: center; }
+.menu .bagl li.none { color: #6b6b6e; font-size: 13px; }
+.joy.run { border-color: #d6545a; background: rgba(238,111,106,.25); }
+@media (max-width: 640px) { .hud .lbl { display: none; } .hud .chip { padding: 0 10px; } .quest { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); max-width: calc(100vw - 160px); padding: 7px 10px; } .quest strong { font-size: 14px; } }
 .touch-only { display: none; }
 .key-only { display: contents; }
 @media (hover: none) { .touch-only { display: contents; } .key-only { display: none; } }
@@ -565,9 +592,12 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 <a class="byline" href="https://www.plumhq.com/" target="_blank" rel="noopener" aria-label="By Plum"><span>by</span><img class="logo-img" src="data:image/png;base64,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" alt="Plum"></a>
 <div class="hud">
   <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
-  <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg>Easter eggs <b id="eggCount">0/10</b></span>
+  <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg><span class="lbl">Easter eggs</span> <b id="eggCount">0/10</b></span>
   <span class="chip where" id="where">Reception</span>
+  <button class="chip bag" id="bagBtn" type="button" title="Your bag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10l-1 9H4z" fill="#e2a23b" stroke="#2b2b2d" stroke-width="1"/><path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="#2b2b2d" stroke-width="1.2"/></svg><span class="lbl">Bag</span> <b id="bagCount">0</b></button>
 </div>
+<button class="quest pk" id="quest" type="button" hidden><span class="qk">Quest</span><strong id="questTitle"></strong><span id="questTask"></span><span class="timer" id="questTimer" hidden></span>
+</button>
 <div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map</span></div>
 <div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
 <div class="hint" id="hint" hidden></div>
@@ -591,15 +621,15 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>There are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <p>Some of the leaders could use a hand, too: look for a star over their heads and ask. And there are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
     <div class="keys">
-      <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn)</span>
+      <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
       <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
-      <kbd>Space</kbd><span>Talk to someone, or look at something. In a conversation, pick with the arrow keys and Space</span></span>
-      <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk</span>
+      <kbd>Space</kbd><span>Talk to whoever you're looking at, from across the room. Or click them. In a conversation, pick with the arrow keys and Space</span></span>
+      <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk. Push it all the way to run</span>
       <kbd>Drag</kbd><span>Drag anywhere else to look around</span>
       <kbd>Tap</kbd><span>Tap someone to talk, something to look at it, or the floor to walk there</span></span>
-      <kbd>Menu</kbd><span>Jump straight to any area or leader, or tap the map in the corner to walk there</span>
+      <kbd>Menu</kbd><span>Your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -611,6 +641,8 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
       <h1 class="wordmark" aria-label="Plum Office"><img class="menu-logo logo-src" alt=""><em>Office</em></h1>
       <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
     </div>
+    <section class="qlog" id="questLog" aria-label="Quests"><h3>Quests</h3><ol id="questList"></ol></section>
+    <section class="qlog" id="bagSec" aria-label="Your bag"><h3>Your bag</h3><ul class="bagl" id="bagList"></ul></section>
     <nav class="travel" aria-label="Meet the leaders"><h3>Meet the leaders</h3><div class="tlist" id="leadList"></div></nav>
     <nav class="travel" aria-label="Go to a place"><h3>Go to</h3><div class="tlist" id="travel"></div></nav>
     <div class="links"><h3>Visit plumhq.com</h3><div>
@@ -621,11 +653,11 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
     <div class="transport">
       <button class="btn" id="helpBtn" type="button">How to play</button>
-      <button class="btn" id="resetBtn" type="button">Reset Easter eggs</button>
+      <button class="btn" id="resetBtn" type="button">Start over</button>
     </div>
   </header>
   <footer class="foot">
-    <span class="keys"><kbd>WASD</kbd> walk · <kbd>←</kbd> <kbd>→</kbd> turn · drag to look · <kbd>Space</kbd> talk or look · <kbd>Esc</kbd> close</span>
+    <span class="keys"><kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>←</kbd> <kbd>→</kbd> turn · drag to look · <kbd>Space</kbd> talk or look · <kbd>Esc</kbd> close</span>
   </footer>
 </aside>
 <div class="fade" id="fade" hidden></div>
@@ -3395,121 +3427,236 @@ function buildPlants() {
 const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 26);
 
 /* ---------- The leaders: from "Plum virtual office: meet the leaders" (Dec 21, 2026) ----------
-   Each speaks in their own voice. Team sizes and HR-system headcounts are left out (internal until
-   cleared), and so are the claim-speed figures the doc says still disagree. None of this is a quote
-   yet: each leader should read theirs before it goes live. */
+   Each speaks in their own voice, the way they'd chat to someone who walked up to their desk.
+   Team sizes and HR-system headcounts are left out (internal until cleared), and so are the
+   claim-speed figures the doc says still disagree. None of this is a quote yet: each leader
+   should read theirs before it goes live.
+   say: what they tell you when you walk up. ask: [question, answer or [answer lines]]. */
 const LEADERS = [
   { name: "Abhishek Poddar", cta: ["About Plum", "https://www.plumhq.com/about"], title: "Co-founder and CEO", room: "Manager cabin", he: true,
     say: [
-      "Saurabh and I started Plum in 2020 with one idea: health insurance should actually work when someone needs it.",
-      "Everything here is built around that moment, the claim.",
+      "Oh hey, come in, come in! I'm Abhishek. Saurabh and I started Plum together.",
+      "You want the honest version of how it began? Saurabh and I met over coffee at Third Wave in Koramangala. We both wanted to build something that would last decades, and we kept coming back to healthcare.",
+      "So before we wrote a single line of code, we sat down with about a hundred HR heads. This was 2019.",
+      "And it was funny. Every conversation, no matter where it started, ended up in the same place: someone's in hospital, and they need their insurance to actually work.",
+      "That's the claim. If Plum has a north star, it's that moment. We didn't come up with it later as a slogan, it's where we started.",
+      "We launched in March 2020, which, as timing goes, was something. The pandemic arrived almost right away and kind of proved the point for us.",
+      "Within four months we had more than a hundred customers, mostly startup founders like us.",
+      "Everything we've added since came out of the same obsession. Personal insurance, mental health, telehealth, flexible benefits. None of it came from a strategy document.",
+      "Anyway, that's enough of me. Ask me anything!",
     ],
     ask: [
-      ["Why the claim?", "It's the moment that matters. Every HR head we spoke to before we started ended up there."],
-      ["What's next?", "Making benefits effortless for HR teams, and covering millions more people."],
+      ["Why build everything around the claim?", ["Because that's the moment that matters. You can have the nicest app in the world, but if it doesn't work when someone's in hospital, what was it for?", "Every HR head we spoke to in 2019 ended up there. The pandemic just made it obvious to everyone else too."]],
+      ["How has building changed lately?", ["A lot! Four of the last five features our customers got were built by product managers themselves.", "And over 90% of our code is now written by AI. Saurabh will happily tell you more if you go find him."]],
+      ["What comes next for Plum?", ["An HR co-pilot, not a helpdesk. A lean HR team at a 500-person company should be able to run benefits without breaking a sweat.", "And we want to cover 10 million people, and be India's largest, most loved and most efficient employee health platform. Big, I know."]],
+      ["How did you fund it?", "A ₹7 crore seed in July 2020, and most recently a ₹193 crore Series B in March 2026."],
+      ["What makes people stay?", ["I still say talent is our biggest moat. Our Builder's Residency is a bet on people who can both think and build.", "And our first ESOP buyback paid ₹15 crore to 199 people who've worked here. That one made me really happy."]],
     ] },
   { name: "Saurabh Arora", cta: ["See what we've shipped", "https://www.plumhq.com/releases"], title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
     say: [
-      "My team takes the forms, couriers and follow-up calls out of insurance and turns them into a few taps in the app.",
-      "Most claims now go through without anyone touching them.",
+      "Hey! Pull up a chair. I'm Saurabh, I look after technology here.",
+      "Here's how I'd describe my team: we take the stuff that used to mean forms, couriers and follow-up calls, and make it disappear into an app.",
+      "Before Plum I built Airwoot, an AI customer service company that Freshworks bought, and then I ran product at Freshworks for a while.",
+      "Oh, and we ship in seasons. Every release gets a name and its own page, and each feature is presented by the designer and engineer who built it. Not by me.",
+      "Spring 2025 was 'In the Pink of Health', after the Tabebuia Rosea that turns Bengaluru's streets pink every spring.",
+      "Autumn 2025 was a nod to the Rabi season, when farmers sow. That's when Claimlens arrived. It reads your hospital bills, adds them up and flags anything that doesn't match before the claim goes out.",
+      "And this autumn we shipped eleven more. My favourite? Upload your discharge summary and the claim basically fills itself in.",
+      "Go on, ask away.",
     ],
     ask: [
-      ["How does that work?", "You file in the app, our checks read the bills, and a clean claim goes straight to the insurer."],
-      ["Is my data safe?", "Yes. We're audited for ISO 27001 and SOC 2 Type II."],
+      ["How does a claim get to the insurer?", ["You file it in the app. Claimlens checks the bills, your details fill in from earlier claims, and a clean claim goes straight to the insurer through a direct link to their systems.", "ICICI Lombard, Niva Bupa, Bajaj Allianz, Digit. Nobody retyping anything."]],
+      ["Is AI really writing your code?", ["Over 90% of it, yes. Product managers ship features themselves now.", "We handle five times the claims we did two years ago with the same team. That still blows my mind a bit."]],
+      ["What's PolicyGPT?", ["It reads the fine print of your actual policy, so you can just ask it things.", "And when it can't answer, it hands you to a doctor or the claims team with the whole conversation attached. You never have to start over."]],
+      ["What else did you ship recently?", "AI that points you to the right specialist, a one-tap ambulance through Red Health, texting a GP without booking a call, and HR integrations that update who's eligible every single day."],
+      ["Is my health data safe with you?", "Very much so. We're audited for ISO 27001 every year and SOC 2 Type II every six months, and we follow GDPR."],
     ] },
   { name: "Debankur Biswas", cta: ["How support works", "https://www.plumhq.com/support"], title: "COO", zone: "CS", pod: [828, 470], he: true,
     say: [
-      "My team is there when something goes wrong: claims, the helpline, and keeping everyone's cover up to date.",
-      "If an insurer turns a claim down, we don't just pass on the news. We contest it.",
+      "Hi there! I'm Debankur. I run operations.",
+      "So, most people deal with their insurance twice: when they sign up, and when something goes wrong. My team is the second time. That's why so many of the people I work with are in Claims.",
+      "Here's something people don't expect. Plum isn't the insurer. So when an insurer turns a claim down, we could just pass on the bad news.",
+      "We don't. We contest it. 88% of the disputes we take on end in a payout, and in one year that added up to ₹10 crore.",
+      "We also try to keep one person on your claim. A Claims Buddy stays with it from the day it's filed until it closes, and we have doctors inside the team too.",
+      "The start matters as much as the end, honestly. Employees enrol in three clicks and get their health IDs on day one.",
+      "What would you like to know?",
     ],
     ask: [
-      ["Cashless or reimbursement?", "Cashless means the hospital bills the insurer. Reimbursement means you pay first and claim it back."],
-      ["What if I call at 3 am?", "Someone answers. The helpline runs 24x7."],
+      ["Cashless or reimbursement?", ["Good one, people mix these up all the time.", "Cashless means the hospital bills the insurer directly. Reimbursement means you pay first and claim it back."]],
+      ["What if I call at 3 am?", "Someone picks up. The helpline runs 24x7. And if it's really busy, you'll get a callback."],
+      ["What's an endorsement?", "Every time someone joins or leaves a company, the policy has to change. Endorsements is the team that keeps the list of who's covered right. Unglamorous, super important."],
+      ["Can a company set itself up?", "Since this autumn, yes. A company can set up its cover by itself in the dashboard, and one top-up switches on a new hire's telehealth and checkups the day they join."],
     ] },
   { name: "Avik Bhandari", cta: ["Read customer stories", "https://www.plumhq.com/case-study"], title: "Chief Customer Officer", zone: "Account managers", pod: [955, 535], he: true,
     say: [
-      "Group insurance renews every year, so every year our customers decide again whether to stay.",
-      "My team looks after them all year so that's an easy decision.",
+      "Hey hey! Avik. I look after our customers once they're with us.",
+      "Group health insurance renews every year. So every year, every customer decides again whether to stay. My job is to make that an easy decision.",
+      "As of February 2025, 95% of our enterprise customers renewed. I'm pretty proud of that one.",
+      "And renewal isn't just a new price in an email. It's a proper project.",
+      "We kick off, benchmark your policy against similar companies, and go through a year of your claims to see what people actually used.",
+      "Then a workshop to restructure the cover, we negotiate with insurers, and get it all approved and enrolled.",
+      "In between, we don't disappear. Monthly reports, a business review every quarter. When Plum launches something, we bring each client a one-pager.",
+      "Ask me anything!",
     ],
     ask: [
-      ["Who do I call if something goes wrong?", "Your account manager. Every customer has one on my team."],
+      ["Who do I call when something goes wrong?", "Your account manager. Every customer has a standing contact on my team after the sale. A real person who knows your company."],
+      ["What does a year of claims tell you?", "What people actually used! That's what the restructuring workshop works from, so the new policy fits the company as it is now, not as it was."],
+      ["What tools do HR teams get?", "A Reports Hub that schedules the reports they pull every month, a rebuilt HR dashboard, and benchmarking so they can see how their benefits compare."],
+      ["Do you ask customers for reviews?", "We do. We run a drive for reviews on G2, the software review site. Happy customers are the best pitch."],
     ] },
   { name: "Akshay Golechha", cta: ["Book a demo", "https://www.plumhq.com/book-a-demo"], nick: "AG", title: "Chief Business Officer", zone: "Sales", pod: [935, 185], he: true,
     say: [
-      "My team talks to companies buying health insurance for their people for the first time.",
-      "So the first call isn't a pitch. It's closer to a consultation.",
-    ],
-    ask: [] },
-  { name: "Chaitaanya Pravin", cta: ["Get a quote", "https://www.plumhq.com/get-quote"], nick: "CP", title: "VP, Rollover Sales", zone: "Sales", pod: [715, 185], he: true,
-    say: [
-      "My customers already have insurance. We look at the policy they have and show them, like for like, what moving to Plum would look like.",
+      "Hey! I'm Akshay, but honestly, everyone here just calls me AG.",
+      "Every company my team talks to is buying health insurance for its people for the very first time.",
+      "So the first call isn't really a pitch. It's closer to a consultation. What do you have today, what are you trying to fix, and what made you start looking now?",
+      "On every call we note three things: who the buyer is, what triggered the search, and how Plum solves it.",
+      "Then we benchmark the company against others that do benefits well, build a plan with the insurers, and onboard their people through live sessions.",
+      "Oh, and we record our calls. Some of the questions prospects ask are so funny that marketing collected them into a post called Tales from Sales.",
+      "What can I tell you?",
     ],
     ask: [
-      ["How is that different from AG's team?", "One question: do you have cover today? If not, you talk to AG's team. If you do, you talk to us."],
+      ["Can I see Plum before talking to sales?", "Totally. There's a demo account set up for a company like yours, so you can poke around first."],
+      ["Do companies still need a salesperson?", "Since this autumn, some don't! They can confirm their benefits, upload documents and pay inside the dashboard. We're still here if they want a person."],
+      ["How are you different from CP?", "Simple. My team talks to companies buying cover for the first time. CP's team talks to companies that already have insurance. Go say hi to him, he's just across the floor."],
+    ] },
+  { name: "Chaitaanya Pravin", cta: ["Get a quote", "https://www.plumhq.com/get-quote"], nick: "CP", title: "VP, Rollover Sales", zone: "Sales", pod: [715, 185], he: true,
+    say: [
+      "Hello! I'm Chaitaanya. Everyone calls me CP, you should too.",
+      "My customers already have insurance. That's the whole difference between my team and AG's.",
+      "Plum splits new business on one question: do you have cover today? If you don't, you talk to AG's team. If you do, you talk to us.",
+      "So we never open by selling Plum. We open by taking apart the policy you already have and benchmarking it.",
+      "Then we show you a quote laid out the way your renewal would arrive, so you're comparing like with like.",
+      "Ask me something!",
+    ],
+    ask: [
+      ["Why show the quote like a renewal?", "Because that's the decision you're actually making: renew what you have, or move. It should be easy to put the two side by side."],
+      ["Where do you meet companies?", "A lot of my conversations start at Humanise, our Humanising Workplaces events. They exist mainly to bring in companies like the ones my team and Sarthak's talk to."],
+      ["What does 'rollover' mean?", "You're rolling your existing cover over to a new broker. Same idea as moving banks, but for your team's health insurance."],
     ] },
   { name: "Sarthak Sinha", cta: ["Plum for enterprises", "https://www.plumhq.com/enterprise-solution"], title: "Senior Director, Enterprise Sales", zone: "Sales", pod: [935, 247], he: true,
     say: [
-      "We work with Plum's largest customers: big employers and global companies with teams in India.",
-      "Once people have cover, it isn't something you switch off in a tight year.",
+      "Hi! Sarthak. I work on our biggest deals.",
+      "Here's how I think about benefits. You can cancel an offsite in a tight year. But you can't tell people next year that their parents won't be covered.",
+      "Once people have cover, it isn't something you switch off.",
+      "My team works with large employers and global companies with teams in India. Plum already looks after more than 750 global companies here.",
+      "And big companies want to see the plumbing. Security audits, how we connect to their HR software, all of it.",
+      "Go ahead, ask.",
     ],
     ask: [
-      ["Can Plum connect to our HR system?", "Yes. It links to the major ones, so who's covered updates every day."],
+      ["Can Plum work with our HR system?", "Yes. We connect to the major ones in minutes, you choose what syncs, and eligibility updates every day. Nobody uploads a spreadsheet."],
+      ["Do you work with global companies?", "More than 750 of them in India. We even have a pitch built just for global organisations."],
+      ["What's FlexCare?", "Our flexible benefits product. People pick what fits them. Its renewals start four months ahead, because there's more to set up."],
+      ["How do you prove you're secure?", "ISO 27001 and SOC 2 Type II audits. That's usually the first thing an enterprise security team asks about."],
     ] },
   { name: "Atul Mishra", cta: ["Explore Plum Personal", "https://www.plumhq.com/personal"], title: "SVP, Personal Insurance", zone: "Plum Personal", pod: [520, 595], he: true,
     say: [
-      "Health cover from work stays behind when you change jobs. My team builds insurance that's yours.",
-      "No spam and no pushy selling: compare plans and buy in the app, or talk to an advisor.",
+      "Oh hi! I'm Atul. I run Plum Personal.",
+      "So, the health cover you get from work has a catch: it's tied to the job. Change companies and it stays behind.",
+      "Hundreds of our customers kept asking us what to do about that. So I joined Plum in February 2025 to build personal insurance.",
+      "Fun fact, I didn't come from insurance at all. Before this I was at The/Nudge Institute, Belong.co and Quizizz.",
+      "We made one promise when we started: no spam, and no pushing policies on people to hit numbers.",
+      "You can talk to an advisor, or do the whole thing in the app. Compare plans, adjust your cover, finish KYC and buy.",
+      "And since this autumn, checkout is three steps. Choose your cover, add a nominee, pay. Done.",
+      "Ask me anything!",
     ],
     ask: [
-      ["Why would I need more than my company's cover?", "Because work cover ends when the job does. A personal policy comes with you."],
-      ["What's a super top-up?", "Extra cover that sits on top of your group policy."],
+      ["Why would I need more than work cover?", ["Because your work cover ends when the job does. A personal policy is yours, wherever you go.", "And with Lifetime Access, your healthcare and personal insurance come with you when you move jobs."]],
+      ["Who's Amar?", "Amar is our AI insurance advisor. Around at any hour, answers questions about plans, helps you buy, and hands you to a human expert when it should."],
+      ["What's a super top-up?", "Extra cover that sits on top of your group policy. With us, you need to be in Plum's group cover to buy one."],
+      ["Can anyone buy term life?", "Anyone aged 18 to 65!"],
     ] },
   { name: "Arun Veetil", cta: ["Explore business insurance", "https://www.plumhq.com/business"], title: "Director, Business Insurance", zone: "Plum Business", pod: [815, 265], he: true,
     say: [
+      "Hey! Arun here. I run Plum Business.",
       "Most of Plum looks after people. My team looks after the company itself.",
-      "Getting hacked, being sued, a client saying your work cost them money: those are the risks we insure.",
+      "What happens if you're hacked? If someone sues your directors? If a client says your work cost them money, or someone walks off with funds? Those are the things we insure.",
+      "Our buyers are mostly founders of startups and growing companies, so our launches are made for them.",
+      "Have you seen Sloppy Business? That was our Plum AI Secure campaign. The landing page was a fictional marketer's desktop, and there's a whole mockumentary called The New Hire.",
+      "We sell risk by industry, too. An edtech, an ecommerce company and a services firm each get their own risk scorecard.",
+      "Today we cover more than a thousand businesses, and 95% of claims get paid.",
+      "Ask away!",
     ],
     ask: [
-      ["What's D&O?", "Directors and officers cover. It protects the people running a company if they're sued over their decisions."],
-      ["Who buys it?", "Mostly founders of startups and growing companies."],
+      ["What's D&O?", "Directors and officers cover. It protects the people running the company if they're sued over decisions they made."],
+      ["And E&O?", "Errors and omissions. It's for when a client says your work cost them money."],
+      ["What's Nazar Battu?", "A mailer we sent founders to introduce business insurance. A nazar battu wards off the evil eye. Seemed fitting!"],
+      ["Who buys this?", "Mostly founders of startups and growing companies. They're who we build every launch for."],
     ] },
   { name: "Aditya Bagarka", cta: ["Partner with us", "https://www.plumhq.com/partner-with-us"], title: "Chief Commercial Officer", zone: "Insurance Partnerships", pod: [935, 436], he: true,
     say: [
-      "Plum isn't the insurance company. We're a licensed broker, and I look after our relationships with the insurers.",
-      "We favour insurers whose systems connect straight to ours, so claims move without anyone retyping them.",
+      "Hi! I'm Aditya. Can I tell you something most people don't know?",
+      "Plum isn't actually the insurance company. Your policy comes from an insurer like ICICI Lombard, Niva Bupa, Bajaj Allianz or Digit.",
+      "Plum is a licensed broker that sits in the middle. And the middle is my job.",
+      "We work with nine insurers: ICICI Lombard, Niva Bupa, Bajaj Allianz, Digit, Care, Star Health, HDFC ERGO, New India and Oriental.",
+      "I've spent about a decade in commercial insurance. In July 2023 I launched Plum Business, the side of Plum that insures companies themselves. Arun runs it now.",
+      "What would you like to know?",
     ],
     ask: [
-      ["Broker or insurer: what's the difference?", "The insurer carries the risk and pays the claim. We help you choose the cover and look after your people's claims."],
+      ["Broker or insurer, what's the difference?", "The insurer carries the risk and pays the claim. We help you choose and design the cover, and we handle the claims experience for your people."],
+      ["How do you pick an insurer?", "Whether their systems plug straight into ours matters a lot. That's what lets a claim move without anyone retyping it. And every insurer commits to how quickly they'll turn things around."],
+      ["How do you design benefits?", "When I sit with clients I use a simple framework: Prioritise, Prevent, Personalise. It keeps us honest about what really matters to their people."],
     ] },
   { name: "Prayat Shah", cta: ["Explore Plum Care", "https://www.plumhq.com/plum-care"], title: "VP, Healthcare & Wellness", zone: "Health & Wellness", pod: [790, 662], he: true,
     say: [
-      "Insurance pays once you're already sick. My team works on staying well: doctors on call, checkups and therapy.",
+      "Hello! I'm Prayat. I look after healthcare and wellness.",
+      "Here's how I see it. Insurance pays out once you're already sick. My team works on the years before that.",
+      "Our data says 71% of employees carry a health risk. And chronic illness shows up about a decade earlier in India than in developed countries.",
+      "I founded Wellthy Therapeutics before this, and joined Plum in July 2025 with a ₹200 crore commitment to healthcare.",
+      "Today there are more than a hundred doctors across 22 specialities, speaking 14 languages. Over 2,500 companies use our TeleHealth.",
+      "This autumn we joined up a lot of steps that used to fall between the cracks.",
+      "Ask me something!",
     ],
     ask: [
-      ["Can I just text a doctor?", "Yes. Chat with a GP in the app, no booking needed."],
-      ["What if it's an emergency?", "One tap in the app books an ambulance."],
+      ["Can I just text a doctor?", "Yes! You can chat with a GP and get guidance in minutes. No booking, no video call."],
+      ["What if it's an emergency?", "One tap in the app books an ambulance through Red Health. You get a confirmation call straight away."],
+      ["What's MindCare?", ["Our therapy service, launched in October. I think the match between you and your therapist matters more than their credentials.", "So you tell it what you're looking for, and it recommends therapists from our vetted network, each with a reason why."]],
+      ["How do I know which doctor I need?", "Describe your symptoms once. Our AI suggests the right specialist, and that doctor gets your summary before the consult even starts."],
+      ["What's the health risk assessment?", "It looks at seven areas, from sleep to heart health, and puts one goal and your next step right on your home screen."],
     ] },
   { name: "Ashish Khandelwal", cta: ["See the HR dashboard", "https://www.plumhq.com/admin-experience"], title: "VP, Product", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
     say: [
-      "Here, product managers don't just write specs. They build and ship features themselves, with AI doing much of the coding.",
+      "Hey! I'm Ashish, I lead product.",
+      "At most companies, a product manager writes a spec and hands it over. Here, product managers build and ship features themselves, with AI doing much of the coding.",
+      "Four of the last five features our customers got were built by PMs. Wild, right?",
+      "I built Plum Health Checkups. And this autumn we took it further.",
+      "When a doctor recommends tests after a video consult, they now arrive pre-filled. Two taps to book. No remembering test names, no hunting for a lab.",
+      "What do you want to know?",
     ],
     ask: [
-      ["What changes when PMs ship?", "The person who understood the problem is the one who builds the fix."],
+      ["What changes when PMs ship code?", "The person who understood the problem is the one who builds the fix. Nothing gets lost in a handover."],
+      ["How much does Plum ship?", "Thirty features across our last three releases. Ten in Spring 2025, nine in Autumn 2025, eleven this autumn."],
+      ["What do HR admins get?", "A Reports Hub, where they set up the reports they pull every month once and have them land in their inbox on a schedule. And a company can set up its whole cover in the dashboard without a single sales call."],
     ] },
   { name: "Shreyas Achar", cta: ["Reports and guides", "https://www.plumhq.com/resources"], title: "CMO", zone: "Marketing", pod: [935, 670], he: true,
     say: [
-      "My team tells Plum's story, and a lot of it starts with research into what good employee benefits in India should look like.",
+      "Hey! Shreyas. I run marketing. Welcome to the fun corner.",
+      "When we rebuilt the website in 2025, we didn't build it around a product. We built it around an idea: the standard. What should good employee benefits in India actually look like?",
+      "DataLabs, our research arm, turned that into a report. The Standard of Employee Benefits 2026-27. We just call it SOEB.",
+      "A lot of what we make starts with research like that. Maternity in Corporate India launched with a full interview film, and then we cut it every way we could. Shorts, reels, carousels, the works.",
+      "Then there's Humanise, our Humanising Workplaces events. We run those end to end.",
+      "And we ship all this about three times faster than we did 18 months ago, mostly thanks to AI.",
+      "Ask me anything!",
     ],
     ask: [
-      ["Why lead with research?", "It gives people something worth reading, and it's how many conversations with HR leaders begin."],
+      ["What's a nazar battu?", "The charm people hang up to ward off the evil eye. We used it on a mailer introducing business insurance to founders. Arun's team loved it."],
+      ["Why lead with research?", "Reports are our flagship content. SOEB and the DataLabs editions give people something actually worth reading, and they're how a lot of conversations with HR leaders begin."],
+      ["What's the MindCare film like?", "It starts like a documentary and then turns. It came with an explainer, landing pages, and a launch kit for the companies already on Plum."],
+      ["What's the oddest thing you've made?", "Ooh. Maybe the anime-style brand film about the Fudai sea wall. Or the experiment where we asked India when it logs off work. The median answer was 7 pm!"],
     ] },
   { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "HR cabin", he: false,
     say: [
-      "I look after the people who build Plum.",
-      "Everyone gets a career conversation every April, a learning budget that grows the longer they stay, and a team offsite.",
+      "Hi, welcome! I'm Priya. I look after the people who build Plum, nearly all of us here in Bengaluru.",
+      "Can I share a view I hold pretty strongly? Your best individual contributors shouldn't be pushed into managing people.",
+      "And manager training on its own is a band-aid.",
+      "This year we rewrote a lot of the rulebook: working from home, offsites, relationships at work, probation and internal job postings.",
+      "Oh, and we use our own product too. Our intern policy runs on Plum's own platform.",
+      "What would you like to know?",
     ],
     ask: [
-      ["Do great individual contributors have to become managers?", "No. Your best builders shouldn't be pushed into managing people."],
+      ["What's it like to join Plum?", "A 30-day onboarding and a three-month probation, with a check-in at 45 days so nothing comes as a surprise."],
+      ["When do career conversations happen?", "Every April, for everyone. No exceptions."],
+      ["What's the learning wallet?", "A learning budget that grows the longer you've been at Plum. Use it on courses, books, whatever helps you grow."],
+      ["Does every team really get an offsite?", "Yes! A cultural offsite for every team."],
+      ["What was the ESOP buyback?", "Plum's first: ₹15 crore to 199 current and former colleagues. A really good day."],
     ] },
 ];
 
@@ -3582,7 +3729,7 @@ const PEOPLE = [
 const NPCS = PEOPLE.map((p, i) => {
   const first = p.name.split(" ")[0];
   const m = { name: p.name, team: p.leader ? p.title : p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, greeter: !!p.greeter, leader: !!p.leader, he: p.he !== false };
-  m.lines = p.leader ? [`Hi, I'm ${first}${p.nick ? `, though everyone here calls me ${p.nick}` : ""}. I'm ${/^[AEIOU]/.test(p.title) ? "an" : "the"} ${p.title} at Plum.`, ...p.say] : lines(p);
+  m.lines = p.leader ? [...p.say] : lines(p);
   m.ask = p.ask || []; m.cta = p.cta || null;
   m.look = { ...lookFor(m) };
   if (p.leader) {
@@ -3592,6 +3739,7 @@ const NPCS = PEOPLE.map((p, i) => {
     else if (p.he) Object.assign(m.look, { skin: "#e3ad7f", hair: "#1f1b19", hairStyle: pick(MALE_HAIR.filter(h => h !== "bald"), r) });
     else Object.assign(m.look, { skin: "#e3ad7f", hairStyle: "straight", hair: "#1f1b19" });
   }
+  if (p.leader) m.look.pants = ["#2c3340", "#2b2b2e", "#3d4a6b", "#4a4f5a", "#2c3a66"][i % 5];
   if (p.hat) m.look.hat = p.hat;
   if (p.room) {
     const r = ROOMS.find(o => o.name === p.room), cy = (r.y0 + r.y1) / 2;
@@ -3731,7 +3879,7 @@ if (!canStand(ME.x, ME.y)) { const i = nearestFree(ME.x, ME.y); ME.x = (i % GW) 
    The same floor plan, rooms, desks and furniture as before, now as solid geometry you walk through.
    World units stay as they were: x along the plan, y down it, z up. In three.js that is (x, z, y). */
 const T3 = THREE;
-const EYE = 33, CEIL = WH;
+const EYE = 33, CEIL = 68;   // a higher ceiling than the plan's walls, so it feels open
 const view3 = $("view");
 const renderer = new T3.WebGLRenderer({ canvas: view3, antialias: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -3739,10 +3887,10 @@ renderer.useLegacyLights = true;   // plain, bright lighting; the drawing does t
 const scene3 = new T3.Scene();
 const SKY = "#f1ede6";
 scene3.background = new T3.Color(SKY);
-scene3.fog = new T3.Fog(SKY, 240, 640);
+scene3.fog = new T3.Fog(SKY, 340, 950);
 const camera = new T3.PerspectiveCamera(70, 1, .8, 1800);
-scene3.add(new T3.HemisphereLight("#ffffff", "#d9cfc2", .95));
-const sun = new T3.DirectionalLight("#fff6e8", .55); sun.position.set(.6, 1, .35); scene3.add(sun);
+scene3.add(new T3.HemisphereLight("#fffaf0", "#e6d8c6", 1.02));
+const sun = new T3.DirectionalLight("#fff1dc", .6); sun.position.set(.6, 1, .35); scene3.add(sun);
 const V = (x, y, z = 0) => new T3.Vector3(x, z, y);
 
 /* A builder: every still thing goes into one mesh (vertex coloured) plus one set of ink lines, so the
@@ -3837,13 +3985,14 @@ const signAspect = t => t.image.width / t.image.height;
 
 /* ---------- The floor, ceiling and outer walls ---------- */
 const CARPET3 = "#e4e0d8", MARBLE3 = "#f4ede0", ROOMFLOOR = "#e2e5e6", CONCRETE3 = "#c8c4bc", WALL3 = "#fbfaf7", INK3 = "#3a3a3c";
-const mixHex = (a, b, t) => { const A = colOf(a).clone().convertLinearToSRGB(), Bc = colOf(b).clone().convertLinearToSRGB(); return "#" + A.lerp(Bc, t).getHexString(); };
+// mix two colours as written (sRGB), t of the way from a to b
+const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return "#" + [16, 8, 0].map(k => Math.round((A >> k & 255) * (1 - t) + (B >> k & 255) * t).toString(16).padStart(2, "0")).join(""); };
 function floorPoly(pts, z, col, B = LIT, down = false) {
   const tris = T3.ShapeUtils.triangulateShape(pts.map(([x, y]) => new T3.Vector2(x, y)), []);
   for (const [a, b, c] of tris) tri(B, [...pts[a], z], [...pts[b], z], [...pts[c], z], col, [0, 0, down ? -1 : 1]);
 }
 function buildShell() {
-  for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f6f4ef", LIT, true); }
+  for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f3efe7", FLAT, true); }
   // each team's area: a tint of its colour on the carpet, edged with tape
   for (const z of ZONES) {
     const tint = mixHex(CARPET3, z.col, .16), tape = mixHex(CARPET3, z.col, .6);
@@ -3874,13 +4023,13 @@ function buildShell() {
     wallRun(a, b, nx, ny, windows);
   }
 }
-const WIN_Z = [12, 46];
+const WIN_Z = [8, 58];
 function wallRun(a, b, nx, ny, windows) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, t = 3;
   const P = (s, z, off = 0) => [a[0] + ux * s - nx * off, a[1] + uy * s - ny * off, z];
   const face = (s0, s1, z0, z1, col = WALL3) => quad(LIT, P(s0, z0), P(s1, z0), P(s1, z1), P(s0, z1), col, [nx, ny, 0]);
   const opens = [];
-  if (windows) for (let s = 10; s + 30 < L - 6; s += 44) opens.push([s, s + 30]);
+  if (windows) for (let s = 8; s + 36 < L - 6; s += 43) opens.push([s, s + 36]);
   let s = 0;
   for (const [o0, o1] of opens) { face(s, o0, 0, CEIL); face(o0, o1, 0, WIN_Z[0]); face(o0, o1, WIN_Z[1], CEIL); s = o1; }
   face(s, L, 0, CEIL);
@@ -3907,7 +4056,7 @@ function wallRun(a, b, nx, ny, windows) {
 const GLASS = [], BULB_PTS = [];
 
 /* ---------- Meeting rooms: white partitions, glass above, concrete posts and a door ---------- */
-const PART_LO = 20, PART_HI = 44;
+const PART_LO = 9, PART_HI = 52;
 function partition(axis, at, from, to, door, inside) {
   // axis "y": a wall along x at y = at; "x": along y at x = at. door: [d0, d1] gap along the wall.
   const segs = []; let s = from;
@@ -3927,12 +4076,14 @@ function partition(axis, at, from, to, door, inside) {
   B(from, to, PART_HI, CEIL, WALL3, { ink: false });
   if (door) for (const d of door) B(d - .5, d + .5, 0, PART_HI, "#2b2b2e", { ink: false });
 }
+const ACCENTS = ["#f3d9d4", "#e6e0f1", "#f5e6c6", "#d7eadd", "#f6dfe8"];
 function post3(x, y, h = CEIL) { box3(x - 1.6, y - 1.6, 0, x + 1.6, y + 1.6, h, CONCRETE3); }
 function buildRoom(r) {
   const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
   if (r.kind === "solid") {
-    box3(r.x0, r.y0, 0, r.x1, r.y1, CEIL, "#efece6", { top: "#efece6" });
-    const t = signTex(r.name.toUpperCase(), { size: 30, fg: "#6b6b6e", bg: "#efece6" }), h = 3.4;
+    const acc = ACCENTS[ROOMS.indexOf(r) % ACCENTS.length];
+    box3(r.x0, r.y0, 0, r.x1, r.y1, CEIL, acc, { top: acc });
+    const t = signTex(r.name.toUpperCase(), { size: 30, fg: "#5a5a5e", bg: acc }), h = 3.4;
     panel(t, cx, r.y1 + .15, 30, h * signAspect(t), h, "S"); panel(t, r.x1 + .15, cy, 30, h * signAspect(t), h, "E"); panel(t, r.x0 - .15, cy, 30, h * signAspect(t), h, "W");
     return;
   }
@@ -3944,7 +4095,7 @@ function buildRoom(r) {
   for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]) post3(x, y);
   // the room's name by the door, on the outside
   const t = signTex(r.name, { size: 30, fg: "#2b2b2d", bg: "#ffffff" }), h = 2.6, w = h * signAspect(t);
-  const off = 1.2, zz = PART_LO + 4;
+  const off = 1.2, zz = 30;
   if (d.side === "N") panel(t, Math.min(r.x1 - w / 2 - 2, d.x1 + w / 2 + 1), r.y0 - off, zz, w, h, "N");
   if (d.side === "S") panel(t, Math.min(r.x1 - w / 2 - 2, d.x1 + w / 2 + 1), r.y1 + off, zz, w, h, "S");
   if (d.side === "W") panel(t, r.x0 - off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "W");
@@ -4208,6 +4359,7 @@ function fallSnow(dt) {
   p.needsUpdate = true;
 }
 
+
 /* ---------- Put it all together ---------- */
 function buildOffice() {
   buildShell();
@@ -4216,6 +4368,7 @@ function buildOffice() {
   buildFurniture();
   buildWallThings();
   buildSigns();
+  buildDecor3();
   buildOutside();
   const lit = finish(LIT, new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }));
   finish(FLAT, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide }));
@@ -4229,104 +4382,194 @@ function buildOffice() {
   return lit;
 }
 
-/* ---------- People: flat crayon cut-outs that always turn to face you ----------
-   Each person is drawn once, front and back, onto a small canvas, and stood up in the office on a
-   panel that turns about its upright to face the camera. Leaders wear name tags. */
-let PX_U = 5;                // canvas pixels per world unit (more for the leaders, who you see close up)
-const SPR_W = 26, SPR_H = 46;  // world size of a person's panel
-function drawPerson(c, look, seated, back) {
-  const W = SPR_W * PX_U, H = SPR_H * PX_U;
-  c.save(); c.scale(PX_U, PX_U); c.translate(SPR_W / 2, SPR_H); c.scale(1, -1);   // origin at the feet, z up
-  const ink = "#3a2a22", lw = .45;
-  const fillStroke = (col, w = lw) => { c.fillStyle = col; c.fill(); c.strokeStyle = ink; c.lineWidth = w; c.lineJoin = "round"; c.stroke(); };
-  const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-  const skin = look.skin, hair = look.hair || "#1f1b19", top = look.top || "#2b2b2e", pants = look.pants || "#2c3340", shoes = look.shoes || "#2b2b2e";
-  const S = seated ? 1 : 0;
-  // where things are: seated people are lower, with their knees toward you
-  const hip = seated ? 11 : 17.5, sh = seated ? 23 : 29.5, headZ = seated ? 28.8 : 35.2, hr = 5.4;
+/* ---------- People: little 3D figures, built from simple shapes ----------
+   Each person is a handful of rounded shapes merged into one vertex-coloured mesh: legs, body,
+   arms, a head with a face, hair, glasses, beards and holiday hats. People who walk about, and the
+   leaders, keep their arms, legs and head as separate pieces so they can walk, turn and wave. */
+const PEOPLE3 = [], PEOPLE_SCALE = .9;
+const PMAT = new T3.MeshLambertMaterial({ vertexColors: true });
+const HIT_GEO = new T3.CylinderGeometry(7.5, 7.5, 42, 8).translate(0, 21, 0);
+const PHIT_MAT = new T3.MeshBasicMaterial({ visible: false });
+const GEO_CACHE = {};
+// shapes are kept unindexed so they can be poured straight into one buffer
+const geoOf = (key, make) => GEO_CACHE[key] || (GEO_CACHE[key] = (g => g.index ? g.toNonIndexed() : g)(make()));
+const SPH = (w = 10, h = 7, ps = 0, pl = Math.PI * 2, ts = 0, tl = Math.PI) => geoOf(`s${w},${h},${ps.toFixed(3)},${pl.toFixed(3)},${ts.toFixed(3)},${tl.toFixed(3)}`, () => new T3.SphereGeometry(1, w, h, ps, pl, ts, tl));
+const CYL = (rt, rb, n = 8, open = false, ts = 0, tl = Math.PI * 2) => geoOf(`c${rt},${rb},${n},${open},${ts.toFixed(3)},${tl.toFixed(3)}`, () => new T3.CylinderGeometry(rt, rb, 1, n, 1, open, ts, tl));
+const BOX = geoOf("box", () => new T3.BoxGeometry(1, 1, 1));
+const CONE = n => geoOf("cone" + n, () => new T3.ConeGeometry(1, 1, n));
+const TOR = (tube, rs, ts, arc = Math.PI * 2) => geoOf(`t${tube},${rs},${ts},${arc.toFixed(3)}`, () => new T3.TorusGeometry(1, tube, rs, ts, arc));
+const _q = new T3.Quaternion(), _e = new T3.Euler(), _s = new T3.Vector3(), _p = new T3.Vector3(), _nm = new T3.Matrix3(), _tv = new T3.Vector3();
+// a placement: where, how big on each axis, and turned how (x, y, z)
+function TR(x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) {
+  return new T3.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
+}
+function pour(P, geo, col, M) {
+  const pos = geo.attributes.position, nor = geo.attributes.normal, k = colOf(col);
+  _nm.getNormalMatrix(M);
+  for (let i = 0; i < pos.count; i++) {
+    _tv.fromBufferAttribute(pos, i).applyMatrix4(M); P.p.push(_tv.x, _tv.y, _tv.z);
+    _tv.fromBufferAttribute(nor, i).applyMatrix3(_nm).normalize(); P.n.push(_tv.x, _tv.y, _tv.z);
+    P.c.push(k.r, k.g, k.b);
+  }
+}
+function meshOf(P, pivot) {
+  const g = new T3.BufferGeometry();
+  const pos = new Float32Array(P.p); for (let i = 0; i < pos.length; i += 3) { pos[i] -= pivot[0]; pos[i + 1] -= pivot[1]; pos[i + 2] -= pivot[2]; }
+  g.setAttribute("position", new T3.BufferAttribute(pos, 3));
+  g.setAttribute("normal", new T3.Float32BufferAttribute(P.n, 3));
+  g.setAttribute("color", new T3.Float32BufferAttribute(P.c, 3));
+  g.computeBoundingSphere();
+  const m = new T3.Mesh(g, PMAT); m.position.set(...pivot); return m;
+}
+const INKP = "#2a2220";
+/* Build a person. o.seated: sitting at a desk; o.rig: keep head, arms and legs separate to animate. */
+function buildFigure(look, o = {}) {
+  const seated = !!o.seated, fem = !!o.fem, pt = o.portrait || {};
+  const hipY = seated ? 12.2 : 17, shY = seated ? 23.6 : 29, headY = shY + 6.6, R = 5;
+  const parts = { body: { p: [], n: [], c: [] } };
+  const rigged = name => o.rig && (name === "head" || name.startsWith("arm") || (!seated && name.startsWith("leg")));
+  const P = name => { const k = rigged(name) ? name : "body"; return parts[k] || (parts[k] = { p: [], n: [], c: [] }); };
+  const put = (name, geo, col, M) => pour(P(name), geo, col, M);
+  const skin = look.skin || "#e3ad7f", top = look.top || "#2b2b2e", pants = look.pants || "#2c3340", shoes = look.shoes || "#2b2b2e";
+  let hair = look.hair || "#1f1b19";
+  if (pt.grey) hair = mixHex(pt.hairCol || hair, pt.grey, .45);
+  if (pt.thin) hair = mixHex(hair, skin, pt.thin);
+  const tw = fem ? 4.5 : 5.1, tb = fem ? 4.2 : 4.5, sx = tw + .9;
   // legs and shoes
-  if (seated) {
-    rr(-5.6, 2, 4.8, 9.4, 1.6); fillStroke(pants); rr(.8, 2, 4.8, 9.4, 1.6); fillStroke(pants);
-    rr(-6, 9, 12, 4, 2); fillStroke(shade(pants, 1.08));
-    rr(-6, 0, 5.4, 2.6, 1.2); fillStroke(shoes); rr(.6, 0, 5.4, 2.6, 1.2); fillStroke(shoes);
-  } else {
-    rr(-5, 2, 4.4, hip - 1, 1.4); fillStroke(pants); rr(.6, 2, 4.4, hip - 1, 1.4); fillStroke(pants);
-    rr(-5.6, 0, 5.2, 2.6, 1.2); fillStroke(shoes); rr(.4, 0, 5.2, 2.6, 1.2); fillStroke(shoes);
-  }
-  // body: the top, with arms down the sides
-  c.beginPath(); c.moveTo(-6.6, sh); c.quadraticCurveTo(-7.2, hip + 3, -5.8, hip - .5); c.lineTo(5.8, hip - .5); c.quadraticCurveTo(7.2, hip + 3, 6.6, sh); c.quadraticCurveTo(0, sh + 1.6, -6.6, sh); c.closePath(); fillStroke(top);
-  if (look.pattern === "dots" && !back) { c.fillStyle = look.trim || "#ffffff"; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(-3.5 + (k % 3) * 3.5, hip + 3 + Math.floor(k / 3) * 4, .5, 0, 7); c.fill(); } }
-  if (look.collarCol && !back) { c.beginPath(); c.moveTo(-2.4, sh + .6); c.lineTo(0, sh - 2.4); c.lineTo(2.4, sh + .6); c.fillStyle = look.collarCol; c.fill(); }
   for (const s of [-1, 1]) {
-    c.beginPath(); c.moveTo(s * 6.4, sh - .3); c.quadraticCurveTo(s * 8.6, sh - 4, s * 8.2, hip + (seated ? 1.5 : -1)); c.lineTo(s * 6.2, hip + (seated ? 1.5 : -1)); c.quadraticCurveTo(s * 6.8, sh - 4, s * 5.2, sh - 1); c.closePath(); fillStroke(shade(top, .92));
-    c.beginPath(); c.arc(s * 7.2, hip + (seated ? .8 : -1.8), 1.25, 0, 7); fillStroke(skin);
+    const x = s * 2.1, nm = s < 0 ? "legL" : "legR";
+    if (seated) {
+      put(nm, CYL(1.85, 1.75, 8), pants, TR(x, hipY, 4.6, 1, 9.2, 1, Math.PI / 2));
+      put(nm, SPH(8, 6), pants, TR(x, hipY, 9.2, 1.8));
+      put(nm, CYL(1.75, 1.5, 8), pants, TR(x, (hipY + 1.6) / 2, 9.6, 1, hipY - 1.6, 1));
+      put(nm, BOX, shoes, TR(x, 1, 10.6, 3, 2, 5));
+    } else {
+      put(nm, CYL(1.85, 1.55, 8), pants, TR(x, (hipY + 1.6) / 2, 0, 1, hipY - 1.6, 1));
+      put(nm, BOX, shoes, TR(x, 1, .9, 3, 2, 5.2));
+      put(nm, SPH(8, 4, 0, Math.PI * 2, 0, Math.PI / 2), shoes, TR(x, 2, 3.1, 1.5, .9, 1.2));
+    }
   }
-  // neck and head
-  rr(-1.5, sh - .5, 3, 2.4, .8); fillStroke(skin);
-  const hy = headZ;
-  const bald = look.hairStyle === "bald";
-  const longHair = ["straight", "wavy", "curlyLong", "sidePony"].includes(look.hairStyle);
-  if (longHair) { c.beginPath(); c.moveTo(-hr - .6, hy + 1); c.quadraticCurveTo(-hr - 1.4, hy - 7, -hr + .4, hy - 8.4); c.lineTo(hr - .4, hy - 8.4); c.quadraticCurveTo(hr + 1.4, hy - 7, hr + .6, hy + 1); c.closePath(); fillStroke(hair); if (look.ends) { c.beginPath(); c.rect(-hr, hy - 8.4, hr * 2, 2); c.fillStyle = look.ends; c.fill(); } }
-  if (look.hairStyle === "pony" && back) { c.beginPath(); c.ellipse(0, hy - 5, 1.8, 4, 0, 0, 7); fillStroke(hair); }
-  // ears
-  for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * hr, hy - .4, 1.2, 1.6, 0, 0, 7); fillStroke(skin); }
-  c.beginPath(); c.ellipse(0, hy, hr, hr * 1.05, 0, 0, 7); fillStroke(back && !bald ? hair : skin);
-  if (back) {
-    if (bald) { c.beginPath(); c.ellipse(0, hy - 1.5, hr * .98, hr * .55, 0, Math.PI, 2 * Math.PI); c.fillStyle = hexA(hair, .55); c.fill(); }
+  // hips, body and shoulders
+  put("body", CYL(tb, tb - .1, 12), pants, TR(0, hipY, 0, 1, 3, .7));
+  put("body", CYL(tw, tb, 12), top, TR(0, (hipY + shY) / 2 + .7, 0, 1, shY - hipY - 1.4, .66));
+  put("body", SPH(12, 6, 0, Math.PI * 2, 0, Math.PI / 2), top, TR(0, shY - .7, 0, tw, 2.4, tw * .66));
+  put("body", CYL(1.5, 1.6, 8), skin, TR(0, shY + 1.4, 0, 1, 3, 1));
+  const wear = pt.wear || (look.collarCol ? "shirt" : "");
+  if (wear === "blazer" || wear === "shirt" || wear === "polo") {
+    const inner = wear === "blazer" ? (pt.inner || "#f4f4f2") : mixHex(top, "#ffffff", .25);
+    put("body", TOR(.45, 5, 12), inner, TR(0, shY + .5, .2, 2, 2, 2, Math.PI / 2 + .2));
+    if (wear === "blazer") {
+      put("body", BOX, inner, TR(0, shY - 4.2, tw * .62, 2.2, 7.5, .3, -.08));
+      if (pt.tie) put("body", BOX, pt.tie, TR(0, shY - 4.6, tw * .66, .8, 6, .3, -.08));
+      for (const s of [-1, 1]) put("body", BOX, shade(top, .8), TR(s * 1.6, shY - 3.2, tw * .63, .5, 6, .35, -.08, 0, s * .28));
+    }
+  }
+  // arms: hanging at the sides, or reaching forward to a keyboard when sitting
+  for (const s of [-1, 1]) {
+    const nm = s < 0 ? "armL" : "armR", ax = s * sx, ay = shY - 1.2, sl = top;
+    put(nm, SPH(8, 6), sl, TR(ax, ay, 0, 1.6));
+    if (seated) {
+      const ex = ax + s * .2, ey = ay - 5.6, ez = 1.8;
+      put(nm, CYL(1.5, 1.35, 8), sl, TR((ax + ex) / 2, (ay + ey) / 2, ez / 2, 1, 6, 1, -.3));
+      put(nm, SPH(6, 5), sl, TR(ex, ey, ez, 1.35));
+      put(nm, CYL(1.35, 1.2, 8), sl, TR(ex - s * .9, ey + .2, ez + 3.2, 1, 6.4, 1, Math.PI / 2 - .05, 0, 0));
+      put(nm, SPH(6, 5), skin, TR(ex - s * 1.6, ey + .3, ez + 6.8, 1.35, 1.1, 1.5));
+    } else {
+      put(nm, CYL(1.5, 1.3, 8), sl, TR(ax + s * .55, ay - 6, 0, 1, 12, 1, 0, 0, s * .09));
+      put(nm, SPH(6, 5), skin, TR(ax + s * 1.15, ay - 12.6, .1, 1.4));
+    }
+  }
+  /* ---------- The head ---------- */
+  const HM = TR(0, headY, 0, 1, 1.07, 1);
+  const h = (geo, col, x, y, z, sx2 = 1, sy2 = sx2, sz2 = sx2, rx = 0, ry = 0, rz = 0) => put("head", geo, col, HM.clone().multiply(TR(x, y, z, sx2, sy2, sz2, rx, ry, rz)));
+  h(SPH(14, 10), skin, 0, 0, 0, R);
+  for (const s of [-1, 1]) h(SPH(6, 5), skin, s * 4.9, -.3, -.2, .6, 1.1, .85);
+  h(SPH(6, 5), shade(skin, .94), 0, -.7, 4.95, .7, .6, .55);
+  for (const s of [-1, 1]) h(SPH(6, 5), INKP, s * 1.8, .35, 4.6, .52, .72, .34);
+  for (const s of [-1, 1]) h(SPH(6, 4), mixHex(skin, "#ee6f6a", .35), s * 3.2, -1.3, 3.8, .95, .55, .3, 0, s * .65);
+  if (look.brows || pt.brows || !fem) for (const s of [-1, 1]) h(BOX, pt.browCol || shade(hair, 1), s * 1.95, 1.85, 4.48, 1.8, .38, .4, 0, s * .38, -s * .1);
+  // beard: a shell round the jaw, and a moustache
+  const bd = look.beard, bcol = pt.beardGrey ? mixHex(look.beardCol || pt.beardCol || hair, pt.beardGrey, .35) : (look.beardCol || pt.beardCol || hair);
+  let mouthZ = 4.62;
+  if (bd === "full" || bd === "short" || bd === "scruff" || bd === "stubble") {
+    const rr = { full: 1.05, short: 1.04, scruff: 1.03, stubble: 1.015 }[bd], t0 = { full: .57, short: .6, scruff: .6, stubble: .6 }[bd];
+    const c = bd === "stubble" ? mixHex(skin, bcol, .32) : bd === "scruff" ? mixHex(skin, bcol, .6) : bcol;
+    h(SPH(14, 5, 0, Math.PI, Math.PI * t0, Math.PI * (.95 - t0)), c, 0, 0, 0, R * rr);
+    if (bd !== "stubble") h(SPH(8, 5), c, 0, -1.5, 4.85 + (rr - 1) * 3, 1.9, .55, .7);
+    if (R * rr > 4.7) mouthZ = Math.sqrt((R * rr + .12) ** 2 - 2.05 ** 2);
+  } else if (bd === "goatee") {
+    h(SPH(8, 6), bcol, 0, -4.3, 3.4, 1.5, 1.4, 1); h(SPH(8, 5), bcol, 0, -1.5, 4.85, 1.7, .5, .6);
+  }
+  h(TOR(.2, 4, 10, Math.PI), bd === "full" || bd === "short" ? "#f4ece6" : "#6b2a2a", 0, -1.85, mouthZ, 1.05, .9, 1, -.3, 0, Math.PI);
+  // glasses
+  if (look.glasses) {
+    const g = look.glasses, gc = g.col || INKP, round = g.shape === "round";
+    for (const s of [-1, 1]) round ? h(TOR(.17, 5, 14), gc, s * 1.85, .35, 4.98, 1.45) : h(TOR(.17, 3, 4), gc, s * 1.85, .35, 4.98, 1.62, 1.25, 1, 0, 0, Math.PI / 4);
+    h(BOX, gc, 0, .6, 5.15, 1, .22, .22);
+    for (const s of [-1, 1]) h(BOX, gc, s * 4.35, .45, 2.5, .22, .22, 4.8, 0, s * .32);
+  }
+  // hair: a cap over the top, the back of the head, and whatever makes each style its own
+  const hs = look.hairStyle || "short", cut = pt.cut || "";
+  const cap = (tilt, rr = 1.07, tl = .5) => h(SPH(14, 6, 0, Math.PI * 2, 0, Math.PI * tl), hair, 0, .15, -.15, R * rr, R * rr, R * rr, -tilt);
+  const back = (t1 = .72) => h(SPH(12, 6, Math.PI, Math.PI, Math.PI * .22, Math.PI * (t1 - .22)), hair, 0, 0, 0, R * 1.05);
+  const recede = (pt.recede || 0) * .05;
+  if (hs === "bald") {
+    h(SPH(12, 3, Math.PI * .9, Math.PI * 1.2, Math.PI * .42, Math.PI * .16), hair, 0, 0, 0, R * 1.03);
+  } else if (["straight", "wavy", "curlyLong", "pony", "sidePony"].includes(hs) || (hs === "curly" && fem)) {
+    cap(.12, 1.08, .52); back(.75);
+    if (hs === "pony") { h(SPH(8, 6), hair, 0, 1.4, -5.6, 1.9); h(SPH(8, 6), hair, 0, -2.6, -6.4, 1.6, 2.6, 1.5); }
+    else if (hs === "sidePony") { h(SPH(8, 6), hair, 4.6, -.5, -2.6, 1.8); h(SPH(8, 6), hair, 5.4, -4.2, -2.4, 1.5, 2.6, 1.5); }
+    else if (hs === "curly" || hs === "curlyLong") {
+      const r = mulberry(skin.charCodeAt(3) * 97 + hair.charCodeAt(2));
+      // curls round the back and sides, down to the shoulders, lighter at the ends if they're coloured
+      for (let k = 0; k < 30; k++) { const a = Math.PI * (.35 + r() * 1.3) + Math.PI / 2, yy = 4 - r() * 10, rad = yy > 0 ? Math.sqrt(Math.max(0, 29 - yy * yy)) + .5 : 5.3 + Math.min(1, -yy * .15); h(SPH(6, 5), yy < -4 && pt.ends ? pt.ends : hair, Math.cos(a) * rad, yy, Math.sin(a) * rad * .9 - .4, 1.25 + r() * .45); }
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.4, 4.5, Math.sin(a) * 3.4 - .5, 1.5); }
+    } else {
+      // long and straight (or wavy): down the back to the shoulders, and strands by the face
+      h(CYL(R * 1.04, R * 1.14, 12, true, Math.PI / 2, Math.PI), hair, 0, -4.2, -.2, 1, 9, 1);
+      h(CYL(R * 1.14, R * 1.14, 12, false, Math.PI / 2, Math.PI), look.ends || hair, 0, -9.2, -.2, 1, 1.4, 1);
+      for (const s of [-1, 1]) h(BOX, hair, s * 4.75, -3.2, 1.6, 1.1, 8.5, 2.6, 0, 0, -s * .04);
+      if (hs === "wavy") for (let k = 0; k < 6; k++) h(SPH(6, 4), hair, Math.cos(Math.PI * (.15 + k * .14)) * 5.6, -8.6, -Math.sin(Math.PI * (.15 + k * .14)) * 4.6, 1.4);
+    }
   } else {
-    // face: eyes, brows, cheeks and a smile
-    c.fillStyle = ink;
-    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 2, hy - .1, .55, .75, 0, 0, 7); c.fill(); }
-    if (look.brows) { c.strokeStyle = shade(hair, 1); c.lineWidth = .55; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 1.1, hy + 1.6); c.lineTo(s * 3, hy + 1.4); c.stroke(); } }
-    c.fillStyle = "rgba(238,111,106,.35)"; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 3.3, hy - 1.7, 1.1, .7, 0, 0, 7); c.fill(); }
-    // beards
-    const b = look.beard, bc = look.beardCol || hair;
-    if (b === "full" || b === "short" || b === "scruff") {
-      // round the jaw from ear to ear, leaving the mouth clear, and a moustache above it
-      const low = hy - hr * 1.12 - (b === "full" ? 1 : 0);
-      c.beginPath(); c.moveTo(-hr + .3, hy - 1); c.quadraticCurveTo(-hr + .2, low + 1, 0, low); c.quadraticCurveTo(hr - .2, low + 1, hr - .3, hy - 1);
-      c.lineTo(hr - 1.4, hy - 1.6); c.quadraticCurveTo(2.6, hy - 4.6, 0, hy - 4.2); c.quadraticCurveTo(-2.6, hy - 4.6, -hr + 1.4, hy - 1.6); c.closePath();
-      c.fillStyle = b === "scruff" ? hexA(bc.length === 7 ? bc : "#1f1b19", .45) : bc; c.fill();
-      if (b !== "scruff") { c.beginPath(); c.ellipse(0, hy - 2.2, 2.3, .7, 0, 0, 7); c.fill(); }
-    } else if (b === "stubble") { c.beginPath(); c.ellipse(0, hy - 3, hr * .78, 2.2, 0, 0, Math.PI, true); c.fillStyle = hexA(bc.length === 7 ? bc : "#1f1b19", .25); c.fill(); }
-    else if (b === "goatee") { c.beginPath(); c.ellipse(0, hy - 4.4, 1.6, 1.4, 0, 0, 7); c.fillStyle = bc; c.fill(); }
-    c.strokeStyle = b === "full" || b === "short" ? "#f4e9e0" : ink; c.lineWidth = .5; c.beginPath(); c.arc(0, hy - 1.6, 1.5, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
-    if (look.glasses) { const g = look.glasses; c.strokeStyle = g.col || ink; c.lineWidth = .5; for (const s of [-1, 1]) { c.beginPath(); g.shape === "round" ? c.arc(s * 2.1, hy, 1.6, 0, 7) : c.roundRect(s * 2.1 - 1.7, hy - 1.2, 3.4, 2.5, .6); c.stroke(); } c.beginPath(); c.moveTo(-.5, hy + .2); c.lineTo(.5, hy + .2); c.stroke(); }
-  }
-  // hair on top
-  if (!bald && !back) {
-    const st = look.hairStyle;
-    c.beginPath();
-    if (st === "spiky") { c.moveTo(-hr - .2, hy + 1.2); for (let k = 0; k <= 6; k++) { const x = -hr + k * hr / 3; c.lineTo(x, hy + hr + (k % 2 ? 2.4 : .6)); } c.lineTo(hr + .2, hy + 1.2); c.quadraticCurveTo(0, hy + 3, -hr - .2, hy + 1.2); }
-    else if (st === "curly" || st === "curlyLong") { for (let k = 0; k < 9; k++) { const a = Math.PI * (.05 + k * .9 / 8); c.moveTo(Math.cos(a) * hr + 1.6, hy + Math.sin(a) * hr * 1.05); c.arc(Math.cos(a) * hr, hy + Math.sin(a) * hr * 1.05, 1.8, 0, 7); } c.ellipse(0, hy + 2.4, hr, hr * .7, 0, 0, Math.PI); }
-    else if (st === "messy") { c.moveTo(-hr - .3, hy + .6); c.quadraticCurveTo(-hr - .6, hy + hr + 1.6, -1, hy + hr + 1.4); c.lineTo(0, hy + hr + 2.4); c.lineTo(1.4, hy + hr + 1.2); c.quadraticCurveTo(hr + .8, hy + hr + 1, hr + .3, hy + .6); c.quadraticCurveTo(2, hy + 3.4, -1, hy + 2.6); c.quadraticCurveTo(-3, hy + 3.4, -hr - .3, hy + .6); }
-    else { c.moveTo(-hr - .3, hy + .4); c.quadraticCurveTo(-hr - .4, hy + hr + 1.4, 0, hy + hr + 1.2); c.quadraticCurveTo(hr + .4, hy + hr + 1.4, hr + .3, hy + .4); c.quadraticCurveTo(hr - 1, hy + 2.8, 1, hy + 3); c.quadraticCurveTo(-2.5, hy + 3.4, -hr - .3, hy + .4); }
-    c.closePath(); fillStroke(hair);
-    if (st === "pony" || st === "sidePony") { c.beginPath(); c.ellipse(st === "pony" ? 0 : hr + .5, st === "pony" ? hy + hr + 1.4 : hy - 2, 1.6, 2.2, 0, 0, 7); fillStroke(hair); }
+    // short cuts: a cap and the back; a quiff, a fringe, spikes or curls on top
+    const tight = cut === "crop" || cut === "fade" ? 1.045 : 1.07;
+    cap(.3 + recede, tight); back(.66);
+    if (hs === "messy" || cut === "messy" || cut === "swept") { const lean = pt.lean || 1; for (const [x, y, z] of [[-2.2, 4.6, 2], [0, 5.1, 1.4], [2.2, 4.5, 2.2], [1, 5.2, -.8], [-1.4, 5, -1.2]]) h(SPH(8, 5), hair, x + lean * .5, y, z, 2.2, 1.1, 2); }
+    if (cut === "quiff" || pt.lift) h(SPH(10, 6), hair, (pt.lean || 0) * .6, 4.9 + (pt.lift || 3) * .12, 2.4, 3.2, 1.6, 2.4, -.3);
+    if (cut === "fringe") h(BOX, hair, 0, 3.6, 4.3, 6.4, 1.6, 1.6, -.5);
+    if (hs === "spiky" || pt.spiky) for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, rr = k % 2 ? 2.6 : 1.2; h(CONE(5), hair, Math.cos(a) * rr, 5.6, Math.sin(a) * rr + .6, 1.1, 2.6, 1.1, Math.sin(a) * .5 - .25, 0, -Math.cos(a) * .5); }
+    if (hs === "curly") for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.6, 4.2 + (k % 2) * .4, Math.sin(a) * 3.6 - .3, 1.7); }
   }
   // holiday hats
-  if (look.hat === "santa") { c.beginPath(); c.moveTo(-hr - .4, hy + hr * .55); c.quadraticCurveTo(0, hy + hr + 7, hr + 3.6, hy + hr + 2.6); c.lineTo(hr + .4, hy + hr * .55); c.closePath(); fillStroke("#d63a3a"); rr(-hr - .8, hy + hr * .45 - .6, hr * 2 + 1.6, 2.2, 1.1); fillStroke("#ffffff"); c.beginPath(); c.arc(hr + 3.8, hy + hr + 2.4, 1.3, 0, 7); fillStroke("#ffffff"); }
-  if (look.hat === "antlers") { c.strokeStyle = "#8a5a3c"; c.lineWidth = .9; c.lineCap = "round"; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 2.4, hy + hr * .8); c.lineTo(s * 3.6, hy + hr + 4); c.moveTo(s * 3.1, hy + hr + 2.4); c.lineTo(s * 5, hy + hr + 3); c.stroke(); } }
-  if (look.hat === "beanie") { c.beginPath(); c.ellipse(0, hy + 2.6, hr + .4, hr * .9, 0, 0, Math.PI); c.closePath(); fillStroke(look.beanie || "#2f7f57"); rr(-hr - .6, hy + 1.6, hr * 2 + 1.2, 2, 1); fillStroke("#ffffff"); }
-  c.restore();
-  return [W, H];
+  if (look.hat === "santa") {
+    const cm = TR(0, 6.4, -.8, 5.3, 8.4, 5.3, -.55);
+    h(CONE(12), "#d63a3a", 0, 6.4, -.8, 5.3, 8.4, 5.3, -.55);
+    const tip = new T3.Vector3(0, .5, 0).applyMatrix4(cm);
+    h(SPH(8, 6), "#ffffff", tip.x, tip.y, tip.z, 1.2);
+    h(TOR(.18, 6, 18), "#ffffff", 0, 2.7, -.4, 5.3, 5.3, 5.3, Math.PI / 2 + .08);
+  } else if (look.hat === "antlers") {
+    for (const s of [-1, 1]) { h(CYL(.32, .4, 5), "#8a5a3c", s * 3, 7, -.3, 1, 5, 1, 0, 0, -s * .35); h(CYL(.28, .3, 5), "#8a5a3c", s * 4.3, 7.8, -.3, 1, 2.6, 1, 0, 0, -s * 1.1); }
+    h(TOR(.2, 4, 14, Math.PI), "#8a5a3c", 0, 2, 0, 5.2, 5.2, 5.2, 0, Math.PI / 2, 0);
+  } else if (look.hat === "beanie") {
+    h(SPH(12, 6, 0, Math.PI * 2, 0, Math.PI * .5), look.beanie || "#2f7f57", 0, .9, -.1, R * 1.13);
+    h(TOR(.2, 6, 18), "#ffffff", 0, 1.3, -.1, 5.5, 5.5, 5.5, Math.PI / 2);
+    h(SPH(8, 6), "#ffffff", 0, 6.6, 0, 1.3);
+  }
+  const pivots = { body: [0, 0, 0], head: [0, headY - 4, 0], armL: [-sx, shY - 1.2, 0], armR: [sx, shY - 1.2, 0], legL: [-2.1, hipY, 0], legR: [2.1, hipY, 0] };
+  const root = new T3.Group(), meshes = {};
+  for (const k in parts) { meshes[k] = meshOf(parts[k], pivots[k]); root.add(meshes[k]); }
+  return { root, meshes, headY };
 }
-function personTex(look, seated, back) {
-  const c = document.createElement("canvas"); c.width = SPR_W * PX_U; c.height = SPR_H * PX_U;
-  drawPerson(c.getContext("2d"), look, seated, back);
-  const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.userData = { c };
-  return t;
-}
-const PERSON_GEO = new T3.PlaneGeometry(SPR_W, SPR_H).translate(0, SPR_H / 2, 0);
-const PEOPLE3 = [], PEOPLE_SCALE = .9;
 // a person in the 3D office: m has x, y (where they are), f (which way they face), seated
 function addPerson(m, look) {
-  PX_U = m.leader ? 9 : 5;
-  const front = personTex(look, m.seated, false), back = personTex(look, m.seated, true);
-  const mat = new T3.MeshLambertMaterial({ map: front, alphaTest: .5, side: T3.DoubleSide });
-  const mesh = new T3.Mesh(PERSON_GEO, mat); mesh.userData.who = m; mesh.scale.setScalar(PEOPLE_SCALE);
-  scene3.add(mesh);
-  const p = { m, mesh, front, back, look, bob: Math.random() * 6, showing: "front" };
+  const fig = buildFigure(look, { seated: m.seated, fem: m.he === false, rig: m.leader || m.walker, portrait: m.leader ? m.portrait : null });
+  fig.root.scale.setScalar(PEOPLE_SCALE);
+  const hit = new T3.Mesh(HIT_GEO, PHIT_MAT); hit.userData.who = m; hit.scale.set(1, m.seated ? .85 : 1, 1); fig.root.add(hit);
+  scene3.add(fig.root);
+  const yaw = m.f ? Math.atan2(FACE[m.f][0], FACE[m.f][1]) : (m.yaw != null ? m.yaw : Math.random() * Math.PI * 2);
+  const p = { m, root: fig.root, parts: fig.meshes, hit, bob: Math.random() * 6, yaw, baseYaw: yaw, head: 0, phase: 0 };
+  fig.root.rotation.y = yaw;
   m.p3 = p; PEOPLE3.push(p);
   return p;
 }
@@ -4349,16 +4592,19 @@ const FIRST_LINES = [
   "Morning! Mind the beanbags in the collab corner, they swallow people whole.",
   "Hi there. If you see the board room TV, it's showing Plum TV again.",
   "Hello! I'm on my third cup of tea today. It's that kind of week.",
+  "Hey! Some of the leaders could use a hand today. Look for the ones with a star over their heads.",
+  "Hi! Hold Shift to run, if you're in a hurry. Everyone here always is.",
 ];
 function crowdLook(r) {
   const fem = r() < .45;
   const top = pick(TOPS, r);
   const look = {
+    fem,
     skin: pick(["#f1c8a5", "#e0a77f", "#c68a5c", "#a46a3f", "#d8a070", "#b97f55", "#eab88c"], r),
     hair: pick(["#1f1b19", "#1f1b19", "#2a1d14", "#3b2618", "#161414", "#4a3426"], r),
     hairStyle: fem ? pick(["straight", "wavy", "curlyLong", "pony", "sidePony", "curly"], r) : pick(["short", "short", "messy", "spiky", "bald", "curly"], r),
     top, pants: pick(["#2c3340", "#2b2b2e", "#3d4a6b", "#5a5f6b", "#2c3a66", "#6b4f3a"], r), shoes: pick(SHOE_COLS, r),
-    brows: !fem, pattern: r() < .12 ? "dots" : "plain",
+    brows: !fem,
   };
   if (!fem && r() < .35) look.beard = pick(["full", "stubble", "short", "scruff"], r);
   if (r() < .28) look.glasses = { col: pick(["#141212", "#7a7a7e", "#8a5a3c"], r), shape: r() < .3 ? "round" : "" };
@@ -4367,7 +4613,7 @@ function crowdLook(r) {
 }
 function addCrowd(x, y, seated, team, r, extra = {}) {
   const m = { name: "Plum team", team, seed: 7000 + CROWD.length * 53, x, y, seated, crowd: true, ...extra };
-  m.look = crowdLook(r);
+  m.look = crowdLook(r); m.he = !m.look.fem;
   m.lines = [pick(FIRST_LINES, r)];
   const near = LEADERS.find(l => l.zone === team);
   if (near && r() < .6) m.lines = [`Hi! I'm in ${team}. ${near.name.split(" ")[0]} leads us and sits just over there, go and say hello.`];
@@ -4378,7 +4624,7 @@ function buildCrowd() {
   const r = mulberry(2026);
   // most empty desks have someone at them
   for (const d of DESKS) {
-    if (d.taken || d.board || r() < .25) continue;
+    if (d.taken || d.board || r() < .3) continue;
     d.crowd = addCrowd(d.px, d.py, true, d.zone ? d.zone.name : "Plum", r, { f: d.f, desk: d });
   }
   // meetings going on in about half the rooms
@@ -4386,17 +4632,17 @@ function buildCrowd() {
     if (room.kind !== "meet" || !room.chairs || r() < .45) continue;
     const cx = (room.x0 + room.x1) / 2, cy = (room.y0 + room.y1) / 2;
     room.chairs.forEach(([x, y, ax], k) => { if (k === 0 || r() < .8) addCrowd(x, y, true, room.name, r, { room, f: ax === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N") }); });
-    if (room.chairs.length > 1 && r() < .5) addCrowd(cx + (room.x1 - room.x0) * .32, cy + (room.y1 - room.y0) * .3, false, room.name, r, { room });
+    if (room.chairs.length > 1 && r() < .5) { const x = cx + (room.x1 - room.x0) * .32, y = cy + (room.y1 - room.y0) * .3; addCrowd(x, y, false, room.name, r, { room, yaw: Math.atan2(cx - x, cy - y) }); }
   }
   // a few in the pantry, round the table and by the coffee machine
   const [px0, py0, px1, py1] = PANTRY;
   for (const [x, y] of [[px0 + 20, py0 + 20], [px0 + 50, py0 + 22], [px0 + 82, py0 + 40], [px1 - 12, py1 - 8]]) if (canStand(x, y)) addCrowd(x, y, false, "Pantry", r);
   const [nx0, ny0] = NPANTRY;
   for (const [x, y] of [[nx0 + 58, ny0 + 38], [nx0 + 70, ny0 + 32]]) if (canStand(x, y)) addCrowd(x, y, false, "Pantry", r);
-  // chatting in the collab corners
+  // chatting in the collab corners, turned toward each other
   for (const z of ZONES.filter(z => z.collab)) {
-    const [x0, y0, x1, y1] = z.rects[0];
-    for (let k = 0; k < 3; k++) { const x = x0 + 12 + r() * (x1 - x0 - 24), y = y0 + 12 + r() * (y1 - y0 - 24); if (canStand(x, y, 4)) addCrowd(x, y, false, z.name, r); }
+    const [x0, y0, x1, y1] = z.rects[0], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for (let k = 0; k < 3; k++) { const x = x0 + 12 + r() * (x1 - x0 - 24), y = y0 + 12 + r() * (y1 - y0 - 24); if (canStand(x, y, 4)) addCrowd(x, y, false, z.name, r, { yaw: Math.atan2(cx - x, cy - y) }); }
   }
   // and people walking between places
   const spots = [...PLACES.map(p => [p[1], p[2]]), ...ZONES.filter(z => z.labelAt).map(z => z.labelAt)].filter(([x, y]) => canStand(x, y));
@@ -4409,9 +4655,11 @@ function buildCrowd() {
 // a walker picks somewhere to go, walks there, waits a moment and goes again
 function moveWalkers(dt) {
   for (const m of CROWD) {
-    if (!m.walker || m.talking) continue;
+    if (!m.walker) continue;
+    if (m.talking) { m.moving = false; continue; }
     if (m.path && m.path.length) {
       const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, dd = Math.hypot(dx, dy), s = 22 * dt;
+      if (dd > .01) m.heading = Math.atan2(dx, dy);
       if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; } }
       else { m.x += dx / dd * s; m.y += dy / dd * s; m.moving = true; }
       continue;
@@ -4425,33 +4673,447 @@ function moveWalkers(dt) {
     }
   }
 }
-// every frame: turn each person to face you, show their back if you're behind them, and let them move
+// every frame: walk, turn to you when talking, glance up as you pass, and the name tags
 const _cam = new T3.Vector3();
-function updatePeople(now) {
+const turnToward = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+function updatePeople(now, dt) {
   camera.getWorldPosition(_cam);
-  const t = now / 1000;
+  const t = now / 1000, k = Math.min(1, dt * 6), typing = talkTyping();
   for (const p of PEOPLE3) {
-    const m = p.m, x = m.x, y = m.y;
+    const m = p.m, x = m.x, y = m.y, P = p.parts;
+    const dx = _cam.x - x, dy = _cam.z - y, dist = Math.hypot(dx, dy), toYou = Math.atan2(dx, dy);
+    const talking = dlg.open && dlg.m === m;
+    // which way the body faces: where they're walking, at you if they're standing and talking, or their usual way
+    let want = p.baseYaw;
+    if (m.moving && m.heading != null) want = m.heading;
+    else if (!m.seated && talking) want = toYou;
+    else if (m.walker && m.heading != null) want = m.heading;
+    p.yaw = turnToward(p.yaw, want, k);
     let z = 0;
-    if (m.moving) z = Math.abs(Math.sin(t * 9 + p.bob)) * .7;
-    else if (m.talking && dlg.open && talkTyping()) z = Math.abs(Math.sin(t * 12)) * .5;
-    else if (m.seated) z = Math.sin(t * 1.6 + p.bob) * .12;
-    p.mesh.position.set(x, z, y);
-    const dx = _cam.x - x, dy = _cam.z - y;
-    p.mesh.rotation.y = Math.atan2(dx, dy);
-    // seen from behind (relative to where they face), show their back
-    if (m.f && !m.talking) {
-      const [fx, fy] = FACE[m.f], behind = fx * dx + fy * dy < -4;
-      const want = behind ? "back" : "front";
-      if (p.showing !== want) { p.showing = want; p.mesh.material.map = behind ? p.back : p.front; }
-    } else if (p.showing !== "front") { p.showing = "front"; p.mesh.material.map = p.front; }
+    if (m.moving) { p.phase += dt * 9; z = Math.abs(Math.sin(p.phase)) * .5; }
+    p.root.position.set(x, z, y); p.root.rotation.y = p.yaw;
+    // arms and legs swing when walking; hands talk when talking
+    const sw = m.moving ? Math.sin(p.phase) * .6 : 0, gest = talking && typing;
+    if (P.legL) { P.legL.rotation.x = sw; P.legR.rotation.x = -sw; }
+    if (P.armL) {
+      if (m.seated) { const ty = Math.sin(t * 14 + p.bob) * .04; P.armL.rotation.x = gest ? 0 : ty; P.armR.rotation.x = gest ? -.35 + Math.sin(t * 5) * .18 : -ty; }
+      else { P.armL.rotation.x = -sw * .8; P.armR.rotation.x = gest ? -.9 + Math.sin(t * 4) * .3 : sw * .8; P.armR.rotation.z = gest ? .25 : 0; }
+    }
+    // heads turn toward you when you're talking to them, or when you come close
+    if (P.head) {
+      let hw = 0;
+      if (talking || (dist < 45 && !m.moving)) hw = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(toYou - p.yaw), Math.cos(toYou - p.yaw))));
+      p.head += (hw - p.head) * Math.min(1, dt * 4);
+      P.head.rotation.y = p.head;
+      P.head.rotation.x = gest ? Math.sin(t * 7) * .05 : 0;
+    }
     if (m.tag) {
-      const dist = Math.hypot(dx, dy);
-      m.tag.position.set(x, (m.seated ? 34 : 40) + z, y);
-      m.tag.material.opacity = clamp01((170 - dist) / 60) * clamp01((dist - 20) / 10);
-      m.tag.visible = dist > 20 && dist < 170 && !(dlg.open && dlg.m === m);
+      m.tag.position.set(x, (m.seated ? 35 : 41) + z, y);
+      m.tag.material.opacity = clamp01((200 - dist) / 60) * clamp01((dist - 16) / 10);
+      m.tag.visible = dist > 16 && dist < 200 && !talking;
     }
   }
+}
+
+/* ---------- Quests: errands round the office for the leaders, and a bag to carry things in ----------
+   Abhishek's quest runs the whole time: meet every leader. The others are offered in conversation
+   ("Need a hand with anything?"). Each step is a person to talk to, or a thing to pick something up
+   from. What you carry, what you've done and who you've met are kept between visits. */
+const QUESTS = [
+  { id: "main", giver: "Abhishek", title: "Meet the leaders", auto: true, reward: "Plum Office pass",
+    steps: [
+      { meetAll: true, task: n => `Meet all ${LEADERS.length} leaders (${n} of ${LEADERS.length})` },
+      { who: "Abhishek", task: () => "Go back and see Abhishek", say: [
+        "You've met everyone? All of them? That's more than some of our new joiners manage in their first month!",
+        "So now you know how Plum works. Every team you walked past is about one thing: making sure health insurance actually works when someone needs it.",
+        "Here, take this. An honorary Plum Office pass. You've earned it. Come back any time, happy holidays!"] },
+    ] },
+  { id: "logos", giver: "Avik", title: "Customer logos", reward: "Thank-you note from Avik",
+    offer: ["Oh, actually, yes! Could you do me a quick favour?", "I'm building a wall of customer logos for a renewal deck, and Shreyas's team has the logo pack. Could you go and grab it from him? Marketing sits over by the windows."],
+    steps: [
+      { who: "Shreyas", task: () => "Get the logo pack from Shreyas in Marketing", say: ["Avik sent you? Ha, of course he did.", "Here's the logo pack, fresh from the brand folder. Tell him I want a credit on that deck!"], take: "Customer logo pack" },
+      { who: "Avik", task: () => "Bring the logo pack back to Avik", need: "Customer logo pack", say: ["The logos! You're a star.", "Honestly, our customers' logos side by side is the best renewal pitch there is. Thank you!"] },
+    ] },
+  { id: "claim", giver: "Debankur", title: "Rush the claim file", reward: "Claims Buddy badge", timer: 90,
+    offer: ["You've got good timing. I need a runner!", "This claim file needs a doctor's eye, and Prayat's team has our doctors. Can you get it over to him in Health & Wellness? Quick as you can, someone's waiting on it. Hold Shift to run!"],
+    accept: ["Here's the file. Go, go, go!"], give: "Claim file",
+    steps: [
+      { who: "Prayat", task: () => "Run the claim file to Prayat in Health & Wellness", need: "Claim file",
+        say: ["Whoa, that was fast! Let me look.", "Right, our doctor will take it from here. Tell Debankur it's in good hands."],
+        late: ["There you are! A little slower than Debankur hoped, but it got here.", "Our doctor will take it from here. Thanks for running it over."] },
+    ] },
+  { id: "coffee", giver: "Atul", title: "A coffee for Atul", reward: "Plum mug",
+    offer: ["Ah, could you? I've been on calls all morning and I haven't moved from this chair.", "There's a coffee machine in the pantry. Would you bring me one? I'd owe you big time."],
+    steps: [
+      { thing: "coffee", task: () => "Get a coffee from the pantry machine", take: "Coffee", got: "One coffee, nice and hot." },
+      { who: "Atul", task: () => "Bring the coffee to Atul", need: "Coffee", say: ["Oh, you legend. Thank you!", "Here, have a Plum mug. Next coffee's on me."] },
+    ] },
+  { id: "signoff", giver: "Akshay", title: "Two sign-offs", reward: "Honorary sales badge",
+    offer: ["Actually, yes! We're about to close a big one.", "I need sign-offs on the proposal from CP and Sarthak before it goes out. Could you chase them for me? They're both in Sales."],
+    steps: [
+      { who: "Chaitaanya", task: () => "Get CP's sign-off", say: ["AG's proposal? Let me see.", "Looks great. Signed! Now go find Sarthak."], take: "CP's sign-off" },
+      { who: "Sarthak", task: () => "Get Sarthak's sign-off", say: ["The proposal, finally. Okay, okay, it's good.", "Signed. Run it back to AG before he calls me again!"], take: "Sarthak's sign-off" },
+      { who: "Akshay", task: () => "Bring both sign-offs to AG", need: "Sarthak's sign-off", needAlso: "CP's sign-off", say: ["Both of them? In one go? You're hired.", "Kidding. Mostly. Here, an honorary sales badge. Thank you!"] },
+    ] },
+  { id: "agreement", giver: "Aditya", title: "The partner agreement", reward: "Partnerships pin",
+    offer: ["Perfect timing, actually.", "I just sent a signed partner agreement to the printer by the copier. Could you fetch it for me before someone takes it by mistake?"],
+    steps: [
+      { thing: "copier", task: () => "Pick up the agreement from the copier", take: "Partner agreement", got: "Still warm from the printer." },
+      { who: "Aditya", task: () => "Bring the agreement to Aditya", need: "Partner agreement", say: ["That's the one. Thank you!", "One more insurer and claims move even faster. Here, a partnerships pin for your trouble."] },
+    ] },
+  { id: "poster", giver: "Saurabh", title: "A poster for Engineering", reward: "Builder's Residency sticker",
+    offer: ["Yes, actually! Small thing.", "Priya has the new Builder's Residency poster, and I'd love it up here in Engineering, Product & Design. Could you ask her for it? She's in the HR cabin."],
+    steps: [
+      { who: "Priya", task: () => "Ask Priya for the Builder's Residency poster", say: ["The poster? Saurabh's been asking all week.", "Here you go. We're looking for people who can both think and build. Tell him to put it somewhere people will actually see it!"], take: "Residency poster" },
+      { who: "Saurabh", task: () => "Bring the poster to Saurabh", need: "Residency poster", say: ["Brilliant, thank you!", "That's going right next to Ashish's desk. Have a sticker!"] },
+    ] },
+  { id: "welcome", giver: "Priya", title: "A welcome kit", reward: "Plum hoodie",
+    offer: ["Oh, could you? Someone new joins tomorrow and I want their desk ready.", "There's a welcome kit waiting at reception. Would you bring it to me?"],
+    steps: [
+      { thing: "reception", task: () => "Pick up the welcome kit at reception", take: "Welcome kit", got: "A welcome kit with a notebook, a bottle and a very soft hoodie." },
+      { who: "Priya", task: () => "Bring the welcome kit to Priya", need: "Welcome kit", say: ["That's it, thank you!", "First days matter so much. Here, we had a spare hoodie. Happy holidays!"] },
+    ] },
+];
+const ITEM_ICON = { "Customer logo pack": "🗂️", "Claim file": "📁", "Coffee": "☕", "CP's sign-off": "✍️", "Sarthak's sign-off": "✍️", "Partner agreement": "📄", "Residency poster": "🖼️", "Welcome kit": "🎁",
+  "Plum Office pass": "🎫", "Thank-you note from Avik": "💌", "Claims Buddy badge": "🏅", "Plum mug": "☕", "Honorary sales badge": "🏅", "Partnerships pin": "📌", "Builder's Residency sticker": "✨", "Plum hoodie": "🧥", "Speedy runner badge": "⚡" };
+
+/* ---------- What you've done so far ---------- */
+const QS = { met: new Set(), bag: [], q: {}, track: "main" };
+try { const s = JSON.parse(localStorage.getItem("plum-office-quests") || "null"); if (s) { QS.met = new Set(s.met || []); QS.bag = s.bag || []; QS.q = s.q || {}; QS.track = s.track || "main"; } } catch (e) {}
+QS.q.main = QS.q.main || { step: 0 };
+for (const id in QS.q) delete QS.q[id].t0;   // a timer doesn't survive a reload
+function saveQS() { try { localStorage.setItem("plum-office-quests", JSON.stringify({ met: [...QS.met], bag: QS.bag, q: QS.q, track: QS.track })); } catch (e) {} }
+const firstOf = m => m && m.leader ? m.name.split(" ")[0] : null;
+const leaderBy = first => NPCS.find(m => m.name.split(" ")[0] === first);
+const questBy = id => QUESTS.find(q => q.id === id);
+const qState = id => QS.q[id];
+const isActive = id => QS.q[id] && !QS.q[id].done;
+const curStep = q => QS.q[q.id] && !QS.q[q.id].done ? q.steps[QS.q[q.id].step] : null;
+const bagHas = item => QS.bag.includes(item);
+function bagAdd(item) { if (!bagHas(item)) QS.bag.push(item); }
+function bagDrop(item) { QS.bag = QS.bag.filter(i => i !== item); }
+// a quest you could be offered by this person now
+const offerFrom = m => QUESTS.find(q => !q.auto && q.giver === firstOf(m) && !QS.q[q.id]);
+// whether this step is about this person (or thing)
+function stepWants(s, m, thing) {
+  if (!s) return false;
+  if (thing) return s.thing === thing;
+  if (!s.who || s.who !== firstOf(m)) return false;
+  if (s.need && !bagHas(s.need)) return false;
+  return true;
+}
+// someone with an errand for you, or who's part of one you're on
+const questWants = m => !!firstOf(m) && (!!offerFrom(m) || QUESTS.some(q => { const s = curStep(q); return stepWants(s, m) && !(s.needAlso && !bagHas(s.needAlso)); }));
+function trackedQuest() {
+  const t = questBy(QS.track);
+  if (t && isActive(t.id)) return t;
+  return QUESTS.find(q => isActive(q.id) && !q.auto) || (isActive("main") ? questBy("main") : null);
+}
+function taskText(q) {
+  const s = curStep(q); if (!s) return "";
+  return s.task(QS.met.size);
+}
+
+/* ---------- Things you can pick something up from ---------- */
+const THINGS = (() => {
+  const L = [];
+  const cnt = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
+  if (cnt) L.push({ id: "coffee", name: "Coffee machine", pos: [cnt.x0 + 16.5, cnt.y0 + 5, 27], stand: [cnt.x0 + 16.5, cnt.y1 + 12], idle: "The coffee machine hums away. Someone round here probably needs a coffee." });
+  const cop = FURNITURE.find(f => f.kind === "copier");
+  if (cop) L.push({ id: "copier", name: "Copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
+  const rec = FURNITURE.find(f => f.kind === "recdesk");
+  if (rec) L.push({ id: "reception", name: "Reception desk", pos: [(rec.x0 + rec.x1) / 2, (rec.y0 + rec.y1) / 2, 21], stand: [rec.x1 + 14, (rec.y0 + rec.y1) / 2], idle: "Reception. A bowl of sweets, a visitors' book and a lot of holiday cards." });
+  return L;
+})();
+
+/* ---------- Talking: what the quests add to a conversation ---------- */
+// lines to say first, and what happens when they've been said
+function questTalk(m) {
+  const lines = [], after = [];
+  for (const q of QUESTS) {
+    const s = curStep(q);
+    if (!s || !stepWants(s, m)) continue;
+    if (s.needAlso && !bagHas(s.needAlso)) continue;
+    const st = QS.q[q.id], late = q.timer && st.t0 != null && (performance.now() - st.t0) / 1000 > q.timer;
+    lines.push(...(late && s.late ? s.late : s.say));
+    after.push(() => advance(q, late));
+  }
+  return { lines, after };
+}
+function advance(q, late, quiet) {
+  const st = QS.q[q.id], s = q.steps[st.step];
+  if (s.need) bagDrop(s.need);
+  if (s.needAlso) bagDrop(s.needAlso);
+  if (s.take) { bagAdd(s.take); if (!quiet) toast(`${ITEM_ICON[s.take] || "•"} Got: ${s.take}`); }
+  st.step++;
+  if (st.step >= q.steps.length) finishQuest(q, late);
+  saveQS(); syncQuests();
+}
+function finishQuest(q, late) {
+  const st = QS.q[q.id]; st.done = true; delete st.t0;
+  let reward = q.reward;
+  if (q.timer && !late) reward = "Speedy runner badge";
+  if (reward) bagAdd(reward);
+  const who = q.steps[q.steps.length - 1].who, m = who && leaderBy(who);
+  celebrate(m ? [m.x, m.y, 40] : [ME.x + Math.cos(P1.yaw) * 20, ME.y + Math.sin(P1.yaw) * 20, 34], 90);
+  setTimeout(() => toast(`Quest complete: ${q.title}${reward ? `. You got ${ITEM_ICON[reward] || ""} ${reward}` : ""}`), 300);
+  if (QS.track === q.id) QS.track = "main";
+}
+function acceptQuest(q) {
+  QS.q[q.id] = { step: 0 };
+  if (q.timer) QS.q[q.id].t0 = performance.now();
+  if (q.give) bagAdd(q.give);
+  QS.track = q.id;
+  saveQS(); syncQuests();
+  toast(`New quest: ${q.title}`);
+}
+// someone you talked to: count them as met, and move the main quest on once everyone's been met
+function metLeader(m) {
+  const f = firstOf(m); if (!f || QS.met.has(f)) return;
+  QS.met.add(f);
+  const st = QS.q.main;
+  if (!st.done && st.step === 0 && QS.met.size >= LEADERS.length) { st.step = 1; toast("You've met every leader! Go back and see Abhishek in his cabin."); }
+  saveQS(); syncQuests();
+}
+// using a thing: pick up what a quest needs from it, or just have a look
+function useThing(th) {
+  for (const q of QUESTS) {
+    const s = curStep(q);
+    if (!stepWants(s, null, th.id)) continue;
+    lookAt(...th.pos);
+    toast(`${ITEM_ICON[s.take] || "•"} ${s.got || ""} Got: ${s.take}`);
+    celebrate(th.pos, 24);
+    advance(q, false, true);
+    return;
+  }
+  lookAt(...th.pos); toast(th.idle);
+}
+// a timed quest that's run out: it carries on, just late
+function questTimer() {
+  const q = QUESTS.find(q => q.timer && isActive(q.id) && QS.q[q.id].t0 != null);
+  if (!q) return null;
+  return Math.max(0, q.timer - (performance.now() - QS.q[q.id].t0) / 1000);
+}
+
+/* ---------- The quest tracker, the quest log and the bag ---------- */
+function syncQuests() {
+  const q = trackedQuest(), el = $("quest");
+  if (!q) { el.hidden = true; }
+  else {
+    el.hidden = false;
+    $("questTitle").textContent = q.title;
+    $("questTask").textContent = taskText(q);
+  }
+  $("bagCount").textContent = QS.bag.length;
+  $("bagList").innerHTML = QS.bag.length ? QS.bag.map(i => `<li><span aria-hidden="true">${ITEM_ICON[i] || "•"}</span>${i}</li>`).join("") : `<li class="none">Nothing yet. Leaders sometimes hand you things.</li>`;
+  $("questList").innerHTML = QUESTS.map(q => {
+    const st = QS.q[q.id];
+    if (st && st.done) return `<li class="done"><b>${q.title}</b><span>Done</span></li>`;
+    if (st) return `<li class="on"><button type="button" data-q="${q.id}"><b>${q.title}</b><span>${taskText(q)}</span></button></li>`;
+    return `<li class="open"><b>${q.title}</b><span>Ask ${q.giver === "Akshay" ? "AG" : q.giver} if they need a hand</span></li>`;
+  }).join("");
+}
+$("questList").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (!b) return; QS.track = b.dataset.q; saveQS(); syncQuests(); setMenu(false); });
+$("quest").addEventListener("click", e => { e.stopPropagation(); setMenu(true); const sec = $("questLog"); if (sec) sec.scrollIntoView({ block: "start" }); });
+$("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true); const sec = $("bagSec"); if (sec) sec.scrollIntoView({ block: "start" }); });
+// where the tracked quest wants you to go next
+function questGoal() {
+  const q = trackedQuest(); if (!q) return null;
+  const s = curStep(q); if (!s) return null;
+  if (s.meetAll) { let best = null, bd = Infinity; for (const m of NPCS) if (!QS.met.has(firstOf(m))) { const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
+  if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14 } : null; }
+  const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m } : null;
+}
+
+/* ---------- Markers in the office: a star over anyone with an errand for you, and an arrow to where you're going ---------- */
+const MARK_TEX = {
+  star: canvasTex(96, 96, c => { c.translate(48, 48); c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 17 : 40; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fillStyle = "#ffd95c"; c.fill(); c.lineWidth = 5; c.strokeStyle = "#2b2b2d"; c.stroke(); }),
+  arrow: canvasTex(96, 96, c => { c.beginPath(); c.moveTo(16, 18); c.lineTo(80, 18); c.lineTo(48, 82); c.closePath(); c.fillStyle = "#ee6f6a"; c.fill(); c.lineWidth = 5; c.lineJoin = "round"; c.strokeStyle = "#2b2b2d"; c.stroke(); }),
+};
+const markSprite = tex => { const s = new T3.Sprite(new T3.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 5; s.visible = false; scene3.add(s); return s; };
+const GOAL_MARK = markSprite(MARK_TEX.arrow);
+const STARS = new Map();
+function updateQuests(now) {
+  const t = now / 1000;
+  // stars over leaders who have an errand
+  for (const m of NPCS) {
+    const q = offerFrom(m);
+    let s = STARS.get(m);
+    if (!q) { if (s) s.visible = false; continue; }
+    if (!s) { s = markSprite(MARK_TEX.star); STARS.set(m, s); }
+    const d = Math.hypot(m.x - ME.x, m.y - ME.y);
+    s.visible = !(dlg.open && dlg.m === m) && d < 260;
+    s.position.set(m.x, (m.seated ? 41.5 : 47.5) + Math.sin(t * 3 + m.x) * .6, m.y);
+    s.scale.setScalar(3.4);
+  }
+  // the arrow over where to go next
+  const g = questGoal();
+  GOAL_MARK.visible = !!g && !(dlg.open && g.m && dlg.m === g.m);
+  if (g) { GOAL_MARK.position.set(g.x, g.z + Math.abs(Math.sin(t * 3)) * 2, g.y); GOAL_MARK.scale.setScalar(Math.max(3.2, Math.hypot(g.x - ME.x, g.y - ME.y) * .03)); }
+  // the timer, when there is one
+  const left = questTimer(), tq = trackedQuest();
+  const el = $("questTimer");
+  if (left != null && tq && tq.timer) { el.hidden = false; el.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}` : "Late! Deliver it anyway"; el.classList.toggle("late", left <= 0); }
+  else el.hidden = true;
+}
+
+/* ---------- Decor: big plants, pictures, wreaths, garlands, baubles, rugs and lamps ----------
+   Everything here goes into the same merged meshes as the rest of the office, so it costs a few
+   triangles and almost no draw calls. Plants and lamps block your way, like the furniture does,
+   and only go where there's still plenty of room to walk round them. */
+const _up = new T3.Vector3(0, 1, 0), _dir = new T3.Vector3(), _qd = new T3.Quaternion();
+// a rod from a to b (world x, y, z)
+function seg3(a, b, r, col, n = 4) {
+  const A = new T3.Vector3(a[0], a[2], a[1]), B = new T3.Vector3(b[0], b[2], b[1]);
+  _dir.subVectors(B, A); const L = _dir.length(); if (L < .01) return; _dir.normalize();
+  _qd.setFromUnitVectors(_up, _dir);
+  pour(LIT, CYL(1, 1, n, true), col, new T3.Matrix4().compose(A.add(B).multiplyScalar(.5), _qd, new T3.Vector3(r, L, r)));
+}
+// a shape at a world spot: sizes and turns are in three.js axes (x, up, y)
+const pourAt = (geo, col, x, y, z, sx, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => pour(LIT, geo, col, TR(x, z, y, sx, sy, sz, rx, ry, rz));
+
+/* ---------- Posters for the walls ---------- */
+const POSTERS = [
+  (x, w, h) => { x.fillStyle = "#2f7f57"; x.fillRect(0, 0, w, h); x.fillStyle = "#3f9a68"; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(w / 2, 70 + k * 55); x.lineTo(w / 2 - 50 - k * 22, 140 + k * 55); x.lineTo(w / 2 + 50 + k * 22, 140 + k * 55); x.fill(); } x.fillStyle = "#ffd95c"; x.beginPath(); x.arc(w / 2, 62, 12, 0, 7); x.fill(); x.fillStyle = "#fff"; x.font = `400 38px ${FONT}`; x.textAlign = "center"; x.fillText("Happy holidays", w / 2, h - 40); },
+  (x, w, h) => { x.fillStyle = "#f3e6d4"; x.fillRect(0, 0, w, h); const c = ["#ee6f6a", "#5b6ee1", "#e2a23b", "#2f7f57", "#7a2433"]; for (let k = 0; k < 9; k++) { x.fillStyle = c[k % 5]; x.beginPath(); x.arc(50 + (k % 3) * 100, 70 + Math.floor(k / 3) * 90, 30 + (k * 7) % 14, 0, 7); x.fill(); } x.fillStyle = "#2b2b2d"; x.font = `400 30px ${FONT}`; x.textAlign = "center"; x.fillText("Humanising", w / 2, h - 64); x.fillText("workplaces", w / 2, h - 28); },
+  (x, w, h) => { x.fillStyle = "#2b2b2d"; x.fillRect(0, 0, w, h); const c = ["#ee6f6a", "#ffd95c", "#7cc7f2", "#7bd389", "#f6a6c9"], r = mulberry(9); for (let k = 0; k < 60; k++) { x.fillStyle = c[k % 5]; x.save(); x.translate(r() * w, r() * h * .6); x.rotate(r() * 3); x.fillRect(-5, -2, 10, 4); x.restore(); } x.fillStyle = "#fff"; x.font = `400 44px ${FONT}`; x.textAlign = "center"; x.fillText("Hello", w / 2, h - 96); x.fillStyle = "#ffd95c"; x.font = `400 72px ${FONT}`; x.fillText("2027", w / 2, h - 28); },
+  (x, w, h) => { x.fillStyle = "#f6dfe8"; x.fillRect(0, 0, w, h); x.fillStyle = "#7a2433"; x.beginPath(); x.arc(w / 2, 150, 90, 0, 7); x.fill(); x.fillStyle = "#ee6f6a"; x.beginPath(); x.arc(w / 2 + 30, 120, 40, 0, 7); x.fill(); x.fillStyle = "#2f7f57"; x.beginPath(); x.ellipse(w / 2 + 20, 52, 26, 12, -.5, 0, 7); x.fill(); x.fillStyle = "#2b2b2d"; x.font = `400 36px ${FONT}`; x.textAlign = "center"; x.fillText("Be well", w / 2, h - 40); },
+  (x, w, h) => { x.fillStyle = "#a6d8f6"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = 8; x.lineCap = "round"; x.translate(w / 2, 160); for (let k = 0; k < 6; k++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 100); x.moveTo(0, 60); x.lineTo(24, 84); x.moveTo(0, 60); x.lineTo(-24, 84); x.stroke(); } x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#2b3a6b"; x.font = `400 34px ${FONT}`; x.textAlign = "center"; x.fillText("Let it snow", w / 2, h - 36); },
+  (x, w, h) => { x.fillStyle = "#fffbe9"; x.fillRect(0, 0, w, h); x.fillStyle = "#c98a5a"; x.fillRect(100, 120, 100, 110); x.beginPath(); x.arc(200, 175, 30, -1.4, 1.4); x.lineWidth = 12; x.strokeStyle = "#c98a5a"; x.stroke(); x.strokeStyle = "#9a9a9e"; x.lineWidth = 5; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(125 + k * 25, 100); x.bezierCurveTo(115 + k * 25, 80, 140 + k * 25, 70, 128 + k * 25, 50); x.stroke(); } x.fillStyle = "#2b2b2d"; x.font = `400 36px ${FONT}`; x.textAlign = "center"; x.fillText("Take a break", w / 2, h - 40); },
+];
+const POSTER_TEX = POSTERS.map(d => canvasTex(300, 400, d));
+let posterN = 0;
+function poster(x, y, z, face, s = 1) {
+  const w = 15 * s, h = 20 * s, [fx, fy] = FACE[face];
+  // a dark frame just behind the picture
+  const fw = (w + 1.6) / 2, fh = (h + 1.6) / 2;
+  if (fx) box3(x - fx * .5, y - fw, z - fh, x - fx * .05, y + fw, z + fh, "#2b2b2e", { ink: false });
+  else box3(x - fw, y - fy * .5, z - fh, x + fw, y - fy * .05, z + fh, "#2b2b2e", { ink: false });
+  panel(POSTER_TEX[posterN++ % POSTER_TEX.length], x + fx * .05, y + fy * .05, z, w, h, face);
+}
+
+/* ---------- Putting it all in ---------- */
+function buildDecor3() {
+  const r = mulberry(77);
+  // places to keep clear: where people are, where you stand to talk or look, doors and the places in Go to
+  const avoid = [...NPCS.map(m => [m.x, m.y]), ...NPCS.filter(m => m.stand).map(m => m.stand), ...CROWD.map(m => [m.x, m.y]), ...EGGS.map(e => e.stand), ...THINGS.map(t => t.stand),
+    ...PLACES.map(p => [p[1], p[2]]), ...ROOMS.filter(q => q.kind !== "solid").map(q => { const d = doorOf(q); return [(d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2]; }), [ME.x, ME.y]];
+  const clearOf = (x, y, d = 16) => avoid.every(([ax, ay]) => Math.hypot(ax - x, ay - y) >= d);
+  const KINDS = ["palm", "fiddle", "snake", "fern", "agave", "pothos"], POTS = ["#ffffff", "#c98a5a", "#2b2b2e", "#e2a23b", "#ee6f6a", "#f3e6c8"];
+  const bigPlant = (x, y) => { plant3(x, y, KINDS[Math.floor(r() * KINDS.length)], POTS[Math.floor(r() * POTS.length)], 1.45 + r() * .35); blockRect(x - 4.5, y - 4.5, x + 4.5, y + 4.5); avoid.push([x, y]); };
+  // big plants beside the columns, out of the way
+  for (const [px, py] of PILLARS) {
+    let n = 0;
+    for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]].sort(() => r() - .5)) {
+      const x = px + dx * 10, y = py + dy * 10;
+      if (n < 2 && canStand(x, y, 5) && canStand(x + dx * 16, y + dy * 16, 4) && clearOf(x, y)) { bigPlant(x, y); n++; }
+    }
+  }
+  // and along the outside walls, wherever there's room to walk past
+  for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
+    const a = f[i], b = f[(i + 1) % f.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 40) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; let nx = -uy, ny = ux;
+    if (!onFloor((a[0] + b[0]) / 2 + nx * 3, (a[1] + b[1]) / 2 + ny * 3)) { nx = -nx; ny = -ny; }
+    for (let s2 = 26; s2 < L - 20; s2 += 52) {
+      const x = a[0] + ux * s2 + nx * 7, y = a[1] + uy * s2 + ny * 7;
+      if (canStand(x, y, 4.5) && canStand(x + nx * 22, y + ny * 22, 6) && clearOf(x, y, 18)) bigPlant(x, y);
+    }
+  }
+  // the collab corners: a rug, a lamp or two, and plants in the corners
+  for (const z of ZONES.filter(z => z.collab)) {
+    const [x0, y0, x1, y1] = z.rects[0], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    rug(cx, cy, (x1 - x0) * .38, (y1 - y0) * .36, ["#ee6f6a", "#ffd95c", "#f6f1e7"]);
+    for (const [x, y] of [[x0 + 7, y0 + 7], [x1 - 7, y0 + 7], [x0 + 7, y1 - 7], [x1 - 7, y1 - 7]]) {
+      if (!canStand(x, y, 4) || !clearOf(x, y, 14)) continue;
+      if (r() < .5) lamp(x, y); else bigPlant(x, y);
+    }
+  }
+  // reception: a rug and a banner
+  { const [x0, y0, x1, y1] = RECEPTION; rug((x0 + x1) / 2 + 10, (y0 + y1) / 2 + 6, (x1 - x0) * .28, (y1 - y0) * .22, ["#7a2433", "#f3e6c8", "#ee6f6a"]); }
+  { const t = signTex("Happy holidays, and a happy 2027!", { size: 44, fg: "#ffffff", bg: "#c8323a" }), h = 5, w = h * signAspect(t), x = RX0 + 66, y = RY0 + 40, z = CEIL - 16;
+    const m = panel(t, x, y, z, w, h, "E"); const m2 = m.clone(); m2.rotation.y = -Math.PI / 2; m2.position.x -= .1; scene3.add(m2);
+    line(LIT, [x, y - w / 2 + 1, z + h / 2], [x, y - w / 2 + 1, CEIL]); line(LIT, [x, y + w / 2 - 1, z + h / 2], [x, y + w / 2 - 1, CEIL]); }
+  // pictures on the solid rooms, either side of their names, and on the outside walls with no windows
+  for (const q of ROOMS.filter(q => q.kind === "solid")) {
+    const W = q.x1 - q.x0, H = q.y1 - q.y0, cx = (q.x0 + q.x1) / 2, cy = (q.y0 + q.y1) / 2;
+    const sides = [["N", cx, q.y0 - .1, W, true], ["S", cx, q.y1 + .1, W, false], ["W", q.x0 - .1, cy, H, false], ["E", q.x1 + .1, cy, H, false]];
+    for (const [f, x, y, len, plain] of sides) {
+      const [fx, fy] = FACE[f], at = plain ? [0] : len >= 70 ? [-.3, .3] : [];
+      for (const k of at) { const px = x + (fy ? k * len : 0), py = y + (fx ? k * len : 0); if (onFloor(px + fx * 6, py + fy * 6) && free(px + fx * 6, py + fy * 6)) poster(px, py, 32, f); }
+    }
+  }
+  for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
+    const a = f[i], b = f[(i + 1) % f.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    const windows = (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2);
+    if (windows || L < 60 || (Math.abs(dx) > .01 && Math.abs(dy) > .01)) continue;
+    let nx = -dy / L, ny = dx / L; if (!onFloor((a[0] + b[0]) / 2 + nx * 3, (a[1] + b[1]) / 2 + ny * 3)) { nx = -nx; ny = -ny; }
+    const face = nx > .5 ? "E" : nx < -.5 ? "W" : ny > .5 ? "S" : "N";
+    for (let s2 = 50; s2 < L - 40; s2 += 110) { const x = a[0] + dx / L * s2 + nx * .2, y = a[1] + dy / L * s2 + ny * .2; if (onFloor(x + nx * 8, y + ny * 8) && clearOf(x + nx * 6, y + ny * 6, 12)) poster(x, y, 32, face, 1.15); }
+  }
+  // wreaths over the meeting room doors, and garlands with lights round the rooms
+  for (const q of ROOMS.filter(q => q.kind !== "solid")) {
+    const d = doorOf(q), zc = (PART_HI + CEIL) / 2, dcx = (d.x0 + d.x1) / 2, dcy = (d.y0 + d.y1) / 2;
+    const at = { N: [dcx, q.y0 - 1, "N"], S: [dcx, q.y1 + 1, "S"], W: [q.x0 - 1, dcy, "W"], E: [q.x1 + 1, dcy, "E"] }[d.side];
+    wreath(at[0], at[1], zc, at[2]);
+    garland(q, d);
+  }
+  // baubles hanging from the ceiling over the open floor
+  for (let y = 46; y < WY; y += 82) for (let x = 46 + (Math.floor(y / 82) % 2) * 41; x < WX; x += 82) {
+    if (!onFloor(x, y) || ROOMS.some(q => x > q.x0 - 6 && x < q.x1 + 6 && y > q.y0 - 6 && y < q.y1 + 6)) continue;
+    if (ZONES.some(z => z.labelAt && Math.hypot(z.labelAt[0] - x, z.labelAt[1] - y) < 26)) continue;
+    const z = CEIL - 9 - r() * 9, col = ["#d63a3a", "#e2a23b", "#5b6ee1", "#ffffff", "#2f7f57", "#f6a6c9"][Math.floor(r() * 6)];
+    line(LIT, [x, y, CEIL], [x, y, z + 2.4]);
+    cyl3(x, y, z + 2, z + 2.9, .7, "#e2a23b", { n: 6 });
+    pourAt(SPH(10, 8), col, x, y, z, 2.6);
+    if (r() < .5) { const x2 = x + 8, z2 = z + 4; line(LIT, [x2, y, CEIL], [x2, y, z2 + 1.6]); pourAt(SPH(8, 6), ["#ffd95c", "#ee6f6a", "#7cc7f2"][Math.floor(r() * 3)], x2, y, z2, 1.7); }
+  }
+}
+// an oval rug in rings
+function rug(x, y, rx, ry, cols) {
+  cyl3(x, y, .14, .4, rx, cols[0], { n: 28, ry: ry / rx });
+  cyl3(x, y, .4, .5, rx * .78, cols[1], { n: 28, ry: ry / rx });
+  cyl3(x, y, .5, .6, rx * .5, cols[2], { n: 28, ry: ry / rx });
+}
+// a floor lamp with a warm shade
+function lamp(x, y) {
+  cyl3(x, y, 0, .8, 2.6, "#2b2b2e", { n: 10 });
+  cyl3(x, y, .8, 30, .35, "#2b2b2e", { n: 6 });
+  cyl3(x, y, 29, 36, 4.6, "#ffe6b0", { r2: 3, n: 14, flat: true });
+  blockRect(x - 3, y - 3, x + 3, y + 3);
+}
+// a wreath on the wall over a door, facing out
+function wreath(x, y, z, face) {
+  const ry = face === "E" || face === "W" ? Math.PI / 2 : 0;
+  pourAt(TOR(.36, 6, 18), "#2f7f57", x, y, z, 4.4, 4.4, 4.4, 0, ry);
+  pourAt(TOR(.3, 5, 16), "#3f9a68", x, y, z, 3.6, 3.6, 3.6, 0, ry);
+  const [fx, fy] = FACE[face], ux = fy ? 1 : 0, uy = fx ? 1 : 0;
+  for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; pourAt(SPH(6, 4), "#d63a3a", x + ux * Math.cos(a) * 4.2 + fx * 1.4, y + uy * Math.cos(a) * 4.2 + fy * 1.4, z + Math.sin(a) * 4.2, .65); }
+  for (const s of [-1, 1]) pourAt(SPH(8, 5), "#c8323a", x + ux * s * 1.5 + fx * 1.5, y + uy * s * 1.5 + fy * 1.5, z - 4.2, 1.6, 1, 1);
+  pourAt(SPH(6, 5), "#c8323a", x + fx * 1.8, y + fy * 1.8, z - 4.2, .9);
+}
+// swags of greenery with lights along the top of a room's walls, outside, leaving the door clear
+function garland(q, d) {
+  const top = PART_HI + 3, sag = 2.6, sw = 14;
+  const run = (x0, y0, x1, y1, ox, oy, skip) => {
+    const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L / sw)), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+    for (let k = 0; k < n; k++) {
+      const s0 = k * L / n, s1 = (k + 1) * L / n, mid = (s0 + s1) / 2;
+      if (skip && mid > skip[0] - 6 && mid < skip[1] + 6) continue;
+      let prev = null;
+      for (let j = 0; j <= 6; j++) {
+        const s = s0 + (s1 - s0) * j / 6, z = top - Math.sin(j / 6 * Math.PI) * sag;
+        const p = [x0 + ux * s + ox, y0 + uy * s + oy, z];
+        if (prev) seg3(prev, p, .85, j % 2 ? "#2f7f57" : "#3f9a68");
+        if (j % 2 === 1) BULB_PTS.push([p[0] + ox * .6, p[1] + oy * .6, z - 1]);
+        prev = p;
+      }
+    }
+  };
+  const o = 1.1;
+  run(q.x0, q.y0, q.x1, q.y0, 0, -o, d.side === "N" ? [d.x0 - q.x0, d.x1 - q.x0] : null);
+  run(q.x0, q.y1, q.x1, q.y1, 0, o, d.side === "S" ? [d.x0 - q.x0, d.x1 - q.x0] : null);
+  run(q.x0, q.y0, q.x0, q.y1, -o, 0, d.side === "W" ? [d.y0 - q.y0, d.y1 - q.y0] : null);
+  run(q.x1, q.y0, q.x1, q.y1, o, 0, d.side === "E" ? [d.y0 - q.y0, d.y1 - q.y0] : null);
 }
 
 /* ---------- Playing: walk and look about, talk to people, find the Easter eggs ---------- */
@@ -4486,10 +5148,12 @@ EGGS.forEach(e => {
 
 /* ---------- You ---------- */
 const P1 = { yaw: 0, pitch: -.06, turnTo: null, pitchTo: null };
-const SPEED = 50;
+const SPEED = 50, RUN = 1.9;
+let running = false;
 let pending = null;
 function walkTo(x, y, then) {
   const p = findPath(ME.x, ME.y, x, y);
+  running = Math.hypot(x - ME.x, y - ME.y) > 140;
   ME.path = p && p.length ? p : null; pending = then || null;
   if (!ME.path && then && Math.hypot(ME.x - x, ME.y - y) < 24) { pending = null; then(); }
   if (!ME.path && !then) bump();
@@ -4527,7 +5191,9 @@ function step(dt) {
   }
   const len = Math.hypot(vx, vy);
   if (!len) { ME.moving = false; return; }
-  const sp = SPEED * dt * Math.min(1, len);
+  const run = keys.has("Shift") || joy.run || (ME.path && running);
+  const sp = SPEED * (run ? RUN : 1) * dt * Math.min(1, len);
+  ME.running = !!run;
   vx /= len; vy /= len;
   const nx = ME.x + vx * sp, ny = ME.y + vy * sp;
   const ok = (x, y) => canStand(x, y) && !bumpsPerson(x, y);
@@ -4539,7 +5205,7 @@ function step(dt) {
 }
 // people take up room: you can't walk into them (moving away is always fine)
 function bumpsPerson(x, y) {
-  for (const p of PEOPLE3) { const m = p.m, d = Math.hypot(m.x - x, m.y - y); if (d < 6.5 && d < Math.hypot(m.x - ME.x, m.y - ME.y)) return true; }
+  for (const p of PEOPLE3) { const m = p.m, d = Math.hypot(m.x - x, m.y - y); if (d < 5.5 && d < Math.hypot(m.x - ME.x, m.y - ME.y)) return true; }
   return false;
 }
 const clearOfPeople = (x, y, r = 16) => PEOPLE3.every(p => Math.hypot(p.m.x - x, p.m.y - y) >= r);
@@ -4570,7 +5236,7 @@ addEventListener("keydown", e => {
   }
   if (k === "Escape") { if (closePopups()) return; if (!$("menu").hidden) setMenu(false); return; }
   if (popupOpen() || !$("intro").hidden || !$("menu").hidden) return;
-  if (["w", "a", "s", "d", "q", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) { e.preventDefault(); keys.add(k); }
+  if (["w", "a", "s", "d", "q", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Shift"].includes(k)) { e.preventDefault(); keys.add(k); }
   else if (k === " " || k === "Enter" || k === "e") { e.preventDefault(); const n = nearest(); if (n) n.use(); }
 });
 addEventListener("keyup", e => keys.delete(keyOf(e)));
@@ -4596,6 +5262,8 @@ view3.addEventListener("pointermove", e => {
     if (L > R) { dx *= R / L; dy *= R / L; }
     joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
     joy.s = Math.abs(dx) > 6 ? dx / R : 0; joy.f = Math.abs(dy) > 6 ? -dy / R : 0;
+    // pushed right to the edge: run
+    joy.run = Math.hypot(e.clientX - joy.ox, e.clientY - joy.oy) > R * 1.25; joyEl.classList.toggle("run", joy.run);
     return;
   }
   const p = ptrs.get(e.pointerId); if (!p) return;
@@ -4606,7 +5274,7 @@ view3.addEventListener("pointermove", e => {
   P1.yaw += dx * k * sign; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - dy * k * sign)); P1.turnTo = P1.pitchTo = null;
 });
 const endPtr = e => {
-  if (e.pointerId === joyId) { joyId = null; joy.f = joy.s = 0; joyEl.hidden = true; return; }
+  if (e.pointerId === joyId) { joyId = null; joy.f = joy.s = 0; joy.run = false; joyEl.hidden = true; return; }
   const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (!p || e.type === "pointercancel") return;
   if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 7 && performance.now() - p.t < 600) tapAt(e.clientX, e.clientY);
 };
@@ -4621,19 +5289,13 @@ function pickAt(cx, cy) {
   ray.setFromCamera(ndc, camera); ray.far = 600;
   let best = null, bd = Infinity;
   for (const p of PEOPLE3) {
-    const h = ray.intersectObject(p.mesh, false)[0];
-    if (h && h.distance < bd && solidAt(p, h.uv)) { bd = h.distance; best = { kind: "person", m: p.m }; }
+    const h = ray.intersectObject(p.hit, false)[0];
+    if (h && h.distance < bd) { bd = h.distance; best = { kind: "person", m: p.m, d: h.distance }; }
   }
   for (const e of EGGS) { const h = ray.intersectObject(e.hit, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = { kind: "egg", e }; } }
   const w = ray.intersectObject(STATIC, false)[0];
   if (w && w.distance < bd - 1) return w.point.y < .6 ? { kind: "floor", x: w.point.x, y: w.point.z } : null;
   return best;
-}
-function solidAt(p, uv) {
-  if (!uv) return true;
-  const c = (p.showing === "back" ? p.back : p.front).userData.c;
-  const a = c.getContext("2d").getImageData(Math.floor(uv.x * c.width), Math.floor((1 - uv.y) * c.height), 1, 1).data[3];
-  return a > 40;
 }
 let marker = null;
 function tapAt(cx, cy) {
@@ -4645,7 +5307,8 @@ function tapAt(cx, cy) {
   if (hit.kind === "floor") { if (onFloor(hit.x, hit.y)) { walkTo(hit.x, hit.y); marker = { x: hit.x, y: hit.y, t: performance.now() }; } return; }
   const t = hit.kind === "person" ? targetOf(hit.m) : TARGETS.find(t => t.e === hit.e);
   if (!t) return;
-  if (inReach(t)) t.use();
+  // people: if you can see them and they're not far, just talk; otherwise walk over first
+  if (inReach(t) || (t.kind === "npc" && hit.d < TALK_FAR && canSee(t))) t.use();
   else { const [sx, sy] = t.stand(); walkTo(sx, sy, () => t.use()); }
 }
 
@@ -4656,22 +5319,38 @@ const personTarget = m => ({ kind: "npc", m, pos: () => [m.x, m.y, m.seated ? 31
 const TARGETS = [
   ...NPCS.map(personTarget), ...CROWD.map(personTarget),
   ...EGGS.map(e => ({ kind: "egg", e, pos: () => e.pos, label: e.hint, use: () => useEgg(e), stand: () => e.stand })),
+  ...THINGS.map(th => ({ kind: "thing", th, pos: () => th.pos, label: th.name, use: () => useThing(th), stand: () => th.stand })),
 ];
+// how far you can talk to someone from: across a desk or two, as long as nothing's in the way
+const TALK_NEAR = 60, TALK_FAR = 110;
+// what blocks your view at eye height: solid rooms, columns and the outside walls (glass doesn't)
+const OCCLUDE = [...ROOMS.filter(r => r.kind === "solid").map(r => [r.x0, r.y0, r.x1, r.y1]), ...PILLARS.map(([x, y]) => [x - 4.5, y - 4.5, x + 4.5, y + 4.5])];
+function canSee(t) {
+  const [x, y] = t.pos(), d = Math.hypot(x - ME.x, y - ME.y), n = Math.ceil(d / 3);
+  for (let i = 1; i < n; i++) {
+    const px = ME.x + (x - ME.x) * i / n, py = ME.y + (y - ME.y) * i / n;
+    if (!onFloor(px, py)) return false;
+    for (const [x0, y0, x1, y1] of OCCLUDE) if (px > x0 && px < x1 && py > y0 && py < y1) return false;
+  }
+  return true;
+}
 const targetOf = m => TARGETS.find(t => t.m === m);
 function inReach(t) {
   const [x, y] = t.pos(), [sx, sy] = t.stand();
-  return Math.hypot(x - ME.x, y - ME.y) < (t.kind === "egg" ? 30 : 26) || Math.hypot(sx - ME.x, sy - ME.y) < 14;
+  return Math.hypot(x - ME.x, y - ME.y) < (t.kind === "npc" ? 26 : 30) || Math.hypot(sx - ME.x, sy - ME.y) < 14;
 }
 // the nearest thing in reach that you're more or less looking at
 function nearest() {
   let best = null, bs = Infinity;
   for (const t of TARGETS) {
     const [x, y] = t.pos(), d = Math.hypot(x - ME.x, y - ME.y);
-    if (!inReach(t)) continue;
     const off = Math.abs(wrapA(angTo(x, y) - P1.yaw));
+    const close = inReach(t);
+    // people further off count if they're near the middle of the view and in sight
+    if (!close && !(t.kind === "npc" && d < TALK_NEAR && off < .32)) continue;
     if (off > 1 && d > 8) continue;
-    const score = d * (1 + off * 1.5) - (t.m && t.m.leader ? 6 : 0);
-    if (score < bs) { bs = score; best = t; }
+    const score = d * .4 * (1 + off * 4) - (t.m && t.m.leader ? 8 : 0) - (t.m && questWants(t.m) ? 10 : 0);
+    if (score < bs && (close || canSee(t))) { bs = score; best = t; }
   }
   return best;
 }
@@ -4680,13 +5359,18 @@ function useEgg(e) { closeDlg(); lookAt(...e.pos); e.open(); foundEgg(e); }
 /* ---------- Talking: a dialogue box, then a menu with a ▶ to pick from ---------- */
 const dlg = { open: false, m: null, lines: [], i: 0, shown: 0, mode: "talk", sel: 0, opts: [], asked: new Set() };
 const talkTyping = () => dlg.open && dlg.mode === "talk" && dlg.shown < (dlg.lines[dlg.i] || "").length;
-const hasMenu = m => !m.crowd && (m.ask.length || m.cta);
+const hasMenu = m => !m.crowd && (m.ask.length || m.cta || offerFrom(m));
+const AGAIN = ["Hey, you're back! What else can I tell you?", "Oh hi again! Ask me anything.", "Back for more? Go on then, ask away.", "Hello again! What's on your mind?"];
 function talkTo(m) {
   closePopups(); keys.clear(); ME.path = null;
-  Object.assign(dlg, { open: true, m, lines: m.lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: new Set() });
+  const qt = m.crowd ? { lines: [], after: [] } : questTalk(m), first = !m.crowd && !QS.met.has(firstOf(m));
+  // on a first meeting, their story; after that, a quick hello and straight to questions
+  const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
+  Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, closeAfter: false });
   m.talking = true;
-  // step back to a comfortable distance to talk, if there's room
-  { const want = innerWidth < innerHeight ? 30 : 24, dx = ME.x - m.x, dy = ME.y - m.y, d = Math.hypot(dx, dy) || 1;
+  if (!m.crowd) metLeader(m);
+  // too close for comfort: step back a little, if there's room
+  { const want = innerWidth < innerHeight ? 24 : 18, dx = ME.x - m.x, dy = ME.y - m.y, d = Math.hypot(dx, dy) || 1;
     for (let k = d; k < want; k += 1) { const x = m.x + dx / d * (k + 1), y = m.y + dy / d * (k + 1); if (!canStand(x, y)) break; ME.x = x; ME.y = y; } }
   lookAt(m.x, m.y, m.seated ? 28 : 34);
   $("dlg").hidden = false; $("dlgName").textContent = m.leader ? m.name : "Plum team";
@@ -4696,13 +5380,13 @@ function talkTo(m) {
 function renderDlg() {
   const ch = $("dlgChoices");
   if (dlg.mode === "menu") {
-    $("dlgText").textContent = dlg.m.ask.length ? `What would you like to ask ${dlg.m.name.split(" ")[0]}?` : "Anything else?";
+    const nm = dlg.m.leader ? dlg.m.name.split(" ")[0] : "them";
+    $("dlgText").textContent = dlg.offer ? `Will you help ${nm}?` : dlg.m.ask.length ? `What would you like to ask ${nm}?` : "Anything else?";
     $("dlgMore").hidden = true;
     if (!ch.childElementCount) {
-      dlg.opts = [...dlg.m.ask.map(([q], k) => ({ kind: "q", k, label: q })), ...(dlg.m.cta ? [{ kind: "cta", label: dlg.m.cta[0], href: withUtm(dlg.m.cta[1]) }] : []), { kind: "bye", label: "Bye" }];
       ch.innerHTML = dlg.opts.map((o, i) => o.kind === "cta"
         ? `<a role="option" data-i="${i}" class="cta" href="${o.href}" target="_blank" rel="noopener">${o.label}<span aria-hidden="true">↗</span></a>`
-        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""}">${o.label}</button>`).join("");
+        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" ? "quest" : ""}">${o.label}</button>`).join("");
       ch.hidden = false;
     }
     [...ch.children].forEach((el, i) => { el.classList.toggle("sel", i === dlg.sel); el.setAttribute("aria-selected", String(i === dlg.sel)); });
@@ -4718,20 +5402,32 @@ function dlgNext() {
   const L = dlg.lines[dlg.i];
   if (dlg.shown < L.length) { dlg.shown = L.length; renderDlg(); return; }
   if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
-  if (hasMenu(dlg.m)) { openMenu(); return; }
+  if (dlg.after && dlg.after.length) { const a = dlg.after; dlg.after = []; a.forEach(f => f()); }
+  if (dlg.closeAfter) { closeDlg(); return; }
+  if (dlg.offer || hasMenu(dlg.m)) { openMenu(); return; }
   closeDlg();
 }
 function openMenu() {
   dlg.mode = "menu"; $("dlgChoices").innerHTML = "";
-  // land on the first question not asked yet, or on the link once they're all asked
-  const n = dlg.m.ask.length; let s = 0; while (s < n && dlg.asked.has(s)) s++;
+  const m = dlg.m, q = offerFrom(m);
+  dlg.opts = dlg.offer ? [{ kind: "accept", label: "Sure, I'll do it" }, { kind: "decline", label: "Maybe later" }] : [
+    ...(q ? [{ kind: "quest", q, label: "Need a hand with anything?" }] : []),
+    ...m.ask.map(([qq], k) => ({ kind: "q", k, label: qq })),
+    ...(m.cta ? [{ kind: "cta", label: m.cta[0], href: withUtm(m.cta[1]) }] : []), { kind: "bye", label: "Bye" }];
+  // land on an errand if there is one, then the first question not asked yet, or on the link once they're all asked
+  let s = dlg.opts.findIndex(o => o.kind === "quest" || o.kind === "accept" || (o.kind === "q" && !dlg.asked.has(o.k)));
+  if (s < 0) s = Math.max(0, dlg.opts.findIndex(o => o.kind === "cta"));
   dlg.sel = s; renderDlg();
 }
+const talkLines = (lines, o = {}) => { Object.assign(dlg, { mode: "talk", lines, i: 0, shown: 0 }, o); renderDlg(); };
 function moveSel(d) { const n = $("dlgChoices").childElementCount; dlg.sel = (dlg.sel + d + n) % n; renderDlg(); }
 function choose(i) {
   const o = dlg.opts[i]; if (!o) return;
   dlg.sel = i;
-  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); Object.assign(dlg, { mode: "talk", lines: [qa[1]], i: 0, shown: 0 }); renderDlg(); }
+  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); talkLines(Array.isArray(qa[1]) ? qa[1] : [qa[1]]); }
+  else if (o.kind === "quest") talkLines(o.q.offer, { offer: o.q });
+  else if (o.kind === "accept") { const q = dlg.offer; acceptQuest(q); talkLines(q.accept || ["Thank you, you're a lifesaver!"], { offer: null, closeAfter: true }); }
+  else if (o.kind === "decline") talkLines(["No worries! I'll be right here if you change your mind."], { offer: null });
   else if (o.kind === "cta") { const a = $("dlgChoices").children[i]; if (a && a.click) a.click(); }
   else closeDlg();
 }
@@ -4786,7 +5482,7 @@ function showPrompt(n) {
   const el = $("prompt");
   if (!n || dlg.open || popupOpen() || !$("menu").hidden) { el.hidden = true; return; }
   const [x, y, z] = n.pos();
-  _v.copy(V(x, y, z + (n.kind === "egg" ? 8 : n.m.leader ? 11 : 9))).project(camera);
+  _v.copy(V(x, y, n.kind === "npc" ? (n.m.seated ? 46 : 52) : z + 8)).project(camera);
   if (_v.z > 1 || Math.abs(_v.x) > 1.1 || Math.abs(_v.y) > 1.1) { el.hidden = true; return; }
   const r = view3.getBoundingClientRect();
   el.hidden = false; el.style.left = r.left + (_v.x + 1) / 2 * r.width + "px"; el.style.top = r.top + (1 - _v.y) / 2 * r.height + "px";
@@ -4811,7 +5507,9 @@ function drawMini() {
   }
   mctx.drawImage(miniBase, 0, 0);
   mctx.setTransform(s, 0, 0, s, ox, oy); mini._t = { s, ox, oy };
-  mctx.fillStyle = "#5b6ee1"; for (const m of NPCS) { mctx.beginPath(); mctx.arc(m.x, m.y, 2.8 / s, 0, 7); mctx.fill(); }
+  for (const m of NPCS) { mctx.fillStyle = offerFrom(m) ? "#e2a23b" : "#5b6ee1"; mctx.beginPath(); mctx.arc(m.x, m.y, (offerFrom(m) ? 3.8 : 2.8) / s, 0, 7); mctx.fill(); }
+  const g = questGoal();
+  if (g) { const r = 6.5 / s; mctx.fillStyle = "#ee6f6a"; mctx.strokeStyle = "#2b2b2d"; mctx.lineWidth = 1.4 / s; mctx.beginPath(); mctx.moveTo(g.x, g.y - r); mctx.lineTo(g.x + r * .8, g.y); mctx.lineTo(g.x, g.y + r); mctx.lineTo(g.x - r * .8, g.y); mctx.closePath(); mctx.fill(); mctx.stroke(); }
   // the view cone, then you
   const R = 60;
   mctx.fillStyle = "rgba(238,111,106,.22)"; mctx.beginPath(); mctx.moveTo(ME.x, ME.y); mctx.arc(ME.x, ME.y, R, P1.yaw - .6, P1.yaw + .6); mctx.closePath(); mctx.fill();
@@ -4832,7 +5530,7 @@ $("leadList").onclick = e => {
   e.stopPropagation(); setMenu(false);
   const m = NPCS[+b.dataset.n]; jumpTo(m.stand[0], m.stand[1], 18); P1.yaw = angTo(m.x, m.y); P1.pitch = -.12; P1.turnTo = P1.pitchTo = null;
 };
-function jumpTo(x, y, near = 16) {
+function jumpTo(x, y, near = 30) {
   closeDlg(); closePopups();
   let [tx, ty] = [x, y];
   if (!canStand(tx, ty) || !clearOfPeople(tx, ty, near)) {
@@ -4875,7 +5573,11 @@ function setMenu(open) { $("menu").hidden = !open; $("menuBtn").setAttribute("ar
 $("menuBtn").onclick = e => { e.stopPropagation(); setMenu($("menu").hidden); };
 $("menuClose").onclick = () => setMenu(false);
 $("helpBtn").onclick = () => { setMenu(false); $("intro").hidden = false; };
-$("resetBtn").onclick = () => { FOUND = new Set(); try { localStorage.removeItem("plum-office-eggs"); } catch (e) {} syncEggs(); toast("Easter eggs reset"); };
+$("resetBtn").onclick = () => {
+  FOUND = new Set(); Object.assign(QS, { met: new Set(), bag: [], q: { main: { step: 0 } }, track: "main" });
+  try { localStorage.removeItem("plum-office-eggs"); localStorage.removeItem("plum-office-quests"); } catch (e) {}
+  syncEggs(); syncQuests(); toast("Starting over: quests, bag and Easter eggs are reset");
+};
 $("introGo").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
@@ -4883,10 +5585,11 @@ let seen = false;
 try { seen = !!localStorage.getItem("plum-office-seen"); } catch (e) {}
 $("intro").hidden = seen && !new URLSearchParams(location.search).has("welcome");
 document.querySelectorAll(".logo-src").forEach(i => { i.src = document.querySelector(".byline img").src; });
-syncEggs();
+syncEggs(); syncQuests();
+$("prompt").addEventListener("click", e => { e.stopPropagation(); const n = nearest(); if (n && !dlg.open) n.use(); });
 
 /* ---------- Each frame ---------- */
-function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 80 : 70; camera.updateProjectionMatrix(); }
+function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 84 : 76; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize3); resize3();
 let lastT = performance.now(), roomNow = null;
 function frame(now) {
@@ -4895,7 +5598,8 @@ function frame(now) {
   moveWalkers(dt);
   if (dlg.open && dlg.mode === "talk") { const L = dlg.lines[dlg.i]; if (dlg.shown < L.length) { dlg.shown = Math.min(L.length, dlg.shown + dt * 60); renderDlg(); } }
   placeCamera(dt);
-  updatePeople(now);
+  updatePeople(now, dt);
+  updateQuests(now);
   for (const L of LIVE) if (!L.at || now - L.at > L.every) { L.at = now; L.draw(L.tex.userData.x, L.tex.image.width, L.tex.image.height, now); L.tex.needsUpdate = true; }
   twinkle(now); fallSnow(dt); updateGlints(now); updateBursts(dt);
   showPrompt(nearest());

@@ -67,7 +67,7 @@ const PEOPLE = [
 const NPCS = PEOPLE.map((p, i) => {
   const first = p.name.split(" ")[0];
   const m = { name: p.name, team: p.leader ? p.title : p.team, seed: 4099 + i * 131, variant: 0, role: p.act, hits: 0, greeter: !!p.greeter, leader: !!p.leader, he: p.he !== false };
-  m.lines = p.leader ? [`Hi, I'm ${first}${p.nick ? `, though everyone here calls me ${p.nick}` : ""}. I'm ${/^[AEIOU]/.test(p.title) ? "an" : "the"} ${p.title} at Plum.`, ...p.say] : lines(p);
+  m.lines = p.leader ? [...p.say] : lines(p);
   m.ask = p.ask || []; m.cta = p.cta || null;
   m.look = { ...lookFor(m) };
   if (p.leader) {
@@ -77,6 +77,7 @@ const NPCS = PEOPLE.map((p, i) => {
     else if (p.he) Object.assign(m.look, { skin: "#e3ad7f", hair: "#1f1b19", hairStyle: pick(MALE_HAIR.filter(h => h !== "bald"), r) });
     else Object.assign(m.look, { skin: "#e3ad7f", hairStyle: "straight", hair: "#1f1b19" });
   }
+  if (p.leader) m.look.pants = ["#2c3340", "#2b2b2e", "#3d4a6b", "#4a4f5a", "#2c3a66"][i % 5];
   if (p.hat) m.look.hat = p.hat;
   if (p.room) {
     const r = ROOMS.find(o => o.name === p.room), cy = (r.y0 + r.y1) / 2;

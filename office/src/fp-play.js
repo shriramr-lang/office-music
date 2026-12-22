@@ -30,10 +30,12 @@ EGGS.forEach(e => {
 
 /* ---------- You ---------- */
 const P1 = { yaw: 0, pitch: -.06, turnTo: null, pitchTo: null };
-const SPEED = 50;
+const SPEED = 50, RUN = 1.9;
+let running = false;
 let pending = null;
 function walkTo(x, y, then) {
   const p = findPath(ME.x, ME.y, x, y);
+  running = Math.hypot(x - ME.x, y - ME.y) > 140;
   ME.path = p && p.length ? p : null; pending = then || null;
   if (!ME.path && then && Math.hypot(ME.x - x, ME.y - y) < 24) { pending = null; then(); }
   if (!ME.path && !then) bump();
@@ -71,7 +73,9 @@ function step(dt) {
   }
   const len = Math.hypot(vx, vy);
   if (!len) { ME.moving = false; return; }
-  const sp = SPEED * dt * Math.min(1, len);
+  const run = keys.has("Shift") || joy.run || (ME.path && running);
+  const sp = SPEED * (run ? RUN : 1) * dt * Math.min(1, len);
+  ME.running = !!run;
   vx /= len; vy /= len;
   const nx = ME.x + vx * sp, ny = ME.y + vy * sp;
   const ok = (x, y) => canStand(x, y) && !bumpsPerson(x, y);
@@ -83,7 +87,7 @@ function step(dt) {
 }
 // people take up room: you can't walk into them (moving away is always fine)
 function bumpsPerson(x, y) {
-  for (const p of PEOPLE3) { const m = p.m, d = Math.hypot(m.x - x, m.y - y); if (d < 6.5 && d < Math.hypot(m.x - ME.x, m.y - ME.y)) return true; }
+  for (const p of PEOPLE3) { const m = p.m, d = Math.hypot(m.x - x, m.y - y); if (d < 5.5 && d < Math.hypot(m.x - ME.x, m.y - ME.y)) return true; }
   return false;
 }
 const clearOfPeople = (x, y, r = 16) => PEOPLE3.every(p => Math.hypot(p.m.x - x, p.m.y - y) >= r);
@@ -114,7 +118,7 @@ addEventListener("keydown", e => {
   }
   if (k === "Escape") { if (closePopups()) return; if (!$("menu").hidden) setMenu(false); return; }
   if (popupOpen() || !$("intro").hidden || !$("menu").hidden) return;
-  if (["w", "a", "s", "d", "q", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) { e.preventDefault(); keys.add(k); }
+  if (["w", "a", "s", "d", "q", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Shift"].includes(k)) { e.preventDefault(); keys.add(k); }
   else if (k === " " || k === "Enter" || k === "e") { e.preventDefault(); const n = nearest(); if (n) n.use(); }
 });
 addEventListener("keyup", e => keys.delete(keyOf(e)));
@@ -140,6 +144,8 @@ view3.addEventListener("pointermove", e => {
     if (L > R) { dx *= R / L; dy *= R / L; }
     joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
     joy.s = Math.abs(dx) > 6 ? dx / R : 0; joy.f = Math.abs(dy) > 6 ? -dy / R : 0;
+    // pushed right to the edge: run
+    joy.run = Math.hypot(e.clientX - joy.ox, e.clientY - joy.oy) > R * 1.25; joyEl.classList.toggle("run", joy.run);
     return;
   }
   const p = ptrs.get(e.pointerId); if (!p) return;
@@ -150,7 +156,7 @@ view3.addEventListener("pointermove", e => {
   P1.yaw += dx * k * sign; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - dy * k * sign)); P1.turnTo = P1.pitchTo = null;
 });
 const endPtr = e => {
-  if (e.pointerId === joyId) { joyId = null; joy.f = joy.s = 0; joyEl.hidden = true; return; }
+  if (e.pointerId === joyId) { joyId = null; joy.f = joy.s = 0; joy.run = false; joyEl.hidden = true; return; }
   const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (!p || e.type === "pointercancel") return;
   if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 7 && performance.now() - p.t < 600) tapAt(e.clientX, e.clientY);
 };
@@ -165,19 +171,13 @@ function pickAt(cx, cy) {
   ray.setFromCamera(ndc, camera); ray.far = 600;
   let best = null, bd = Infinity;
   for (const p of PEOPLE3) {
-    const h = ray.intersectObject(p.mesh, false)[0];
-    if (h && h.distance < bd && solidAt(p, h.uv)) { bd = h.distance; best = { kind: "person", m: p.m }; }
+    const h = ray.intersectObject(p.hit, false)[0];
+    if (h && h.distance < bd) { bd = h.distance; best = { kind: "person", m: p.m, d: h.distance }; }
   }
   for (const e of EGGS) { const h = ray.intersectObject(e.hit, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = { kind: "egg", e }; } }
   const w = ray.intersectObject(STATIC, false)[0];
   if (w && w.distance < bd - 1) return w.point.y < .6 ? { kind: "floor", x: w.point.x, y: w.point.z } : null;
   return best;
-}
-function solidAt(p, uv) {
-  if (!uv) return true;
-  const c = (p.showing === "back" ? p.back : p.front).userData.c;
-  const a = c.getContext("2d").getImageData(Math.floor(uv.x * c.width), Math.floor((1 - uv.y) * c.height), 1, 1).data[3];
-  return a > 40;
 }
 let marker = null;
 function tapAt(cx, cy) {
@@ -189,7 +189,8 @@ function tapAt(cx, cy) {
   if (hit.kind === "floor") { if (onFloor(hit.x, hit.y)) { walkTo(hit.x, hit.y); marker = { x: hit.x, y: hit.y, t: performance.now() }; } return; }
   const t = hit.kind === "person" ? targetOf(hit.m) : TARGETS.find(t => t.e === hit.e);
   if (!t) return;
-  if (inReach(t)) t.use();
+  // people: if you can see them and they're not far, just talk; otherwise walk over first
+  if (inReach(t) || (t.kind === "npc" && hit.d < TALK_FAR && canSee(t))) t.use();
   else { const [sx, sy] = t.stand(); walkTo(sx, sy, () => t.use()); }
 }
 
@@ -200,22 +201,38 @@ const personTarget = m => ({ kind: "npc", m, pos: () => [m.x, m.y, m.seated ? 31
 const TARGETS = [
   ...NPCS.map(personTarget), ...CROWD.map(personTarget),
   ...EGGS.map(e => ({ kind: "egg", e, pos: () => e.pos, label: e.hint, use: () => useEgg(e), stand: () => e.stand })),
+  ...THINGS.map(th => ({ kind: "thing", th, pos: () => th.pos, label: th.name, use: () => useThing(th), stand: () => th.stand })),
 ];
+// how far you can talk to someone from: across a desk or two, as long as nothing's in the way
+const TALK_NEAR = 60, TALK_FAR = 110;
+// what blocks your view at eye height: solid rooms, columns and the outside walls (glass doesn't)
+const OCCLUDE = [...ROOMS.filter(r => r.kind === "solid").map(r => [r.x0, r.y0, r.x1, r.y1]), ...PILLARS.map(([x, y]) => [x - 4.5, y - 4.5, x + 4.5, y + 4.5])];
+function canSee(t) {
+  const [x, y] = t.pos(), d = Math.hypot(x - ME.x, y - ME.y), n = Math.ceil(d / 3);
+  for (let i = 1; i < n; i++) {
+    const px = ME.x + (x - ME.x) * i / n, py = ME.y + (y - ME.y) * i / n;
+    if (!onFloor(px, py)) return false;
+    for (const [x0, y0, x1, y1] of OCCLUDE) if (px > x0 && px < x1 && py > y0 && py < y1) return false;
+  }
+  return true;
+}
 const targetOf = m => TARGETS.find(t => t.m === m);
 function inReach(t) {
   const [x, y] = t.pos(), [sx, sy] = t.stand();
-  return Math.hypot(x - ME.x, y - ME.y) < (t.kind === "egg" ? 30 : 26) || Math.hypot(sx - ME.x, sy - ME.y) < 14;
+  return Math.hypot(x - ME.x, y - ME.y) < (t.kind === "npc" ? 26 : 30) || Math.hypot(sx - ME.x, sy - ME.y) < 14;
 }
 // the nearest thing in reach that you're more or less looking at
 function nearest() {
   let best = null, bs = Infinity;
   for (const t of TARGETS) {
     const [x, y] = t.pos(), d = Math.hypot(x - ME.x, y - ME.y);
-    if (!inReach(t)) continue;
     const off = Math.abs(wrapA(angTo(x, y) - P1.yaw));
+    const close = inReach(t);
+    // people further off count if they're near the middle of the view and in sight
+    if (!close && !(t.kind === "npc" && d < TALK_NEAR && off < .32)) continue;
     if (off > 1 && d > 8) continue;
-    const score = d * (1 + off * 1.5) - (t.m && t.m.leader ? 6 : 0);
-    if (score < bs) { bs = score; best = t; }
+    const score = d * .4 * (1 + off * 4) - (t.m && t.m.leader ? 8 : 0) - (t.m && questWants(t.m) ? 10 : 0);
+    if (score < bs && (close || canSee(t))) { bs = score; best = t; }
   }
   return best;
 }
@@ -224,13 +241,18 @@ function useEgg(e) { closeDlg(); lookAt(...e.pos); e.open(); foundEgg(e); }
 /* ---------- Talking: a dialogue box, then a menu with a ▶ to pick from ---------- */
 const dlg = { open: false, m: null, lines: [], i: 0, shown: 0, mode: "talk", sel: 0, opts: [], asked: new Set() };
 const talkTyping = () => dlg.open && dlg.mode === "talk" && dlg.shown < (dlg.lines[dlg.i] || "").length;
-const hasMenu = m => !m.crowd && (m.ask.length || m.cta);
+const hasMenu = m => !m.crowd && (m.ask.length || m.cta || offerFrom(m));
+const AGAIN = ["Hey, you're back! What else can I tell you?", "Oh hi again! Ask me anything.", "Back for more? Go on then, ask away.", "Hello again! What's on your mind?"];
 function talkTo(m) {
   closePopups(); keys.clear(); ME.path = null;
-  Object.assign(dlg, { open: true, m, lines: m.lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: new Set() });
+  const qt = m.crowd ? { lines: [], after: [] } : questTalk(m), first = !m.crowd && !QS.met.has(firstOf(m));
+  // on a first meeting, their story; after that, a quick hello and straight to questions
+  const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
+  Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, closeAfter: false });
   m.talking = true;
-  // step back to a comfortable distance to talk, if there's room
-  { const want = innerWidth < innerHeight ? 30 : 24, dx = ME.x - m.x, dy = ME.y - m.y, d = Math.hypot(dx, dy) || 1;
+  if (!m.crowd) metLeader(m);
+  // too close for comfort: step back a little, if there's room
+  { const want = innerWidth < innerHeight ? 24 : 18, dx = ME.x - m.x, dy = ME.y - m.y, d = Math.hypot(dx, dy) || 1;
     for (let k = d; k < want; k += 1) { const x = m.x + dx / d * (k + 1), y = m.y + dy / d * (k + 1); if (!canStand(x, y)) break; ME.x = x; ME.y = y; } }
   lookAt(m.x, m.y, m.seated ? 28 : 34);
   $("dlg").hidden = false; $("dlgName").textContent = m.leader ? m.name : "Plum team";
@@ -240,13 +262,13 @@ function talkTo(m) {
 function renderDlg() {
   const ch = $("dlgChoices");
   if (dlg.mode === "menu") {
-    $("dlgText").textContent = dlg.m.ask.length ? `What would you like to ask ${dlg.m.name.split(" ")[0]}?` : "Anything else?";
+    const nm = dlg.m.leader ? dlg.m.name.split(" ")[0] : "them";
+    $("dlgText").textContent = dlg.offer ? `Will you help ${nm}?` : dlg.m.ask.length ? `What would you like to ask ${nm}?` : "Anything else?";
     $("dlgMore").hidden = true;
     if (!ch.childElementCount) {
-      dlg.opts = [...dlg.m.ask.map(([q], k) => ({ kind: "q", k, label: q })), ...(dlg.m.cta ? [{ kind: "cta", label: dlg.m.cta[0], href: withUtm(dlg.m.cta[1]) }] : []), { kind: "bye", label: "Bye" }];
       ch.innerHTML = dlg.opts.map((o, i) => o.kind === "cta"
         ? `<a role="option" data-i="${i}" class="cta" href="${o.href}" target="_blank" rel="noopener">${o.label}<span aria-hidden="true">↗</span></a>`
-        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""}">${o.label}</button>`).join("");
+        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" ? "quest" : ""}">${o.label}</button>`).join("");
       ch.hidden = false;
     }
     [...ch.children].forEach((el, i) => { el.classList.toggle("sel", i === dlg.sel); el.setAttribute("aria-selected", String(i === dlg.sel)); });
@@ -262,20 +284,32 @@ function dlgNext() {
   const L = dlg.lines[dlg.i];
   if (dlg.shown < L.length) { dlg.shown = L.length; renderDlg(); return; }
   if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
-  if (hasMenu(dlg.m)) { openMenu(); return; }
+  if (dlg.after && dlg.after.length) { const a = dlg.after; dlg.after = []; a.forEach(f => f()); }
+  if (dlg.closeAfter) { closeDlg(); return; }
+  if (dlg.offer || hasMenu(dlg.m)) { openMenu(); return; }
   closeDlg();
 }
 function openMenu() {
   dlg.mode = "menu"; $("dlgChoices").innerHTML = "";
-  // land on the first question not asked yet, or on the link once they're all asked
-  const n = dlg.m.ask.length; let s = 0; while (s < n && dlg.asked.has(s)) s++;
+  const m = dlg.m, q = offerFrom(m);
+  dlg.opts = dlg.offer ? [{ kind: "accept", label: "Sure, I'll do it" }, { kind: "decline", label: "Maybe later" }] : [
+    ...(q ? [{ kind: "quest", q, label: "Need a hand with anything?" }] : []),
+    ...m.ask.map(([qq], k) => ({ kind: "q", k, label: qq })),
+    ...(m.cta ? [{ kind: "cta", label: m.cta[0], href: withUtm(m.cta[1]) }] : []), { kind: "bye", label: "Bye" }];
+  // land on an errand if there is one, then the first question not asked yet, or on the link once they're all asked
+  let s = dlg.opts.findIndex(o => o.kind === "quest" || o.kind === "accept" || (o.kind === "q" && !dlg.asked.has(o.k)));
+  if (s < 0) s = Math.max(0, dlg.opts.findIndex(o => o.kind === "cta"));
   dlg.sel = s; renderDlg();
 }
+const talkLines = (lines, o = {}) => { Object.assign(dlg, { mode: "talk", lines, i: 0, shown: 0 }, o); renderDlg(); };
 function moveSel(d) { const n = $("dlgChoices").childElementCount; dlg.sel = (dlg.sel + d + n) % n; renderDlg(); }
 function choose(i) {
   const o = dlg.opts[i]; if (!o) return;
   dlg.sel = i;
-  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); Object.assign(dlg, { mode: "talk", lines: [qa[1]], i: 0, shown: 0 }); renderDlg(); }
+  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); talkLines(Array.isArray(qa[1]) ? qa[1] : [qa[1]]); }
+  else if (o.kind === "quest") talkLines(o.q.offer, { offer: o.q });
+  else if (o.kind === "accept") { const q = dlg.offer; acceptQuest(q); talkLines(q.accept || ["Thank you, you're a lifesaver!"], { offer: null, closeAfter: true }); }
+  else if (o.kind === "decline") talkLines(["No worries! I'll be right here if you change your mind."], { offer: null });
   else if (o.kind === "cta") { const a = $("dlgChoices").children[i]; if (a && a.click) a.click(); }
   else closeDlg();
 }
@@ -330,7 +364,7 @@ function showPrompt(n) {
   const el = $("prompt");
   if (!n || dlg.open || popupOpen() || !$("menu").hidden) { el.hidden = true; return; }
   const [x, y, z] = n.pos();
-  _v.copy(V(x, y, z + (n.kind === "egg" ? 8 : n.m.leader ? 11 : 9))).project(camera);
+  _v.copy(V(x, y, n.kind === "npc" ? (n.m.seated ? 46 : 52) : z + 8)).project(camera);
   if (_v.z > 1 || Math.abs(_v.x) > 1.1 || Math.abs(_v.y) > 1.1) { el.hidden = true; return; }
   const r = view3.getBoundingClientRect();
   el.hidden = false; el.style.left = r.left + (_v.x + 1) / 2 * r.width + "px"; el.style.top = r.top + (1 - _v.y) / 2 * r.height + "px";
@@ -355,7 +389,9 @@ function drawMini() {
   }
   mctx.drawImage(miniBase, 0, 0);
   mctx.setTransform(s, 0, 0, s, ox, oy); mini._t = { s, ox, oy };
-  mctx.fillStyle = "#5b6ee1"; for (const m of NPCS) { mctx.beginPath(); mctx.arc(m.x, m.y, 2.8 / s, 0, 7); mctx.fill(); }
+  for (const m of NPCS) { mctx.fillStyle = offerFrom(m) ? "#e2a23b" : "#5b6ee1"; mctx.beginPath(); mctx.arc(m.x, m.y, (offerFrom(m) ? 3.8 : 2.8) / s, 0, 7); mctx.fill(); }
+  const g = questGoal();
+  if (g) { const r = 6.5 / s; mctx.fillStyle = "#ee6f6a"; mctx.strokeStyle = "#2b2b2d"; mctx.lineWidth = 1.4 / s; mctx.beginPath(); mctx.moveTo(g.x, g.y - r); mctx.lineTo(g.x + r * .8, g.y); mctx.lineTo(g.x, g.y + r); mctx.lineTo(g.x - r * .8, g.y); mctx.closePath(); mctx.fill(); mctx.stroke(); }
   // the view cone, then you
   const R = 60;
   mctx.fillStyle = "rgba(238,111,106,.22)"; mctx.beginPath(); mctx.moveTo(ME.x, ME.y); mctx.arc(ME.x, ME.y, R, P1.yaw - .6, P1.yaw + .6); mctx.closePath(); mctx.fill();
@@ -376,7 +412,7 @@ $("leadList").onclick = e => {
   e.stopPropagation(); setMenu(false);
   const m = NPCS[+b.dataset.n]; jumpTo(m.stand[0], m.stand[1], 18); P1.yaw = angTo(m.x, m.y); P1.pitch = -.12; P1.turnTo = P1.pitchTo = null;
 };
-function jumpTo(x, y, near = 16) {
+function jumpTo(x, y, near = 30) {
   closeDlg(); closePopups();
   let [tx, ty] = [x, y];
   if (!canStand(tx, ty) || !clearOfPeople(tx, ty, near)) {
@@ -419,7 +455,11 @@ function setMenu(open) { $("menu").hidden = !open; $("menuBtn").setAttribute("ar
 $("menuBtn").onclick = e => { e.stopPropagation(); setMenu($("menu").hidden); };
 $("menuClose").onclick = () => setMenu(false);
 $("helpBtn").onclick = () => { setMenu(false); $("intro").hidden = false; };
-$("resetBtn").onclick = () => { FOUND = new Set(); try { localStorage.removeItem("plum-office-eggs"); } catch (e) {} syncEggs(); toast("Easter eggs reset"); };
+$("resetBtn").onclick = () => {
+  FOUND = new Set(); Object.assign(QS, { met: new Set(), bag: [], q: { main: { step: 0 } }, track: "main" });
+  try { localStorage.removeItem("plum-office-eggs"); localStorage.removeItem("plum-office-quests"); } catch (e) {}
+  syncEggs(); syncQuests(); toast("Starting over: quests, bag and Easter eggs are reset");
+};
 $("introGo").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
@@ -427,10 +467,11 @@ let seen = false;
 try { seen = !!localStorage.getItem("plum-office-seen"); } catch (e) {}
 $("intro").hidden = seen && !new URLSearchParams(location.search).has("welcome");
 document.querySelectorAll(".logo-src").forEach(i => { i.src = document.querySelector(".byline img").src; });
-syncEggs();
+syncEggs(); syncQuests();
+$("prompt").addEventListener("click", e => { e.stopPropagation(); const n = nearest(); if (n && !dlg.open) n.use(); });
 
 /* ---------- Each frame ---------- */
-function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 80 : 70; camera.updateProjectionMatrix(); }
+function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 84 : 76; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize3); resize3();
 let lastT = performance.now(), roomNow = null;
 function frame(now) {
@@ -439,7 +480,8 @@ function frame(now) {
   moveWalkers(dt);
   if (dlg.open && dlg.mode === "talk") { const L = dlg.lines[dlg.i]; if (dlg.shown < L.length) { dlg.shown = Math.min(L.length, dlg.shown + dt * 60); renderDlg(); } }
   placeCamera(dt);
-  updatePeople(now);
+  updatePeople(now, dt);
+  updateQuests(now);
   for (const L of LIVE) if (!L.at || now - L.at > L.every) { L.at = now; L.draw(L.tex.userData.x, L.tex.image.width, L.tex.image.height, now); L.tex.needsUpdate = true; }
   twinkle(now); fallSnow(dt); updateGlints(now); updateBursts(dt);
   showPrompt(nearest());

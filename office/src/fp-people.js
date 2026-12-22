@@ -1,101 +1,191 @@
-/* ---------- People: flat crayon cut-outs that always turn to face you ----------
-   Each person is drawn once, front and back, onto a small canvas, and stood up in the office on a
-   panel that turns about its upright to face the camera. Leaders wear name tags. */
-let PX_U = 5;                // canvas pixels per world unit (more for the leaders, who you see close up)
-const SPR_W = 26, SPR_H = 46;  // world size of a person's panel
-function drawPerson(c, look, seated, back) {
-  const W = SPR_W * PX_U, H = SPR_H * PX_U;
-  c.save(); c.scale(PX_U, PX_U); c.translate(SPR_W / 2, SPR_H); c.scale(1, -1);   // origin at the feet, z up
-  const ink = "#3a2a22", lw = .45;
-  const fillStroke = (col, w = lw) => { c.fillStyle = col; c.fill(); c.strokeStyle = ink; c.lineWidth = w; c.lineJoin = "round"; c.stroke(); };
-  const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-  const skin = look.skin, hair = look.hair || "#1f1b19", top = look.top || "#2b2b2e", pants = look.pants || "#2c3340", shoes = look.shoes || "#2b2b2e";
-  const S = seated ? 1 : 0;
-  // where things are: seated people are lower, with their knees toward you
-  const hip = seated ? 11 : 17.5, sh = seated ? 23 : 29.5, headZ = seated ? 28.8 : 35.2, hr = 5.4;
+/* ---------- People: little 3D figures, built from simple shapes ----------
+   Each person is a handful of rounded shapes merged into one vertex-coloured mesh: legs, body,
+   arms, a head with a face, hair, glasses, beards and holiday hats. People who walk about, and the
+   leaders, keep their arms, legs and head as separate pieces so they can walk, turn and wave. */
+const PEOPLE3 = [], PEOPLE_SCALE = .9;
+const PMAT = new T3.MeshLambertMaterial({ vertexColors: true });
+const HIT_GEO = new T3.CylinderGeometry(7.5, 7.5, 42, 8).translate(0, 21, 0);
+const PHIT_MAT = new T3.MeshBasicMaterial({ visible: false });
+const GEO_CACHE = {};
+// shapes are kept unindexed so they can be poured straight into one buffer
+const geoOf = (key, make) => GEO_CACHE[key] || (GEO_CACHE[key] = (g => g.index ? g.toNonIndexed() : g)(make()));
+const SPH = (w = 10, h = 7, ps = 0, pl = Math.PI * 2, ts = 0, tl = Math.PI) => geoOf(`s${w},${h},${ps.toFixed(3)},${pl.toFixed(3)},${ts.toFixed(3)},${tl.toFixed(3)}`, () => new T3.SphereGeometry(1, w, h, ps, pl, ts, tl));
+const CYL = (rt, rb, n = 8, open = false, ts = 0, tl = Math.PI * 2) => geoOf(`c${rt},${rb},${n},${open},${ts.toFixed(3)},${tl.toFixed(3)}`, () => new T3.CylinderGeometry(rt, rb, 1, n, 1, open, ts, tl));
+const BOX = geoOf("box", () => new T3.BoxGeometry(1, 1, 1));
+const CONE = n => geoOf("cone" + n, () => new T3.ConeGeometry(1, 1, n));
+const TOR = (tube, rs, ts, arc = Math.PI * 2) => geoOf(`t${tube},${rs},${ts},${arc.toFixed(3)}`, () => new T3.TorusGeometry(1, tube, rs, ts, arc));
+const _q = new T3.Quaternion(), _e = new T3.Euler(), _s = new T3.Vector3(), _p = new T3.Vector3(), _nm = new T3.Matrix3(), _tv = new T3.Vector3();
+// a placement: where, how big on each axis, and turned how (x, y, z)
+function TR(x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) {
+  return new T3.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
+}
+function pour(P, geo, col, M) {
+  const pos = geo.attributes.position, nor = geo.attributes.normal, k = colOf(col);
+  _nm.getNormalMatrix(M);
+  for (let i = 0; i < pos.count; i++) {
+    _tv.fromBufferAttribute(pos, i).applyMatrix4(M); P.p.push(_tv.x, _tv.y, _tv.z);
+    _tv.fromBufferAttribute(nor, i).applyMatrix3(_nm).normalize(); P.n.push(_tv.x, _tv.y, _tv.z);
+    P.c.push(k.r, k.g, k.b);
+  }
+}
+function meshOf(P, pivot) {
+  const g = new T3.BufferGeometry();
+  const pos = new Float32Array(P.p); for (let i = 0; i < pos.length; i += 3) { pos[i] -= pivot[0]; pos[i + 1] -= pivot[1]; pos[i + 2] -= pivot[2]; }
+  g.setAttribute("position", new T3.BufferAttribute(pos, 3));
+  g.setAttribute("normal", new T3.Float32BufferAttribute(P.n, 3));
+  g.setAttribute("color", new T3.Float32BufferAttribute(P.c, 3));
+  g.computeBoundingSphere();
+  const m = new T3.Mesh(g, PMAT); m.position.set(...pivot); return m;
+}
+const INKP = "#2a2220";
+/* Build a person. o.seated: sitting at a desk; o.rig: keep head, arms and legs separate to animate. */
+function buildFigure(look, o = {}) {
+  const seated = !!o.seated, fem = !!o.fem, pt = o.portrait || {};
+  const hipY = seated ? 12.2 : 17, shY = seated ? 23.6 : 29, headY = shY + 6.6, R = 5;
+  const parts = { body: { p: [], n: [], c: [] } };
+  const rigged = name => o.rig && (name === "head" || name.startsWith("arm") || (!seated && name.startsWith("leg")));
+  const P = name => { const k = rigged(name) ? name : "body"; return parts[k] || (parts[k] = { p: [], n: [], c: [] }); };
+  const put = (name, geo, col, M) => pour(P(name), geo, col, M);
+  const skin = look.skin || "#e3ad7f", top = look.top || "#2b2b2e", pants = look.pants || "#2c3340", shoes = look.shoes || "#2b2b2e";
+  let hair = look.hair || "#1f1b19";
+  if (pt.grey) hair = mixHex(pt.hairCol || hair, pt.grey, .45);
+  if (pt.thin) hair = mixHex(hair, skin, pt.thin);
+  const tw = fem ? 4.5 : 5.1, tb = fem ? 4.2 : 4.5, sx = tw + .9;
   // legs and shoes
-  if (seated) {
-    rr(-5.6, 2, 4.8, 9.4, 1.6); fillStroke(pants); rr(.8, 2, 4.8, 9.4, 1.6); fillStroke(pants);
-    rr(-6, 9, 12, 4, 2); fillStroke(shade(pants, 1.08));
-    rr(-6, 0, 5.4, 2.6, 1.2); fillStroke(shoes); rr(.6, 0, 5.4, 2.6, 1.2); fillStroke(shoes);
-  } else {
-    rr(-5, 2, 4.4, hip - 1, 1.4); fillStroke(pants); rr(.6, 2, 4.4, hip - 1, 1.4); fillStroke(pants);
-    rr(-5.6, 0, 5.2, 2.6, 1.2); fillStroke(shoes); rr(.4, 0, 5.2, 2.6, 1.2); fillStroke(shoes);
-  }
-  // body: the top, with arms down the sides
-  c.beginPath(); c.moveTo(-6.6, sh); c.quadraticCurveTo(-7.2, hip + 3, -5.8, hip - .5); c.lineTo(5.8, hip - .5); c.quadraticCurveTo(7.2, hip + 3, 6.6, sh); c.quadraticCurveTo(0, sh + 1.6, -6.6, sh); c.closePath(); fillStroke(top);
-  if (look.pattern === "dots" && !back) { c.fillStyle = look.trim || "#ffffff"; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(-3.5 + (k % 3) * 3.5, hip + 3 + Math.floor(k / 3) * 4, .5, 0, 7); c.fill(); } }
-  if (look.collarCol && !back) { c.beginPath(); c.moveTo(-2.4, sh + .6); c.lineTo(0, sh - 2.4); c.lineTo(2.4, sh + .6); c.fillStyle = look.collarCol; c.fill(); }
   for (const s of [-1, 1]) {
-    c.beginPath(); c.moveTo(s * 6.4, sh - .3); c.quadraticCurveTo(s * 8.6, sh - 4, s * 8.2, hip + (seated ? 1.5 : -1)); c.lineTo(s * 6.2, hip + (seated ? 1.5 : -1)); c.quadraticCurveTo(s * 6.8, sh - 4, s * 5.2, sh - 1); c.closePath(); fillStroke(shade(top, .92));
-    c.beginPath(); c.arc(s * 7.2, hip + (seated ? .8 : -1.8), 1.25, 0, 7); fillStroke(skin);
+    const x = s * 2.1, nm = s < 0 ? "legL" : "legR";
+    if (seated) {
+      put(nm, CYL(1.85, 1.75, 8), pants, TR(x, hipY, 4.6, 1, 9.2, 1, Math.PI / 2));
+      put(nm, SPH(8, 6), pants, TR(x, hipY, 9.2, 1.8));
+      put(nm, CYL(1.75, 1.5, 8), pants, TR(x, (hipY + 1.6) / 2, 9.6, 1, hipY - 1.6, 1));
+      put(nm, BOX, shoes, TR(x, 1, 10.6, 3, 2, 5));
+    } else {
+      put(nm, CYL(1.85, 1.55, 8), pants, TR(x, (hipY + 1.6) / 2, 0, 1, hipY - 1.6, 1));
+      put(nm, BOX, shoes, TR(x, 1, .9, 3, 2, 5.2));
+      put(nm, SPH(8, 4, 0, Math.PI * 2, 0, Math.PI / 2), shoes, TR(x, 2, 3.1, 1.5, .9, 1.2));
+    }
   }
-  // neck and head
-  rr(-1.5, sh - .5, 3, 2.4, .8); fillStroke(skin);
-  const hy = headZ;
-  const bald = look.hairStyle === "bald";
-  const longHair = ["straight", "wavy", "curlyLong", "sidePony"].includes(look.hairStyle);
-  if (longHair) { c.beginPath(); c.moveTo(-hr - .6, hy + 1); c.quadraticCurveTo(-hr - 1.4, hy - 7, -hr + .4, hy - 8.4); c.lineTo(hr - .4, hy - 8.4); c.quadraticCurveTo(hr + 1.4, hy - 7, hr + .6, hy + 1); c.closePath(); fillStroke(hair); if (look.ends) { c.beginPath(); c.rect(-hr, hy - 8.4, hr * 2, 2); c.fillStyle = look.ends; c.fill(); } }
-  if (look.hairStyle === "pony" && back) { c.beginPath(); c.ellipse(0, hy - 5, 1.8, 4, 0, 0, 7); fillStroke(hair); }
-  // ears
-  for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * hr, hy - .4, 1.2, 1.6, 0, 0, 7); fillStroke(skin); }
-  c.beginPath(); c.ellipse(0, hy, hr, hr * 1.05, 0, 0, 7); fillStroke(back && !bald ? hair : skin);
-  if (back) {
-    if (bald) { c.beginPath(); c.ellipse(0, hy - 1.5, hr * .98, hr * .55, 0, Math.PI, 2 * Math.PI); c.fillStyle = hexA(hair, .55); c.fill(); }
+  // hips, body and shoulders
+  put("body", CYL(tb, tb - .1, 12), pants, TR(0, hipY, 0, 1, 3, .7));
+  put("body", CYL(tw, tb, 12), top, TR(0, (hipY + shY) / 2 + .7, 0, 1, shY - hipY - 1.4, .66));
+  put("body", SPH(12, 6, 0, Math.PI * 2, 0, Math.PI / 2), top, TR(0, shY - .7, 0, tw, 2.4, tw * .66));
+  put("body", CYL(1.5, 1.6, 8), skin, TR(0, shY + 1.4, 0, 1, 3, 1));
+  const wear = pt.wear || (look.collarCol ? "shirt" : "");
+  if (wear === "blazer" || wear === "shirt" || wear === "polo") {
+    const inner = wear === "blazer" ? (pt.inner || "#f4f4f2") : mixHex(top, "#ffffff", .25);
+    put("body", TOR(.45, 5, 12), inner, TR(0, shY + .5, .2, 2, 2, 2, Math.PI / 2 + .2));
+    if (wear === "blazer") {
+      put("body", BOX, inner, TR(0, shY - 4.2, tw * .62, 2.2, 7.5, .3, -.08));
+      if (pt.tie) put("body", BOX, pt.tie, TR(0, shY - 4.6, tw * .66, .8, 6, .3, -.08));
+      for (const s of [-1, 1]) put("body", BOX, shade(top, .8), TR(s * 1.6, shY - 3.2, tw * .63, .5, 6, .35, -.08, 0, s * .28));
+    }
+  }
+  // arms: hanging at the sides, or reaching forward to a keyboard when sitting
+  for (const s of [-1, 1]) {
+    const nm = s < 0 ? "armL" : "armR", ax = s * sx, ay = shY - 1.2, sl = top;
+    put(nm, SPH(8, 6), sl, TR(ax, ay, 0, 1.6));
+    if (seated) {
+      const ex = ax + s * .2, ey = ay - 5.6, ez = 1.8;
+      put(nm, CYL(1.5, 1.35, 8), sl, TR((ax + ex) / 2, (ay + ey) / 2, ez / 2, 1, 6, 1, -.3));
+      put(nm, SPH(6, 5), sl, TR(ex, ey, ez, 1.35));
+      put(nm, CYL(1.35, 1.2, 8), sl, TR(ex - s * .9, ey + .2, ez + 3.2, 1, 6.4, 1, Math.PI / 2 - .05, 0, 0));
+      put(nm, SPH(6, 5), skin, TR(ex - s * 1.6, ey + .3, ez + 6.8, 1.35, 1.1, 1.5));
+    } else {
+      put(nm, CYL(1.5, 1.3, 8), sl, TR(ax + s * .55, ay - 6, 0, 1, 12, 1, 0, 0, s * .09));
+      put(nm, SPH(6, 5), skin, TR(ax + s * 1.15, ay - 12.6, .1, 1.4));
+    }
+  }
+  /* ---------- The head ---------- */
+  const HM = TR(0, headY, 0, 1, 1.07, 1);
+  const h = (geo, col, x, y, z, sx2 = 1, sy2 = sx2, sz2 = sx2, rx = 0, ry = 0, rz = 0) => put("head", geo, col, HM.clone().multiply(TR(x, y, z, sx2, sy2, sz2, rx, ry, rz)));
+  h(SPH(14, 10), skin, 0, 0, 0, R);
+  for (const s of [-1, 1]) h(SPH(6, 5), skin, s * 4.9, -.3, -.2, .6, 1.1, .85);
+  h(SPH(6, 5), shade(skin, .94), 0, -.7, 4.95, .7, .6, .55);
+  for (const s of [-1, 1]) h(SPH(6, 5), INKP, s * 1.8, .35, 4.6, .52, .72, .34);
+  for (const s of [-1, 1]) h(SPH(6, 4), mixHex(skin, "#ee6f6a", .35), s * 3.2, -1.3, 3.8, .95, .55, .3, 0, s * .65);
+  if (look.brows || pt.brows || !fem) for (const s of [-1, 1]) h(BOX, pt.browCol || shade(hair, 1), s * 1.95, 1.85, 4.48, 1.8, .38, .4, 0, s * .38, -s * .1);
+  // beard: a shell round the jaw, and a moustache
+  const bd = look.beard, bcol = pt.beardGrey ? mixHex(look.beardCol || pt.beardCol || hair, pt.beardGrey, .35) : (look.beardCol || pt.beardCol || hair);
+  let mouthZ = 4.62;
+  if (bd === "full" || bd === "short" || bd === "scruff" || bd === "stubble") {
+    const rr = { full: 1.05, short: 1.04, scruff: 1.03, stubble: 1.015 }[bd], t0 = { full: .57, short: .6, scruff: .6, stubble: .6 }[bd];
+    const c = bd === "stubble" ? mixHex(skin, bcol, .32) : bd === "scruff" ? mixHex(skin, bcol, .6) : bcol;
+    h(SPH(14, 5, 0, Math.PI, Math.PI * t0, Math.PI * (.95 - t0)), c, 0, 0, 0, R * rr);
+    if (bd !== "stubble") h(SPH(8, 5), c, 0, -1.5, 4.85 + (rr - 1) * 3, 1.9, .55, .7);
+    if (R * rr > 4.7) mouthZ = Math.sqrt((R * rr + .12) ** 2 - 2.05 ** 2);
+  } else if (bd === "goatee") {
+    h(SPH(8, 6), bcol, 0, -4.3, 3.4, 1.5, 1.4, 1); h(SPH(8, 5), bcol, 0, -1.5, 4.85, 1.7, .5, .6);
+  }
+  h(TOR(.2, 4, 10, Math.PI), bd === "full" || bd === "short" ? "#f4ece6" : "#6b2a2a", 0, -1.85, mouthZ, 1.05, .9, 1, -.3, 0, Math.PI);
+  // glasses
+  if (look.glasses) {
+    const g = look.glasses, gc = g.col || INKP, round = g.shape === "round";
+    for (const s of [-1, 1]) round ? h(TOR(.17, 5, 14), gc, s * 1.85, .35, 4.98, 1.45) : h(TOR(.17, 3, 4), gc, s * 1.85, .35, 4.98, 1.62, 1.25, 1, 0, 0, Math.PI / 4);
+    h(BOX, gc, 0, .6, 5.15, 1, .22, .22);
+    for (const s of [-1, 1]) h(BOX, gc, s * 4.35, .45, 2.5, .22, .22, 4.8, 0, s * .32);
+  }
+  // hair: a cap over the top, the back of the head, and whatever makes each style its own
+  const hs = look.hairStyle || "short", cut = pt.cut || "";
+  const cap = (tilt, rr = 1.07, tl = .5) => h(SPH(14, 6, 0, Math.PI * 2, 0, Math.PI * tl), hair, 0, .15, -.15, R * rr, R * rr, R * rr, -tilt);
+  const back = (t1 = .72) => h(SPH(12, 6, Math.PI, Math.PI, Math.PI * .22, Math.PI * (t1 - .22)), hair, 0, 0, 0, R * 1.05);
+  const recede = (pt.recede || 0) * .05;
+  if (hs === "bald") {
+    h(SPH(12, 3, Math.PI * .9, Math.PI * 1.2, Math.PI * .42, Math.PI * .16), hair, 0, 0, 0, R * 1.03);
+  } else if (["straight", "wavy", "curlyLong", "pony", "sidePony"].includes(hs) || (hs === "curly" && fem)) {
+    cap(.12, 1.08, .52); back(.75);
+    if (hs === "pony") { h(SPH(8, 6), hair, 0, 1.4, -5.6, 1.9); h(SPH(8, 6), hair, 0, -2.6, -6.4, 1.6, 2.6, 1.5); }
+    else if (hs === "sidePony") { h(SPH(8, 6), hair, 4.6, -.5, -2.6, 1.8); h(SPH(8, 6), hair, 5.4, -4.2, -2.4, 1.5, 2.6, 1.5); }
+    else if (hs === "curly" || hs === "curlyLong") {
+      const r = mulberry(skin.charCodeAt(3) * 97 + hair.charCodeAt(2));
+      // curls round the back and sides, down to the shoulders, lighter at the ends if they're coloured
+      for (let k = 0; k < 30; k++) { const a = Math.PI * (.35 + r() * 1.3) + Math.PI / 2, yy = 4 - r() * 10, rad = yy > 0 ? Math.sqrt(Math.max(0, 29 - yy * yy)) + .5 : 5.3 + Math.min(1, -yy * .15); h(SPH(6, 5), yy < -4 && pt.ends ? pt.ends : hair, Math.cos(a) * rad, yy, Math.sin(a) * rad * .9 - .4, 1.25 + r() * .45); }
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.4, 4.5, Math.sin(a) * 3.4 - .5, 1.5); }
+    } else {
+      // long and straight (or wavy): down the back to the shoulders, and strands by the face
+      h(CYL(R * 1.04, R * 1.14, 12, true, Math.PI / 2, Math.PI), hair, 0, -4.2, -.2, 1, 9, 1);
+      h(CYL(R * 1.14, R * 1.14, 12, false, Math.PI / 2, Math.PI), look.ends || hair, 0, -9.2, -.2, 1, 1.4, 1);
+      for (const s of [-1, 1]) h(BOX, hair, s * 4.75, -3.2, 1.6, 1.1, 8.5, 2.6, 0, 0, -s * .04);
+      if (hs === "wavy") for (let k = 0; k < 6; k++) h(SPH(6, 4), hair, Math.cos(Math.PI * (.15 + k * .14)) * 5.6, -8.6, -Math.sin(Math.PI * (.15 + k * .14)) * 4.6, 1.4);
+    }
   } else {
-    // face: eyes, brows, cheeks and a smile
-    c.fillStyle = ink;
-    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 2, hy - .1, .55, .75, 0, 0, 7); c.fill(); }
-    if (look.brows) { c.strokeStyle = shade(hair, 1); c.lineWidth = .55; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 1.1, hy + 1.6); c.lineTo(s * 3, hy + 1.4); c.stroke(); } }
-    c.fillStyle = "rgba(238,111,106,.35)"; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 3.3, hy - 1.7, 1.1, .7, 0, 0, 7); c.fill(); }
-    // beards
-    const b = look.beard, bc = look.beardCol || hair;
-    if (b === "full" || b === "short" || b === "scruff") {
-      // round the jaw from ear to ear, leaving the mouth clear, and a moustache above it
-      const low = hy - hr * 1.12 - (b === "full" ? 1 : 0);
-      c.beginPath(); c.moveTo(-hr + .3, hy - 1); c.quadraticCurveTo(-hr + .2, low + 1, 0, low); c.quadraticCurveTo(hr - .2, low + 1, hr - .3, hy - 1);
-      c.lineTo(hr - 1.4, hy - 1.6); c.quadraticCurveTo(2.6, hy - 4.6, 0, hy - 4.2); c.quadraticCurveTo(-2.6, hy - 4.6, -hr + 1.4, hy - 1.6); c.closePath();
-      c.fillStyle = b === "scruff" ? hexA(bc.length === 7 ? bc : "#1f1b19", .45) : bc; c.fill();
-      if (b !== "scruff") { c.beginPath(); c.ellipse(0, hy - 2.2, 2.3, .7, 0, 0, 7); c.fill(); }
-    } else if (b === "stubble") { c.beginPath(); c.ellipse(0, hy - 3, hr * .78, 2.2, 0, 0, Math.PI, true); c.fillStyle = hexA(bc.length === 7 ? bc : "#1f1b19", .25); c.fill(); }
-    else if (b === "goatee") { c.beginPath(); c.ellipse(0, hy - 4.4, 1.6, 1.4, 0, 0, 7); c.fillStyle = bc; c.fill(); }
-    c.strokeStyle = b === "full" || b === "short" ? "#f4e9e0" : ink; c.lineWidth = .5; c.beginPath(); c.arc(0, hy - 1.6, 1.5, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
-    if (look.glasses) { const g = look.glasses; c.strokeStyle = g.col || ink; c.lineWidth = .5; for (const s of [-1, 1]) { c.beginPath(); g.shape === "round" ? c.arc(s * 2.1, hy, 1.6, 0, 7) : c.roundRect(s * 2.1 - 1.7, hy - 1.2, 3.4, 2.5, .6); c.stroke(); } c.beginPath(); c.moveTo(-.5, hy + .2); c.lineTo(.5, hy + .2); c.stroke(); }
-  }
-  // hair on top
-  if (!bald && !back) {
-    const st = look.hairStyle;
-    c.beginPath();
-    if (st === "spiky") { c.moveTo(-hr - .2, hy + 1.2); for (let k = 0; k <= 6; k++) { const x = -hr + k * hr / 3; c.lineTo(x, hy + hr + (k % 2 ? 2.4 : .6)); } c.lineTo(hr + .2, hy + 1.2); c.quadraticCurveTo(0, hy + 3, -hr - .2, hy + 1.2); }
-    else if (st === "curly" || st === "curlyLong") { for (let k = 0; k < 9; k++) { const a = Math.PI * (.05 + k * .9 / 8); c.moveTo(Math.cos(a) * hr + 1.6, hy + Math.sin(a) * hr * 1.05); c.arc(Math.cos(a) * hr, hy + Math.sin(a) * hr * 1.05, 1.8, 0, 7); } c.ellipse(0, hy + 2.4, hr, hr * .7, 0, 0, Math.PI); }
-    else if (st === "messy") { c.moveTo(-hr - .3, hy + .6); c.quadraticCurveTo(-hr - .6, hy + hr + 1.6, -1, hy + hr + 1.4); c.lineTo(0, hy + hr + 2.4); c.lineTo(1.4, hy + hr + 1.2); c.quadraticCurveTo(hr + .8, hy + hr + 1, hr + .3, hy + .6); c.quadraticCurveTo(2, hy + 3.4, -1, hy + 2.6); c.quadraticCurveTo(-3, hy + 3.4, -hr - .3, hy + .6); }
-    else { c.moveTo(-hr - .3, hy + .4); c.quadraticCurveTo(-hr - .4, hy + hr + 1.4, 0, hy + hr + 1.2); c.quadraticCurveTo(hr + .4, hy + hr + 1.4, hr + .3, hy + .4); c.quadraticCurveTo(hr - 1, hy + 2.8, 1, hy + 3); c.quadraticCurveTo(-2.5, hy + 3.4, -hr - .3, hy + .4); }
-    c.closePath(); fillStroke(hair);
-    if (st === "pony" || st === "sidePony") { c.beginPath(); c.ellipse(st === "pony" ? 0 : hr + .5, st === "pony" ? hy + hr + 1.4 : hy - 2, 1.6, 2.2, 0, 0, 7); fillStroke(hair); }
+    // short cuts: a cap and the back; a quiff, a fringe, spikes or curls on top
+    const tight = cut === "crop" || cut === "fade" ? 1.045 : 1.07;
+    cap(.3 + recede, tight); back(.66);
+    if (hs === "messy" || cut === "messy" || cut === "swept") { const lean = pt.lean || 1; for (const [x, y, z] of [[-2.2, 4.6, 2], [0, 5.1, 1.4], [2.2, 4.5, 2.2], [1, 5.2, -.8], [-1.4, 5, -1.2]]) h(SPH(8, 5), hair, x + lean * .5, y, z, 2.2, 1.1, 2); }
+    if (cut === "quiff" || pt.lift) h(SPH(10, 6), hair, (pt.lean || 0) * .6, 4.9 + (pt.lift || 3) * .12, 2.4, 3.2, 1.6, 2.4, -.3);
+    if (cut === "fringe") h(BOX, hair, 0, 3.6, 4.3, 6.4, 1.6, 1.6, -.5);
+    if (hs === "spiky" || pt.spiky) for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, rr = k % 2 ? 2.6 : 1.2; h(CONE(5), hair, Math.cos(a) * rr, 5.6, Math.sin(a) * rr + .6, 1.1, 2.6, 1.1, Math.sin(a) * .5 - .25, 0, -Math.cos(a) * .5); }
+    if (hs === "curly") for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.6, 4.2 + (k % 2) * .4, Math.sin(a) * 3.6 - .3, 1.7); }
   }
   // holiday hats
-  if (look.hat === "santa") { c.beginPath(); c.moveTo(-hr - .4, hy + hr * .55); c.quadraticCurveTo(0, hy + hr + 7, hr + 3.6, hy + hr + 2.6); c.lineTo(hr + .4, hy + hr * .55); c.closePath(); fillStroke("#d63a3a"); rr(-hr - .8, hy + hr * .45 - .6, hr * 2 + 1.6, 2.2, 1.1); fillStroke("#ffffff"); c.beginPath(); c.arc(hr + 3.8, hy + hr + 2.4, 1.3, 0, 7); fillStroke("#ffffff"); }
-  if (look.hat === "antlers") { c.strokeStyle = "#8a5a3c"; c.lineWidth = .9; c.lineCap = "round"; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 2.4, hy + hr * .8); c.lineTo(s * 3.6, hy + hr + 4); c.moveTo(s * 3.1, hy + hr + 2.4); c.lineTo(s * 5, hy + hr + 3); c.stroke(); } }
-  if (look.hat === "beanie") { c.beginPath(); c.ellipse(0, hy + 2.6, hr + .4, hr * .9, 0, 0, Math.PI); c.closePath(); fillStroke(look.beanie || "#2f7f57"); rr(-hr - .6, hy + 1.6, hr * 2 + 1.2, 2, 1); fillStroke("#ffffff"); }
-  c.restore();
-  return [W, H];
+  if (look.hat === "santa") {
+    const cm = TR(0, 6.4, -.8, 5.3, 8.4, 5.3, -.55);
+    h(CONE(12), "#d63a3a", 0, 6.4, -.8, 5.3, 8.4, 5.3, -.55);
+    const tip = new T3.Vector3(0, .5, 0).applyMatrix4(cm);
+    h(SPH(8, 6), "#ffffff", tip.x, tip.y, tip.z, 1.2);
+    h(TOR(.18, 6, 18), "#ffffff", 0, 2.7, -.4, 5.3, 5.3, 5.3, Math.PI / 2 + .08);
+  } else if (look.hat === "antlers") {
+    for (const s of [-1, 1]) { h(CYL(.32, .4, 5), "#8a5a3c", s * 3, 7, -.3, 1, 5, 1, 0, 0, -s * .35); h(CYL(.28, .3, 5), "#8a5a3c", s * 4.3, 7.8, -.3, 1, 2.6, 1, 0, 0, -s * 1.1); }
+    h(TOR(.2, 4, 14, Math.PI), "#8a5a3c", 0, 2, 0, 5.2, 5.2, 5.2, 0, Math.PI / 2, 0);
+  } else if (look.hat === "beanie") {
+    h(SPH(12, 6, 0, Math.PI * 2, 0, Math.PI * .5), look.beanie || "#2f7f57", 0, .9, -.1, R * 1.13);
+    h(TOR(.2, 6, 18), "#ffffff", 0, 1.3, -.1, 5.5, 5.5, 5.5, Math.PI / 2);
+    h(SPH(8, 6), "#ffffff", 0, 6.6, 0, 1.3);
+  }
+  const pivots = { body: [0, 0, 0], head: [0, headY - 4, 0], armL: [-sx, shY - 1.2, 0], armR: [sx, shY - 1.2, 0], legL: [-2.1, hipY, 0], legR: [2.1, hipY, 0] };
+  const root = new T3.Group(), meshes = {};
+  for (const k in parts) { meshes[k] = meshOf(parts[k], pivots[k]); root.add(meshes[k]); }
+  return { root, meshes, headY };
 }
-function personTex(look, seated, back) {
-  const c = document.createElement("canvas"); c.width = SPR_W * PX_U; c.height = SPR_H * PX_U;
-  drawPerson(c.getContext("2d"), look, seated, back);
-  const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.userData = { c };
-  return t;
-}
-const PERSON_GEO = new T3.PlaneGeometry(SPR_W, SPR_H).translate(0, SPR_H / 2, 0);
-const PEOPLE3 = [], PEOPLE_SCALE = .9;
 // a person in the 3D office: m has x, y (where they are), f (which way they face), seated
 function addPerson(m, look) {
-  PX_U = m.leader ? 9 : 5;
-  const front = personTex(look, m.seated, false), back = personTex(look, m.seated, true);
-  const mat = new T3.MeshLambertMaterial({ map: front, alphaTest: .5, side: T3.DoubleSide });
-  const mesh = new T3.Mesh(PERSON_GEO, mat); mesh.userData.who = m; mesh.scale.setScalar(PEOPLE_SCALE);
-  scene3.add(mesh);
-  const p = { m, mesh, front, back, look, bob: Math.random() * 6, showing: "front" };
+  const fig = buildFigure(look, { seated: m.seated, fem: m.he === false, rig: m.leader || m.walker, portrait: m.leader ? m.portrait : null });
+  fig.root.scale.setScalar(PEOPLE_SCALE);
+  const hit = new T3.Mesh(HIT_GEO, PHIT_MAT); hit.userData.who = m; hit.scale.set(1, m.seated ? .85 : 1, 1); fig.root.add(hit);
+  scene3.add(fig.root);
+  const yaw = m.f ? Math.atan2(FACE[m.f][0], FACE[m.f][1]) : (m.yaw != null ? m.yaw : Math.random() * Math.PI * 2);
+  const p = { m, root: fig.root, parts: fig.meshes, hit, bob: Math.random() * 6, yaw, baseYaw: yaw, head: 0, phase: 0 };
+  fig.root.rotation.y = yaw;
   m.p3 = p; PEOPLE3.push(p);
   return p;
 }
@@ -118,16 +208,19 @@ const FIRST_LINES = [
   "Morning! Mind the beanbags in the collab corner, they swallow people whole.",
   "Hi there. If you see the board room TV, it's showing Plum TV again.",
   "Hello! I'm on my third cup of tea today. It's that kind of week.",
+  "Hey! Some of the leaders could use a hand today. Look for the ones with a star over their heads.",
+  "Hi! Hold Shift to run, if you're in a hurry. Everyone here always is.",
 ];
 function crowdLook(r) {
   const fem = r() < .45;
   const top = pick(TOPS, r);
   const look = {
+    fem,
     skin: pick(["#f1c8a5", "#e0a77f", "#c68a5c", "#a46a3f", "#d8a070", "#b97f55", "#eab88c"], r),
     hair: pick(["#1f1b19", "#1f1b19", "#2a1d14", "#3b2618", "#161414", "#4a3426"], r),
     hairStyle: fem ? pick(["straight", "wavy", "curlyLong", "pony", "sidePony", "curly"], r) : pick(["short", "short", "messy", "spiky", "bald", "curly"], r),
     top, pants: pick(["#2c3340", "#2b2b2e", "#3d4a6b", "#5a5f6b", "#2c3a66", "#6b4f3a"], r), shoes: pick(SHOE_COLS, r),
-    brows: !fem, pattern: r() < .12 ? "dots" : "plain",
+    brows: !fem,
   };
   if (!fem && r() < .35) look.beard = pick(["full", "stubble", "short", "scruff"], r);
   if (r() < .28) look.glasses = { col: pick(["#141212", "#7a7a7e", "#8a5a3c"], r), shape: r() < .3 ? "round" : "" };
@@ -136,7 +229,7 @@ function crowdLook(r) {
 }
 function addCrowd(x, y, seated, team, r, extra = {}) {
   const m = { name: "Plum team", team, seed: 7000 + CROWD.length * 53, x, y, seated, crowd: true, ...extra };
-  m.look = crowdLook(r);
+  m.look = crowdLook(r); m.he = !m.look.fem;
   m.lines = [pick(FIRST_LINES, r)];
   const near = LEADERS.find(l => l.zone === team);
   if (near && r() < .6) m.lines = [`Hi! I'm in ${team}. ${near.name.split(" ")[0]} leads us and sits just over there, go and say hello.`];
@@ -147,7 +240,7 @@ function buildCrowd() {
   const r = mulberry(2026);
   // most empty desks have someone at them
   for (const d of DESKS) {
-    if (d.taken || d.board || r() < .25) continue;
+    if (d.taken || d.board || r() < .3) continue;
     d.crowd = addCrowd(d.px, d.py, true, d.zone ? d.zone.name : "Plum", r, { f: d.f, desk: d });
   }
   // meetings going on in about half the rooms
@@ -155,17 +248,17 @@ function buildCrowd() {
     if (room.kind !== "meet" || !room.chairs || r() < .45) continue;
     const cx = (room.x0 + room.x1) / 2, cy = (room.y0 + room.y1) / 2;
     room.chairs.forEach(([x, y, ax], k) => { if (k === 0 || r() < .8) addCrowd(x, y, true, room.name, r, { room, f: ax === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N") }); });
-    if (room.chairs.length > 1 && r() < .5) addCrowd(cx + (room.x1 - room.x0) * .32, cy + (room.y1 - room.y0) * .3, false, room.name, r, { room });
+    if (room.chairs.length > 1 && r() < .5) { const x = cx + (room.x1 - room.x0) * .32, y = cy + (room.y1 - room.y0) * .3; addCrowd(x, y, false, room.name, r, { room, yaw: Math.atan2(cx - x, cy - y) }); }
   }
   // a few in the pantry, round the table and by the coffee machine
   const [px0, py0, px1, py1] = PANTRY;
   for (const [x, y] of [[px0 + 20, py0 + 20], [px0 + 50, py0 + 22], [px0 + 82, py0 + 40], [px1 - 12, py1 - 8]]) if (canStand(x, y)) addCrowd(x, y, false, "Pantry", r);
   const [nx0, ny0] = NPANTRY;
   for (const [x, y] of [[nx0 + 58, ny0 + 38], [nx0 + 70, ny0 + 32]]) if (canStand(x, y)) addCrowd(x, y, false, "Pantry", r);
-  // chatting in the collab corners
+  // chatting in the collab corners, turned toward each other
   for (const z of ZONES.filter(z => z.collab)) {
-    const [x0, y0, x1, y1] = z.rects[0];
-    for (let k = 0; k < 3; k++) { const x = x0 + 12 + r() * (x1 - x0 - 24), y = y0 + 12 + r() * (y1 - y0 - 24); if (canStand(x, y, 4)) addCrowd(x, y, false, z.name, r); }
+    const [x0, y0, x1, y1] = z.rects[0], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for (let k = 0; k < 3; k++) { const x = x0 + 12 + r() * (x1 - x0 - 24), y = y0 + 12 + r() * (y1 - y0 - 24); if (canStand(x, y, 4)) addCrowd(x, y, false, z.name, r, { yaw: Math.atan2(cx - x, cy - y) }); }
   }
   // and people walking between places
   const spots = [...PLACES.map(p => [p[1], p[2]]), ...ZONES.filter(z => z.labelAt).map(z => z.labelAt)].filter(([x, y]) => canStand(x, y));
@@ -178,9 +271,11 @@ function buildCrowd() {
 // a walker picks somewhere to go, walks there, waits a moment and goes again
 function moveWalkers(dt) {
   for (const m of CROWD) {
-    if (!m.walker || m.talking) continue;
+    if (!m.walker) continue;
+    if (m.talking) { m.moving = false; continue; }
     if (m.path && m.path.length) {
       const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, dd = Math.hypot(dx, dy), s = 22 * dt;
+      if (dd > .01) m.heading = Math.atan2(dx, dy);
       if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; } }
       else { m.x += dx / dd * s; m.y += dy / dd * s; m.moving = true; }
       continue;
@@ -194,31 +289,44 @@ function moveWalkers(dt) {
     }
   }
 }
-// every frame: turn each person to face you, show their back if you're behind them, and let them move
+// every frame: walk, turn to you when talking, glance up as you pass, and the name tags
 const _cam = new T3.Vector3();
-function updatePeople(now) {
+const turnToward = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+function updatePeople(now, dt) {
   camera.getWorldPosition(_cam);
-  const t = now / 1000;
+  const t = now / 1000, k = Math.min(1, dt * 6), typing = talkTyping();
   for (const p of PEOPLE3) {
-    const m = p.m, x = m.x, y = m.y;
+    const m = p.m, x = m.x, y = m.y, P = p.parts;
+    const dx = _cam.x - x, dy = _cam.z - y, dist = Math.hypot(dx, dy), toYou = Math.atan2(dx, dy);
+    const talking = dlg.open && dlg.m === m;
+    // which way the body faces: where they're walking, at you if they're standing and talking, or their usual way
+    let want = p.baseYaw;
+    if (m.moving && m.heading != null) want = m.heading;
+    else if (!m.seated && talking) want = toYou;
+    else if (m.walker && m.heading != null) want = m.heading;
+    p.yaw = turnToward(p.yaw, want, k);
     let z = 0;
-    if (m.moving) z = Math.abs(Math.sin(t * 9 + p.bob)) * .7;
-    else if (m.talking && dlg.open && talkTyping()) z = Math.abs(Math.sin(t * 12)) * .5;
-    else if (m.seated) z = Math.sin(t * 1.6 + p.bob) * .12;
-    p.mesh.position.set(x, z, y);
-    const dx = _cam.x - x, dy = _cam.z - y;
-    p.mesh.rotation.y = Math.atan2(dx, dy);
-    // seen from behind (relative to where they face), show their back
-    if (m.f && !m.talking) {
-      const [fx, fy] = FACE[m.f], behind = fx * dx + fy * dy < -4;
-      const want = behind ? "back" : "front";
-      if (p.showing !== want) { p.showing = want; p.mesh.material.map = behind ? p.back : p.front; }
-    } else if (p.showing !== "front") { p.showing = "front"; p.mesh.material.map = p.front; }
+    if (m.moving) { p.phase += dt * 9; z = Math.abs(Math.sin(p.phase)) * .5; }
+    p.root.position.set(x, z, y); p.root.rotation.y = p.yaw;
+    // arms and legs swing when walking; hands talk when talking
+    const sw = m.moving ? Math.sin(p.phase) * .6 : 0, gest = talking && typing;
+    if (P.legL) { P.legL.rotation.x = sw; P.legR.rotation.x = -sw; }
+    if (P.armL) {
+      if (m.seated) { const ty = Math.sin(t * 14 + p.bob) * .04; P.armL.rotation.x = gest ? 0 : ty; P.armR.rotation.x = gest ? -.35 + Math.sin(t * 5) * .18 : -ty; }
+      else { P.armL.rotation.x = -sw * .8; P.armR.rotation.x = gest ? -.9 + Math.sin(t * 4) * .3 : sw * .8; P.armR.rotation.z = gest ? .25 : 0; }
+    }
+    // heads turn toward you when you're talking to them, or when you come close
+    if (P.head) {
+      let hw = 0;
+      if (talking || (dist < 45 && !m.moving)) hw = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(toYou - p.yaw), Math.cos(toYou - p.yaw))));
+      p.head += (hw - p.head) * Math.min(1, dt * 4);
+      P.head.rotation.y = p.head;
+      P.head.rotation.x = gest ? Math.sin(t * 7) * .05 : 0;
+    }
     if (m.tag) {
-      const dist = Math.hypot(dx, dy);
-      m.tag.position.set(x, (m.seated ? 34 : 40) + z, y);
-      m.tag.material.opacity = clamp01((170 - dist) / 60) * clamp01((dist - 20) / 10);
-      m.tag.visible = dist > 20 && dist < 170 && !(dlg.open && dlg.m === m);
+      m.tag.position.set(x, (m.seated ? 35 : 41) + z, y);
+      m.tag.material.opacity = clamp01((200 - dist) / 60) * clamp01((dist - 16) / 10);
+      m.tag.visible = dist > 16 && dist < 200 && !talking;
     }
   }
 }
