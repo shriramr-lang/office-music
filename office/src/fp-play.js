@@ -425,13 +425,21 @@ function jumpTo(x, y, near = 30) {
   ME.x = tx; ME.y = ty; ME.path = null; pending = null; keys.clear();
   const f = $("fade"); f.hidden = true; void f.offsetWidth; f.hidden = false; clearTimeout(jumpTo.t); jumpTo.t = setTimeout(() => { f.hidden = true; }, 500);
 }
+// face into the open: the direction with the most room to walk and nobody right in front of you
+function faceOpen() {
+  let best = P1.yaw, bl = -1;
+  for (let k = 0; k < 16; k++) {
+    const a = k / 16 * Math.PI * 2, cx = Math.cos(a), cy = Math.sin(a);
+    let L = 0; while (L < 120 && canStand(ME.x + cx * L, ME.y + cy * L)) L += 4;
+    for (const m of [...NPCS, ...CROWD]) { const dx = m.x - ME.x, dy = m.y - ME.y, along = dx * cx + dy * cy; if (along > 0 && along < 45 && Math.abs(dx * cy - dy * cx) < 10) L = Math.min(L, along * .5); }
+    if (L > bl) { bl = L; best = a; }
+  }
+  P1.yaw = best; P1.pitch = -.06; P1.turnTo = P1.pitchTo = null;
+}
 function travelTo(i) {
   const [, x, y] = PLACES[i];
   jumpTo(x, y);
-  // face into the open: the direction with the most room to walk
-  let best = P1.yaw, bl = -1;
-  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; let L = 0; while (L < 120 && canStand(ME.x + Math.cos(a) * L, ME.y + Math.sin(a) * L)) L += 4; if (L > bl) { bl = L; best = a; } }
-  P1.yaw = best; P1.pitch = -.06; P1.turnTo = P1.pitchTo = null;
+  faceOpen();
   [...$("travel").children].forEach((c, k) => c.setAttribute("aria-current", String(k === i)));
 }
 
@@ -491,5 +499,6 @@ function frame(now) {
   renderer.render(scene3, camera);
   requestAnimationFrame(frame);
 }
-P1.yaw = { E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2 }[ME.f] || 0;
+// you start at reception, looking down the main corridor into the office
+P1.yaw = 0;
 requestAnimationFrame(frame);

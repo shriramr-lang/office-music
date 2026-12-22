@@ -294,7 +294,9 @@ function buildCrowd() {
     for (let k = 0; k < 3; k++) { const x = x0 + 12 + r() * (x1 - x0 - 24), y = y0 + 12 + r() * (y1 - y0 - 24); if (canStand(x, y, 4)) addCrowd(x, y, false, z.name, r, { yaw: Math.atan2(cx - x, cy - y) }); }
   }
   // and people walking between places
-  const spots = [...PLACES.map(p => [p[1], p[2]]), ...ZONES.filter(z => z.labelAt).map(z => z.labelAt)].filter(([x, y]) => canStand(x, y));
+  // they wander between the teams' areas, keeping clear of where you start and the fast-travel spots you land on
+  const far = (x, y) => Math.hypot(x - ME.x, y - ME.y) > 60 && PLACES.every(p => Math.hypot(x - p[1], y - p[2]) > 40);
+  const spots = ZONES.filter(z => z.labelAt).map(z => z.labelAt).filter(([x, y]) => canStand(x, y) && far(x, y));
   for (let k = 0; k < 12; k++) {
     const [x, y] = spots[Math.floor(r() * spots.length)];
     const m = addCrowd(x, y, false, "Plum", r, { walker: true, spots, wait: r() * 4 });
