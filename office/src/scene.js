@@ -184,11 +184,11 @@ function addRoom(r) {
     addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
     // a table sized to the room's seats (2P, 4P ... 18P), with a chair or two a side rather than a crowd
-    const cap = +(r.name.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = cap >= 18 ? 3 : cap >= 8 ? 2 : 1;
+    const cap = +(r.seats.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = cap >= 18 ? 3 : cap >= 8 ? 2 : 1;
     const along = w >= dd, len = perSide * 13 + 6, dep = 12;
     const tw = Math.min(w - 16, along ? len : dep), td = Math.min(dd - 16, along ? dep : len), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
-    const top = r.kind === "cabin" ? "#c98a5a" : r.name.startsWith("18P") ? "#a8724f" : "#ffffff";
+    const top = r.kind === "cabin" ? "#c98a5a" : r.seats.startsWith("18P") ? "#a8724f" : "#ffffff";
     r.table.top = top; r.chairs = [];
     addItem(cx + cy, x0, y0, x0 + tw, y0 + td, 16, () => {
       [[x0 + 2, y0 + 2], [x0 + tw - 2, y0 + 2], [x0 + 2, y0 + td - 2], [x0 + tw - 2, y0 + td - 2]].forEach(([x, y]) => seg(g, iso(x, y, 0), iso(x, y, 14.5), INK_LINE, .6));

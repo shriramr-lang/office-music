@@ -2,7 +2,7 @@
    Each person sits in their team's area from the layout. Who's in which team is a guess for now, and
    the dialogue is placeholder text: each person says hello, what their team does, and how. */
 const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
-const BOARDROOM = ROOMS.find(r => r.name === "18P board room"), TENP = ROOMS.find(r => r.name === "10P meeting room");
+const BOARDROOM = ROOMS.find(r => r.seats === "18P board room"), TENP = ROOMS.find(r => r.seats === "10P meeting room");
 const COPIER_AT = pw(447, 576);
 // the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [

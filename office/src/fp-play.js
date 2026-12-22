@@ -5,7 +5,7 @@ const zoneCol = n => (ZONES.find(z => z.name === n) || {}).col || "#b07a4a";
 
 // places you can jump to from the menu
 const PLACES = [
-  ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["18P board room", BOARDROOM.x0 + 40, BOARDROOM.y0 + 7],
+  ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["Pumpkin, the board room", BOARDROOM.x0 + 40, BOARDROOM.y0 + 7],
   ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => [z.name, ...z.labelAt]),
   ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.name === "HR cabin"))],
 ];

@@ -34,7 +34,12 @@ const ROOMS = [
   ["4P meeting room", 387, 552, 437, 600, "E", "meet"],
   // engineering's booths
   ["Standing booth", 797, 720, 830, 752, "E", "booth"], ["Standing booth", 797, 752, 830, 784, "E", "booth"],
-].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, x0, y0, x1, y1, door, kind }; });
+].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, seats: name, x0, y0, x1, y1, door, kind }; });
+// what everyone at Plum actually calls each room, from the meeting spaces map (the cabins and ODCs keep their names)
+[[2, "Olive"], [3, "Acorn"], [4, "Papaya"], [5, "Watermelon"], [6, "Berry"], [8, "Avocado"], [9, "Almond"], [10, "Walnut"],
+ [11, "Sesame A"], [12, "Sesame B"], [13, "Sesame C"], [15, "Blueberry"], [18, "Pumpkin"], [19, "Sesame D"], [20, "Orange"],
+ [21, "Spinach"], [22, "Kale"], [23, "Jackfruit"], [24, "Flax A"], [25, "Flax B"], [26, "Flax C"], [27, "Flax D"], [28, "Broccoli"],
+ [29, "Sesame E"], [30, "Sesame F"]].forEach(([i, nm]) => { ROOMS[i].name = nm; });
 
 // each team's area, coloured as on the layout, with a few pods of desks to suggest it
 const ZONES = [
