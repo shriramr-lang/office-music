@@ -565,6 +565,21 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .quest .timer.late { background: #d6545a; }
 .quest .timer[hidden] { display: none; }
 .dlg .choices > .qopt { color: #9a6a10; }
+.treepop { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 14px 16px 16px; background: #fff; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
+.treepop .th { display: flex; align-items: center; gap: 10px; }
+.treepop .th span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.treepop .th b { font: 400 13px/1 var(--font-label); color: #2f7f57; font-weight: 400; }
+.treepop .cx { margin-left: auto; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: #3a3a3c; }
+.treepop h3 { font: 400 26px/1.2 var(--font-display); margin: 10px 0 4px; }
+.treepop .tl { font-size: 14px; line-height: 1.45; color: #4a4a4e; margin: 8px 0 12px; }
+.treepop ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.treepop li { display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 4px; border: 1px dashed #c9c4ba; border-radius: 6px; background: #faf8f3; }
+.treepop li.got { border-style: solid; border-color: #9cc9ad; background: #f1f8f3; }
+.treepop li canvas { width: 48px; height: 48px; flex: none; }
+.treepop li b { display: block; font: 400 14px/1.2 var(--font-display); font-weight: 400; }
+.treepop li span { display: block; font-size: 12.5px; line-height: 1.35; color: #5a5a5e; }
+.treepop .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.treepop .btn.ghost { background: #fff; text-decoration: none; color: #2b2b2d; }
 .dlg .choices > .quest::after { content: "★"; color: #e2a23b; margin-left: 4px; }
 .menu .qlog { display: grid; gap: 8px; }
 .menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
@@ -594,6 +609,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
   <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
   <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg><span class="lbl">Easter eggs</span> <b id="eggCount">0/10</b></span>
   <span class="chip where" id="where">Reception</span>
+  <button class="chip tree" id="treeBtn" type="button" title="The Christmas tree"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l3 4H9.5l3 4H11l3 4H2l3-4H3.5l3-4H5z" fill="#2f7f57" stroke="#2b2b2d" stroke-width=".8" stroke-linejoin="round"/><path d="M7 13h2v2H7z" fill="#a0522d"/></svg><span class="lbl">Tree</span> <b id="treeCount">0/14</b></button>
   <button class="chip bag" id="bagBtn" type="button" title="Your bag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10l-1 9H4z" fill="#e2a23b" stroke="#2b2b2d" stroke-width="1"/><path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="#2b2b2d" stroke-width="1.2"/></svg><span class="lbl">Bag</span> <b id="bagCount">0</b></button>
 </div>
 <button class="quest pk" id="quest" type="button" hidden><span class="qk">Quest</span><strong id="questTitle"></strong><span id="questTask"></span><span class="timer" id="questTimer" hidden></span>
@@ -621,7 +637,8 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>Some of the leaders could use a hand, too: look for a star over their heads and ask. And there are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <p>Your goal: fill the bare Christmas tree at reception. Every leader has an ornament for it, but you'll have to convince them. Some just want a chat, some will test you, and some need a hand first. Ask people around the floor who's easiest. Until you've earned an ornament, it's only a shadow on the tree.</p>
+    <p>There are also 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
     <div class="keys">
       <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
       <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
@@ -629,7 +646,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
       <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk. Push it all the way to run</span>
       <kbd>Drag</kbd><span>Drag anywhere else to look around</span>
       <kbd>Tap</kbd><span>Tap someone to talk, something to look at it, or the floor to walk there</span></span>
-      <kbd>Menu</kbd><span>Your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
+      <kbd>Menu</kbd><span>The tree, your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -3331,10 +3348,10 @@ function buildReception() {
     poly(g, quadX(RX0 + .1, y0, y1, 6, 44), "#f3ead9", INK_LINE, .35);
     textOnX(RX0 + .2, y1 - 5, 30, () => { g.fillStyle = "#e4252b"; g.font = "700 13px Figtree, sans-serif"; g.fillText("plum", 0, 0); });
   });
-  christmasTree(RX0 + 12, RY0 + 12, 1);
+  christmasTree(RX0 + 14, RY0 + 14, 1.25);
   FK = { kind: "present" };
   // presents round the tree
-  [[RX0 + 22, RY0 + 6, "#e2a23b", 4], [RX0 + 6, RY0 + 22, "#ee6f6a", 3.4], [RX0 + 20, RY0 + 20, "#5b6ee1", 3]].forEach(([x, y, col, s]) => { FK = { kind: "present", col }; furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)); });
+  [[RX0 + 36, RY0 + 8, "#e2a23b", 4], [RX0 + 8, RY0 + 36, "#ee6f6a", 3.4], [RX0 + 32, RY0 + 30, "#5b6ee1", 3]].forEach(([x, y, col, s]) => { FK = { kind: "present", col }; furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)); });
   FK = { kind: "cabinet" };
   furn(RX0 + 3, RY1 - 30, RX0 + 12, RY1 - 6, 10, () => { box(g, RX0 + 3, RY1 - 30, 0, RX0 + 12, RY1 - 6, 8, { top: "#c98a5a", left: "#b67a4c", right: "#a56b40" }); poly(g, floorRect(RX0 + 5, RY1 - 26, RX0 + 10, RY1 - 18, 8.05), "#f3e6c8", INK_LINE, .3); });
 }
@@ -4181,12 +4198,14 @@ function tree3(x, y, s) {
   box3(x - 2.5 * s, y - 2.5 * s, 0, x + 2.5 * s, y + 2.5 * s, 4 * s, "#c0392b");
   const tiers = [[0, 11, 16], [11, 9, 14], [20, 7, 12], [29, 5, 10], [37, 3, 8]];
   tiers.forEach(([z0, r, hh], i) => cyl3(x, y, (4 + z0) * s, (4 + z0 + hh) * s, r * 1.25 * s, i % 2 ? "#3f9a68" : "#2f7f57", { r2: 0, n: 14 }));
+  // the big tree at reception is the one you fill with ornaments, so it starts bare
+  const goal = s >= 1.2;
   const rr = mulberry(31);
-  for (let k = 0; k < 26; k++) {
+  if (!goal) for (let k = 0; k < 26; k++) {
     const z = 6 + rr() * 34, frac = 1 - ((z - 4) % 9) / 16, rad = 11 * 1.25 * (1 - (z - 4) / 46) * frac * .95, a = rr() * Math.PI * 2;
     ball3(x + Math.cos(a) * rad * s, y + Math.sin(a) * rad * s, z * s, 1.1 * s, ["#d63a3a", "#e2a23b", "#ffffff", "#5b6ee1"][k % 4]);
   }
-  TREE_STARS.push([x, y, 47 * s, 3.4 * s]);
+  if (!goal) TREE_STARS.push([x, y, 47 * s, 3.4 * s]);
   for (let k = 0; k < 40; k++) { const z = 6 + k * .95, rad = 11 * 1.25 * (1 - (z - 4) / 46) * .9, a = k * 2.4; BULB_PTS.push([x + Math.cos(a) * rad * s, y + Math.sin(a) * rad * s, z * s]); }
 }
 const TREE_STARS = [];
@@ -4667,7 +4686,9 @@ function addCrowd(x, y, seated, team, r, extra = {}) {
   m.look = crowdLook(r); m.he = !m.look.fem;
   m.lines = [pick(FIRST_LINES, r)];
   const near = LEADERS.find(l => l.zone === team);
-  if (near && r() < .6) m.lines = [`Hi! I'm in ${team}. ${near.name.split(" ")[0]} leads us and sits just over there, go and say hello.`];
+  if (near && r() < .35) m.lines = [`Hi! I'm in ${team}. ${near.name.split(" ")[0]} leads us and sits just over there, go and say hello.`];
+  // most people have a tip about who's easiest to get an ornament from
+  else if (r() < .7) m.lines = [GOSSIP[CROWD.length % GOSSIP.length]];
   m.ask = []; m.cta = null;
   CROWD.push(m); return m;
 }
@@ -4702,7 +4723,7 @@ function buildCrowd() {
   for (let k = 0; k < 12; k++) {
     const [x, y] = spots[Math.floor(r() * spots.length)];
     const m = addCrowd(x, y, false, "Plum", r, { walker: true, spots, wait: r() * 4 });
-    m.lines = [pick(FIRST_LINES, r)];
+    m.lines = [r() < .7 ? GOSSIP[(k * 5) % GOSSIP.length] : pick(FIRST_LINES, r)];
   }
 }
 // a walker picks somewhere to go, walks there, waits a moment and goes again
@@ -4773,13 +4794,13 @@ function updatePeople(now, dt) {
    ("Need a hand with anything?"). Each step is a person to talk to, or a thing to pick something up
    from. What you carry, what you've done and who you've met are kept between visits. */
 const QUESTS = [
-  { id: "main", giver: "Abhishek", title: "Meet the leaders", auto: true, reward: "Plum Office pass",
+  { id: "main", giver: "Abhishek", title: "Fill the Christmas tree", auto: true,
     steps: [
-      { meetAll: true, task: n => `Meet all ${LEADERS.length} leaders (${n} of ${LEADERS.length})` },
-      { who: "Abhishek", task: () => "Go back and see Abhishek", say: [
-        "You've met everyone? All of them? That's more than some of our new joiners manage in their first month!",
-        "So now you know how Plum works. Every team you walked past is about one thing: making sure health insurance actually works when someone needs it.",
-        "Here, take this. An honorary Plum Office pass. You've earned it. Come back any time, happy holidays!"] },
+      { ornAll: true, task: () => `Convince the leaders to give you their ornaments (${ornCount()} of ${ORN_REST})` },
+      { who: "Abhishek", task: () => "Ask Abhishek for the star", say: [
+        "You've got all of them? Every single leader? That's more than some of our new joiners manage in their first month!",
+        "And now you know how Plum works. Every team you talked to is about one thing: making sure health insurance actually works when someone needs it.",
+        "So here's the star. It goes on top. Happy holidays!"] },
     ] },
   { id: "logos", giver: "Avik", title: "Customer logos", reward: "Thank-you note from Avik",
     offer: ["Oh, actually, yes! Could you do me a quick favour?", "I'm building a wall of customer logos for a renewal deck, and Shreyas's team has the logo pack. Could you go and grab it from him? Marketing sits over by the windows."],
@@ -4831,11 +4852,11 @@ const ITEM_ICON = { "Customer logo pack": "🗂️", "Claim file": "📁", "Coff
   "Plum Office pass": "🎫", "Thank-you note from Avik": "💌", "Claims Buddy badge": "🏅", "Plum mug": "☕", "Honorary sales badge": "🏅", "Partnerships pin": "📌", "Plum laptop sticker": "✨", "Plum hoodie": "🧥", "Speedy runner badge": "⚡" };
 
 /* ---------- What you've done so far ---------- */
-const QS = { met: new Set(), bag: [], q: {}, track: "main" };
-try { const s = JSON.parse(localStorage.getItem("plum-office-quests") || "null"); if (s) { QS.met = new Set(s.met || []); QS.bag = s.bag || []; QS.q = s.q || {}; QS.track = s.track || "main"; } } catch (e) {}
+const QS = { met: new Set(), bag: [], q: {}, track: "main", orn: new Set(), asked: {} };
+try { const s = JSON.parse(localStorage.getItem("plum-office-quests") || "null"); if (s) { QS.met = new Set(s.met || []); QS.bag = s.bag || []; QS.q = s.q || {}; QS.track = s.track || "main"; QS.orn = new Set(s.orn || []); QS.asked = s.asked || {}; if (!s.orn) delete QS.q.main; } } catch (e) {}
 QS.q.main = QS.q.main || { step: 0 };
 for (const id in QS.q) delete QS.q[id].t0;   // a timer doesn't survive a reload
-function saveQS() { try { localStorage.setItem("plum-office-quests", JSON.stringify({ met: [...QS.met], bag: QS.bag, q: QS.q, track: QS.track })); } catch (e) {} }
+function saveQS() { try { localStorage.setItem("plum-office-quests", JSON.stringify({ met: [...QS.met], bag: QS.bag, q: QS.q, track: QS.track, orn: [...QS.orn], asked: QS.asked })); } catch (e) {} }
 const firstOf = m => m && m.leader ? m.name.split(" ")[0] : null;
 const leaderBy = first => NPCS.find(m => m.name.split(" ")[0] === first);
 const questBy = id => QUESTS.find(q => q.id === id);
@@ -4876,6 +4897,9 @@ const THINGS = (() => {
   if (cop) L.push({ id: "copier", name: "Copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
   const rec = FURNITURE.find(f => f.kind === "recdesk");
   if (rec) L.push({ id: "reception", name: "Reception desk", pos: [(rec.x0 + rec.x1) / 2, (rec.y0 + rec.y1) / 2, 21], stand: [rec.x1 + 14, (rec.y0 + rec.y1) / 2], idle: "Reception. A bowl of sweets, a visitors' book and a lot of holiday cards." });
+  // the Christmas tree at reception, to see what you've collected
+  const tr = FURNITURE.find(f => f.kind === "tree" && f.s >= 1.2);
+  if (tr) { const cx = (tr.x0 + tr.x1) / 2, cy = (tr.y0 + tr.y1) / 2; L.push({ id: "tree", name: "Look at the tree", pos: [cx, cy, 32], stand: [cx + 30, cy + 30], open: () => openTree() }); }
   // the library shelf in the deep work space: opened as an Easter egg, so it isn't a target of its own
   L.push({ id: "library", name: "Library", hidden: true, pos: [(SHELF[0] + SHELF[2]) / 2, (SHELF[1] + SHELF[3]) / 2, 20], stand: [SHELF[0] - 10, (SHELF[1] + SHELF[3]) / 2], idle: "" });
   return L;
@@ -4919,6 +4943,10 @@ function finishQuest(q, late) {
   let reward = q.reward;
   if (q.timer && !late) reward = "Speedy runner badge";
   if (reward) bagAdd(reward);
+  // the star goes on and the tree lights up; anyone else hands over their ornament for the help
+  if (q.id === "main") { giveOrn(ORNAMENTS[0]); treeFinale(); if (QS.track === q.id) QS.track = "main"; return; }
+  const orn = ORN_OF(q.giver);
+  if (orn && !QS.orn.has(orn.id)) setTimeout(() => giveOrn(orn), 1800);
   const who = q.steps[q.steps.length - 1].who, m = who && leaderBy(who);
   celebrate(m ? [m.x, m.y, 40] : [ME.x + Math.cos(P1.yaw) * 20, ME.y + Math.sin(P1.yaw) * 20, 34], 90);
   setTimeout(() => toast(`Quest complete: ${q.title}${reward ? `. You got ${ITEM_ICON[reward] || ""} ${reward}` : ""}`), 300);
@@ -4936,12 +4964,11 @@ function acceptQuest(q) {
 function metLeader(m) {
   const f = firstOf(m); if (!f || QS.met.has(f)) return;
   QS.met.add(f);
-  const st = QS.q.main;
-  if (!st.done && st.step === 0 && QS.met.size >= LEADERS.length) { st.step = 1; toast("You've met every leader! Go back and see Abhishek in his cabin."); }
   saveQS(); syncQuests();
 }
 // using a thing: pick up what a quest needs from it, or just have a look
 function useThing(th) {
+  if (th.open) { th.open(); return; }
   for (const q of QUESTS) {
     const s = curStep(q);
     if (!stepWants(s, null, th.id)) continue;
@@ -4985,7 +5012,7 @@ $("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true);
 function questGoal() {
   const q = trackedQuest(); if (!q) return null;
   const s = curStep(q); if (!s) return null;
-  if (s.meetAll) { let best = null, bd = Infinity; for (const m of NPCS) if (!QS.met.has(firstOf(m))) { const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
+  if (s.ornAll) { let best = null, bd = Infinity; for (const m of NPCS) { const o = ORN_OF(firstOf(m)); if (!o || o.kind === "star" || QS.orn.has(o.id)) continue; const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
   if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14 } : null; }
   const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m } : null;
 }
@@ -5021,6 +5048,259 @@ function updateQuests(now) {
   if (left != null && tq && tq.timer) { el.hidden = false; el.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}` : "Late! Deliver it anyway"; el.classList.toggle("late", left <= 0); }
   else el.hidden = true;
 }
+
+/* ---------- The ornament hunt: fill the Christmas tree at reception ----------
+   Every leader has an ornament for the tree, but you have to convince them. Some just hand it over,
+   some want a proper chat first, some test you on what they said, and some want a hand with
+   something. Abhishek has the star, and he only gives it once everything else is on the tree.
+   Until you've earned one, it's just a shadow on the tree. People around the floor know who's easiest. */
+const ORNAMENTS = [
+  { id: "star", who: "Abhishek", name: "The star", col: "#ffd95c", kind: "star",
+    line: "The claim is our north star. Everything else is in service of that one moment." },
+  { id: "bolt", who: "Saurabh", name: "Lightning bolt", col: "#f2b632", kind: "errand", quest: "soeb",
+    line: "Insurance is full of steps nobody should have to do. Saurabh's team makes them disappear." },
+  { id: "bulb", who: "Ashish", name: "Light bulb", col: "#ffe680", kind: "quiz",
+    quiz: ["Okay, pop quiz first. Who built four of our last five features?", [["Product managers", true], ["An outside agency"], ["The interns"]]],
+    hint: "Not quite! Ask me what changes when PMs ship code, then try again.",
+    give: ["Right! The people who understood the problem built the fix.", "Here, a light bulb for the tree. Ideas, shipped."],
+    line: "Four of the last five features Plum's customers got were built by product managers." },
+  { id: "shield", who: "Debankur", name: "Shield", col: "#5b6ee1", kind: "errand", quest: "claim",
+    line: "88% of the disputes Plum takes on end in a payout." },
+  { id: "calendar", who: "Avik", name: "Calendar", col: "#ee6f6a", kind: "errand", quest: "logos",
+    line: "Group cover renews every year, so every year every customer decides again whether to stay." },
+  { id: "key", who: "Akshay", name: "Key", col: "#e2a23b", kind: "errand", quest: "signoff",
+    line: "For a lot of companies, AG's team helps them buy health insurance for their people for the first time." },
+  { id: "swap", who: "Chaitaanya", name: "Two arrows", col: "#3f9a68", kind: "quiz",
+    quiz: ["Sure, if you can tell me this. When's the natural moment for a company to switch?", [["Right after a big claim"], ["At renewal", true], ["Any Monday morning"]]],
+    hint: "Ha, no. Every group policy renews once a year. Think about when that is, and try again.",
+    give: ["At renewal! You were listening.", "Two arrows for the tree. Renew, or move. Like for like."],
+    line: "Every group policy renews once a year, and renewal is the natural moment to switch." },
+  { id: "globe", who: "Sarthak", name: "Globe", col: "#4a90d9", kind: "listen",
+    wait: ["Ha, straight to the point. I like it. But I work with enterprises, and nobody gets anything without a proper conversation.", "Ask me a couple of things first, then we'll talk."],
+    give: ["Alright, you've earned it.", "A little globe for the tree. More than 750 global companies, one bauble."],
+    line: "More than 750 global companies use Plum for their teams in India." },
+  { id: "house", who: "Atul", name: "Little house", col: "#e58a4e", kind: "errand", quest: "coffee",
+    line: "Cover at work belongs to the job. Plum Personal is cover that's yours." },
+  { id: "lock", who: "Arun", name: "Padlock", col: "#c9a23a", kind: "listen",
+    wait: ["An ornament? What's my cover if it breaks?", "Kidding. Ask me a couple of questions first. I want to know you've been listening."],
+    give: ["Good questions. Here, a padlock, for keeping the bad stuff out.", "Hang it somewhere safe."],
+    line: "Business insurance makes sure one bad event doesn't become the end of the company." },
+  { id: "umbrella", who: "Aditya", name: "Umbrella", col: "#9b6fd6", kind: "errand", quest: "agreement",
+    line: "Plum is a broker: it compares insurers, and stays on your side when you claim." },
+  { id: "cross", who: "Prayat", name: "Health cross", col: "#2fae8f", kind: "ask",
+    give: ["For the tree? Of course! Here.", "It's for all the care that happens before anyone needs a claim."],
+    line: "71% of employees carry at least one health risk. Prayat's team works on everything before the claim." },
+  { id: "book", who: "Shreyas", name: "Tiny book", col: "#d6545a", kind: "quiz",
+    quiz: ["Happily, if you can answer one question. What's our flagship report this year?", [["The Humanise yearbook"], ["The Data Labs annual"], ["SOEB, the Standard of Employee Benefits", true]]],
+    hint: "Not quite! I told you when you walked up. There's a copy in the library, in the deep work space.",
+    give: ["SOEB! Exactly.", "Here's a tiny one for the tree. Go and read the real one in the library."],
+    line: "SOEB, the Standard of Employee Benefits, is Plum's flagship report this year." },
+  { id: "heart", who: "Priya", name: "Heart", col: "#e8506a", kind: "errand", quest: "welcome",
+    line: "If Plum's culture had one word, Priya says it'd be care." },
+];
+const ORN_OF = who => ORNAMENTS.find(o => o.who === who);
+const ORN_REST = ORNAMENTS.length - 1;               // everything but the star
+const ornCount = () => ORNAMENTS.filter(o => o.kind !== "star" && QS.orn.has(o.id)).length;
+
+/* ---------- What people around the floor say about who's easy to convince ---------- */
+const GOSSIP = [
+  "Want an ornament for the tree? Prayat's the easiest. He'll just give you one.",
+  "Sarthak won't hand anything over until you've had a proper chat. Ask him a couple of things first.",
+  "Arun's the same as Sarthak. Ask him a few questions before you ask for anything.",
+  "Shreyas will quiz you on SOEB before he parts with his ornament. Listen when he talks!",
+  "CP loves a pop quiz. Pay attention to what he says about switching.",
+  "Ashish tests everyone. Find out who builds the features round here.",
+  "Atul would give anything to whoever brings him a coffee. Just saying.",
+  "Avik's been after customer logos all day. Help him out and the ornament's yours.",
+  "Debankur needs a runner, and he'll owe you one. Be quick, though.",
+  "AG's chasing sign-offs for a big proposal. Help him close it.",
+  "Aditya's waiting on something from the copier. That's your way in.",
+  "Saurabh wants a copy of SOEB from the library. Easiest ornament on the floor, if you ask me.",
+  "Priya's getting a new joiner's desk ready. She could use a hand.",
+  "Abhishek has the star, but he only gives it out once the rest of the tree's done.",
+  "Have you seen the tree at reception? Every ornament's just a shadow until someone earns it.",
+  "The leaders each have an ornament for the tree. Some are a lot easier to get than others.",
+];
+
+/* ---------- Giving an ornament ---------- */
+function giveOrn(o) {
+  if (QS.orn.has(o.id)) return;
+  QS.orn.add(o.id);
+  const m = leaderBy(o.who);
+  celebrate(m ? [m.x, m.y, 40] : [ME.x, ME.y, 34], 70);
+  toast(`🎄 New ornament: ${o.name}. Hang it on the tree at reception!`);
+  const st = QS.q.main;
+  if (o.kind !== "star" && !st.done && st.step === 0 && ornCount() >= ORN_REST) {
+    st.step = 1;
+    setTimeout(() => toast("The tree's almost done! Go and ask Abhishek for the star."), 1600);
+  }
+  saveQS(); syncQuests(); paintTree();
+}
+// what a leader says when you ask for their ornament; may give it, test you, or offer an errand
+function askOrnament(m) {
+  const o = ORN_OF(firstOf(m)); if (!o) return;
+  if (QS.orn.has(o.id)) { talkLines(["It's already on the tree! Go and have a look."]); return; }
+  if (o.kind === "ask") { talkLines(o.give, { after: [() => giveOrn(o)] }); return; }
+  if (o.kind === "listen") {
+    const n = (QS.asked[o.who] || []).length;
+    if (n < 2) talkLines(o.wait); else talkLines(o.give, { after: [() => giveOrn(o)] });
+    return;
+  }
+  if (o.kind === "quiz") { talkLines([o.quiz[0]], { quiz: o }); return; }
+  if (o.kind === "errand") {
+    const q = questBy(o.quest), st = QS.q[q.id];
+    if (st && st.done) { talkLines(["You've more than earned it. Here!"], { after: [() => giveOrn(o)] }); return; }
+    if (st) { talkLines(["Finish that errand for me first, and it's yours!"]); return; }
+    talkLines(["I'd love to, but I'm a bit swamped. Help me out first?", ...q.offer], { offer: q });
+    return;
+  }
+  if (o.kind === "star") {
+    const n = ornCount();
+    talkLines(["The star goes on last. Bring the rest of the tree together first.", `You've got ${n} of ${ORN_REST} so far. Ask around the floor, people know who's easiest to convince.`]);
+  }
+}
+// remember which questions you've asked each leader, so "ask me a couple of things first" works across visits
+function noteAsked(m, k) {
+  const f = firstOf(m); if (!f) return;
+  const a = QS.asked[f] || (QS.asked[f] = []);
+  if (!a.includes(k)) { a.push(k); saveQS(); }
+}
+
+/* ---------- The tree: shadows of the ornaments you haven't earned, and the real ones you have ---------- */
+const TREE_F = FURNITURE.find(f => f.kind === "tree" && f.s >= 1.2);
+const TREE_AT = TREE_F ? [(TREE_F.x0 + TREE_F.x1) / 2, (TREE_F.y0 + TREE_F.y1) / 2, TREE_F.s] : null;
+// each shape, drawn in a 100 × 100 box
+const ORN_PATH = {
+  star: c => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 20 : 46; c.lineTo(50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } c.closePath(); },
+  bolt: c => { c.beginPath(); c.moveTo(58, 6); c.lineTo(24, 56); c.lineTo(46, 56); c.lineTo(38, 94); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); },
+  bulb: c => { c.beginPath(); c.arc(50, 40, 28, Math.PI * .8, Math.PI * 2.2); c.lineTo(62, 70); c.lineTo(38, 70); c.closePath(); c.rect(38, 74, 24, 8); c.rect(41, 85, 18, 7); },
+  shield: c => { c.beginPath(); c.moveTo(50, 8); c.lineTo(84, 20); c.quadraticCurveTo(84, 70, 50, 94); c.quadraticCurveTo(16, 70, 16, 20); c.closePath(); },
+  calendar: c => { c.beginPath(); c.roundRect(14, 20, 72, 70, 8); c.rect(28, 8, 8, 20); c.rect(64, 8, 8, 20); },
+  key: c => { c.beginPath(); c.arc(30, 50, 20, 0, Math.PI * 2); c.rect(46, 45, 46, 10); c.rect(78, 55, 8, 14); c.rect(64, 55, 8, 10); },
+  swap: c => { c.beginPath(); c.moveTo(14, 34); c.lineTo(66, 34); c.lineTo(66, 20); c.lineTo(88, 40); c.lineTo(66, 60); c.lineTo(66, 46); c.lineTo(14, 46); c.closePath();
+    c.moveTo(86, 66); c.lineTo(34, 66); c.lineTo(34, 52); c.lineTo(12, 72); c.lineTo(34, 92); c.lineTo(34, 78); c.lineTo(86, 78); c.closePath(); },
+  globe: c => { c.beginPath(); c.arc(50, 50, 40, 0, Math.PI * 2); },
+  house: c => { c.beginPath(); c.moveTo(50, 10); c.lineTo(90, 46); c.lineTo(78, 46); c.lineTo(78, 90); c.lineTo(22, 90); c.lineTo(22, 46); c.lineTo(10, 46); c.closePath(); },
+  lock: c => { c.beginPath(); c.roundRect(18, 44, 64, 50, 8); c.moveTo(30, 46); c.arc(50, 34, 20, Math.PI, 0); c.lineTo(70, 46); c.lineTo(61, 46); c.arc(50, 34, 11, 0, Math.PI, true); c.lineTo(39, 46); c.closePath(); },
+  umbrella: c => { c.beginPath(); c.moveTo(8, 50); c.quadraticCurveTo(50, -6, 92, 50); c.closePath(); c.rect(47, 48, 6, 34); c.moveTo(53, 80); c.arc(43, 80, 10, 0, Math.PI); c.lineTo(39, 80); c.arc(43, 80, 4, Math.PI, 0, true); c.closePath(); },
+  cross: c => { c.beginPath(); c.moveTo(38, 10); c.lineTo(62, 10); c.lineTo(62, 38); c.lineTo(90, 38); c.lineTo(90, 62); c.lineTo(62, 62); c.lineTo(62, 90); c.lineTo(38, 90); c.lineTo(38, 62); c.lineTo(10, 62); c.lineTo(10, 38); c.lineTo(38, 38); c.closePath(); },
+  book: c => { c.beginPath(); c.roundRect(16, 10, 66, 82, 6); },
+  heart: c => { c.beginPath(); c.moveTo(50, 90); c.bezierCurveTo(10, 62, 6, 36, 18, 22); c.bezierCurveTo(30, 8, 46, 14, 50, 28); c.bezierCurveTo(54, 14, 70, 8, 82, 22); c.bezierCurveTo(94, 36, 90, 62, 50, 90); c.closePath(); },
+};
+// the little details that make each one recognisable once you have it
+const ORN_DETAIL = {
+  bulb: c => { c.strokeStyle = "#fff8d0"; c.lineWidth = 4; c.beginPath(); c.arc(42, 34, 10, Math.PI, Math.PI * 1.5); c.stroke(); },
+  shield: c => { c.strokeStyle = "#ffffff"; c.lineWidth = 7; c.beginPath(); c.moveTo(34, 50); c.lineTo(46, 62); c.lineTo(68, 36); c.stroke(); },
+  calendar: c => { c.fillStyle = "#ffffff"; c.fillRect(20, 38, 60, 46); c.fillStyle = "#d6545a"; for (let k = 0; k < 9; k++) c.fillRect(26 + (k % 3) * 18, 44 + Math.floor(k / 3) * 13, 10, 8); },
+  globe: c => { c.strokeStyle = "#dff2ff"; c.lineWidth = 3.5; c.beginPath(); c.ellipse(50, 50, 18, 40, 0, 0, Math.PI * 2); c.moveTo(10, 50); c.lineTo(90, 50); c.moveTo(16, 30); c.lineTo(84, 30); c.moveTo(16, 70); c.lineTo(84, 70); c.stroke();
+    c.fillStyle = "#5bbf7a"; c.beginPath(); c.ellipse(36, 40, 10, 7, .4, 0, 7); c.ellipse(64, 62, 9, 11, -.3, 0, 7); c.fill(); },
+  house: c => { c.fillStyle = "#ffffff"; c.fillRect(42, 62, 16, 28); c.fillStyle = "#ffe9a8"; c.fillRect(30, 52, 10, 10); c.fillRect(60, 52, 10, 10); },
+  lock: c => { c.fillStyle = "#3a3a3c"; c.beginPath(); c.arc(50, 64, 6, 0, 7); c.fill(); c.fillRect(47, 66, 6, 14); },
+  book: c => { c.fillStyle = "#ffffff"; c.fillRect(66, 14, 10, 74); c.font = "400 17px Caveat, Figtree, cursive"; c.fillText("SOEB", 21, 56); },
+  key: c => { c.fillStyle = "#fff6dc"; c.beginPath(); c.arc(30, 50, 8, 0, 7); c.fill(); },
+  cross: c => { c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.beginPath(); c.moveTo(50, 24); c.lineTo(50, 76); c.moveTo(24, 50); c.lineTo(76, 50); c.stroke(); },
+  heart: c => { c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(32, 34, 7, 4, -.7, 0, 7); c.fill(); },
+};
+// draw one ornament: its shadow, or the real thing
+function drawOrn(c, o, found, size = 100) {
+  c.save(); c.scale(size / 100, size / 100);
+  ORN_PATH[o.id](c);
+  if (!found) { c.fillStyle = "rgba(28, 46, 36, .78)"; c.fill("evenodd"); c.restore(); return; }
+  c.fillStyle = o.col; c.fill("evenodd");
+  c.save(); c.clip("evenodd"); if (ORN_DETAIL[o.id]) ORN_DETAIL[o.id](c);
+  c.globalAlpha = .35; c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(34, 26, 16, 8, -.5, 0, 7); c.fill(); c.restore();
+  ORN_PATH[o.id](c); c.lineWidth = 4; c.lineJoin = "round"; c.strokeStyle = "#2b2b2d"; c.stroke();
+  c.restore();
+}
+const ORN_TEX = {};
+const ornTex = (o, found) => ORN_TEX[o.id + found] || (ORN_TEX[o.id + found] = canvasTex(128, 128, c => { c.translate(14, 14); drawOrn(c, o, found, 100); }));
+const ORN_SPRITES = [];
+// hang them round the side of the tree you look at from reception, in rows going up, with the star on top
+function buildOrnaments() {
+  if (!TREE_AT) return;
+  const [x, y, s] = TREE_AT, v = treeView(), face = Math.atan2(v[1] - y, v[0] - x);
+  const rows = [[11, 4], [20, 3], [29, 3], [37, 2], [44, 1]];
+  const rest = ORNAMENTS.filter(o => o.kind !== "star");
+  let k = 0;
+  for (const [z, n] of rows) for (let i = 0; i < n && k < rest.length; i++, k++) {
+    const a = face + (n === 1 ? 0 : (i / (n - 1) - .5) * (n > 3 ? 1.9 : n > 2 ? 1.5 : 1.1)), rad = (11 * 1.25 * (1 - (z - 4) / 46) * .8 + 1.4) * s;
+    ORN_SPRITES.push({ o: rest[k], at: [x + Math.cos(a) * rad, y + Math.sin(a) * rad, z * s], size: 5.6 * s });
+  }
+  ORN_SPRITES.push({ o: ORNAMENTS[0], at: [x, y, 49 * s], size: 8.4 * s });
+  for (const p of ORN_SPRITES) {
+    p.sp = new T3.Sprite(new T3.SpriteMaterial({ map: ornTex(p.o, false), transparent: true }));
+    p.sp.position.copy(V(...p.at)); p.sp.scale.set(p.size, p.size, 1); scene3.add(p.sp);
+  }
+  paintTree();
+}
+function paintTree() {
+  for (const p of ORN_SPRITES) { const f = QS.orn.has(p.o.id); p.sp.material.map = ornTex(p.o, f); p.sp.material.needsUpdate = true; }
+  const el = $("treeCount"); if (el) el.textContent = `${QS.orn.size}/${ORNAMENTS.length}`;
+}
+
+/* ---------- Looking at the tree: what you've collected, and the shadows still to find ---------- */
+let treeEl = null;
+function closeTree() { if (treeEl) { treeEl.remove(); treeEl = null; } }
+function openTree() {
+  closePopups(); closeDlg();
+  treeEl = document.createElement("div"); treeEl.className = "treepop"; treeEl.setAttribute("role", "dialog"); treeEl.setAttribute("aria-label", "The Christmas tree");
+  const n = QS.orn.size;
+  treeEl.innerHTML = `<div class="th"><span>The Christmas tree</span><b>${n} of ${ORNAMENTS.length}</b><button class="cx" aria-label="Close">×</button></div>
+    <p class="tl">${n === ORNAMENTS.length ? "Every ornament's on the tree. Happy holidays from all of us at Plum!" : "Every leader has an ornament for this tree. Until you've earned one, it's just a shadow. Talk to the leaders, and ask around the floor about who's easiest to convince."}</p>
+    <ul>${ORNAMENTS.map(o => { const f = QS.orn.has(o.id), l = LEADERS.find(l => l.name.split(" ")[0] === o.who);
+      return `<li class="${f ? "got" : ""}"><canvas width="96" height="96" data-o="${o.id}"></canvas><div><b>${f ? o.name : "???"}</b><span>${f ? `From ${(l && l.nick) || o.who}. ${o.line}` : "Somebody on the floor has this one."}</span></div></li>`; }).join("")}</ul>`;
+  $("poplayer").appendChild(treeEl);
+  treeEl.querySelectorAll("canvas").forEach(cv => { const o = ORNAMENTS.find(o => o.id === cv.dataset.o), c = cv.getContext("2d"); c.translate(8, 8); drawOrn(c, o, QS.orn.has(o.id), 80); });
+  treeEl.querySelector(".cx").onclick = closeTree;
+  treeEl.addEventListener("click", e => e.stopPropagation());
+}
+
+/* ---------- The finale: the star goes on and the tree lights up ---------- */
+function treeFinale() {
+  if (TREE_AT) { celebrate([TREE_AT[0], TREE_AT[1], 50], 160); setTimeout(() => celebrate([TREE_AT[0], TREE_AT[1], 30], 120), 700); }
+  TREE_GLOW.until = performance.now() + 12000;
+  setTimeout(() => {
+    closeDlg(); closePopups();
+    treeEl = document.createElement("div"); treeEl.className = "treepop done"; treeEl.setAttribute("role", "dialog"); treeEl.setAttribute("aria-label", "The tree is done");
+    treeEl.innerHTML = `<div class="th"><span>Happy holidays</span><button class="cx" aria-label="Close">×</button></div>
+      <h3>The tree is done!</h3>
+      <p class="tl">You convinced every one of Plum's leaders, and the star's on top. Along the way you've seen how Plum works: from a company's first policy to the claim that matters most.</p>
+      <p class="tl">Thanks for visiting our office. Happy holidays, and a happy 2027!</p>
+      <div class="acts"><button type="button" class="btn" id="treeGo">Go and see it</button><a class="btn ghost" href="${withUtm("https://www.plumhq.com/")}" target="_blank" rel="noopener">Visit plumhq.com ↗</a></div>`;
+    $("poplayer").appendChild(treeEl);
+    treeEl.querySelector(".cx").onclick = closeTree;
+    treeEl.querySelector("#treeGo").onclick = () => { closeTree(); goToTree(); };
+    treeEl.addEventListener("click", e => e.stopPropagation());
+  }, 1400);
+}
+const TREE_GLOW = { until: 0 };
+// the spot in reception with a clear view of the whole tree
+let TREE_VIEW = null;
+function treeView() {
+  if (TREE_VIEW) return TREE_VIEW;
+  const [x, y] = TREE_AT, face = Math.atan2(RY0 + 60 - y, RX0 + 60 - x);
+  TREE_VIEW = [x + 40, y + 40];
+  for (const d of [62, 56, 50, 70, 44]) for (const da of [0, .25, -.25, .5, -.5, .75, -.75]) {
+    const a = face + da, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+    if (canStand(px, py, 6) && clearLine([px, py], [x + Math.cos(a) * 20, y + Math.sin(a) * 20])) return (TREE_VIEW = [px, py]);
+  }
+  return TREE_VIEW;
+}
+function goToTree() {
+  if (!TREE_AT) return;
+  const [x, y] = TREE_AT, at = treeView();
+  jumpTo(at[0], at[1], 4);
+  P1.yaw = Math.atan2(y - ME.y, x - ME.x); P1.pitch = .12; P1.turnTo = P1.pitchTo = null;
+}
+// a gentle bob for the ornaments, and a sparkle on the earned ones once the tree's done
+function updateOrnaments(now) {
+  const t = now / 1000, glow = now < TREE_GLOW.until || QS.orn.size === ORNAMENTS.length;
+  for (const p of ORN_SPRITES) {
+    const f = QS.orn.has(p.o.id), k = f && glow ? 1 + Math.sin(t * 4 + p.at[2]) * .08 : 1;
+    p.sp.scale.set(p.size * k, p.size * k, 1);
+  }
+}
+$("treeBtn").addEventListener("click", e => { e.stopPropagation(); treeEl ? closeTree() : openTree(); });
 
 /* ---------- Decor: big plants, pictures, wreaths, garlands, baubles, rugs and lamps ----------
    Everything here goes into the same merged meshes as the rest of the office, so it costs a few
@@ -5197,6 +5477,7 @@ const PLACES = [
 NPCS.forEach(m => { m.x = m.seat.x; m.y = m.seat.y; m.seated = m.seat.seated; m.f = m.seated ? m.seat.f : null; });
 buildCrowd();
 const STATIC = buildOffice();
+buildOrnaments();
 NPCS.forEach(m => { addPerson(m, m.look); nameTag(m); });
 CROWD.forEach(m => addPerson(m, m.look));
 // each Easter egg: where it is in 3D, an invisible box to click, and a glint while it's unfound
@@ -5431,7 +5712,7 @@ function talkTo(m) {
   const qt = m.crowd ? { lines: [], after: [] } : questTalk(m), first = !m.crowd && !QS.met.has(firstOf(m));
   // on a first meeting, their story; after that, a quick hello and straight to questions
   const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
-  Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, closeAfter: false });
+  Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, quiz: null, closeAfter: false });
   m.talking = true;
   if (!m.crowd) metLeader(m);
   // too close for comfort: step back a little, if there's room
@@ -5446,12 +5727,12 @@ function renderDlg() {
   const ch = $("dlgChoices");
   if (dlg.mode === "menu") {
     const nm = dlg.m.leader ? dlg.m.name.split(" ")[0] : "them";
-    $("dlgText").textContent = dlg.offer ? `Will you help ${nm}?` : dlg.m.ask.length ? `What would you like to ask ${nm}?` : "Anything else?";
+    $("dlgText").textContent = dlg.quizOpen ? dlg.quizOpen.quiz[0] : dlg.offer ? `Will you help ${nm}?` : dlg.m.ask.length ? `What would you like to ask ${nm}?` : "Anything else?";
     $("dlgMore").hidden = true;
     if (!ch.childElementCount) {
       ch.innerHTML = dlg.opts.map((o, i) => o.kind === "cta"
         ? `<a role="option" data-i="${i}" class="cta" href="${o.href}" target="_blank" rel="noopener">${o.label}<span aria-hidden="true">↗</span></a>`
-        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" ? "qopt" : ""}">${o.label}</button>`).join("");
+        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" || o.kind === "orn" ? "qopt" : ""}">${o.label}</button>`).join("");
       ch.hidden = false;
     }
     [...ch.children].forEach((el, i) => { el.classList.toggle("sel", i === dlg.sel); el.setAttribute("aria-selected", String(i === dlg.sel)); });
@@ -5469,18 +5750,27 @@ function dlgNext() {
   if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
   if (dlg.after && dlg.after.length) { const a = dlg.after; dlg.after = []; a.forEach(f => f()); }
   if (dlg.closeAfter) { closeDlg(); return; }
+  if (dlg.quiz) { openQuiz(); return; }
   if (dlg.offer || hasMenu(dlg.m)) { openMenu(); return; }
   closeDlg();
 }
-function openMenu() {
+// a leader's question before they'll part with their ornament
+function openQuiz() {
+  const o = dlg.quiz; dlg.quiz = null; dlg.quizOpen = o;
   dlg.mode = "menu"; $("dlgChoices").innerHTML = "";
-  const m = dlg.m, q = offerFrom(m);
+  dlg.opts = o.quiz[1].map(([label, ok]) => ({ kind: "ans", label, ok: !!ok, o }));
+  dlg.sel = 0; renderDlg();
+}
+function openMenu() {
+  dlg.mode = "menu"; dlg.quizOpen = null; $("dlgChoices").innerHTML = "";
+  const m = dlg.m, q = offerFrom(m), orn = !m.crowd && ORN_OF(firstOf(m)), wantOrn = orn && !QS.orn.has(orn.id) && !(orn.kind === "star" && QS.q.main.step >= 1);
   dlg.opts = dlg.offer ? [{ kind: "accept", label: "Sure, I'll do it" }, { kind: "decline", label: "Maybe later" }] : [
+    ...(wantOrn ? [{ kind: "orn", label: "Could I have an ornament for the tree?" }] : []),
     ...(q ? [{ kind: "quest", q, label: "Need a hand with anything?" }] : []),
     ...m.ask.map(([qq], k) => ({ kind: "q", k, label: qq })),
     ...(m.cta ? [{ kind: "cta", label: m.cta[0], href: withUtm(m.cta[1]) }] : []), { kind: "bye", label: "Bye" }];
   // land on an errand if there is one, then the first question not asked yet, or on the link once they're all asked
-  let s = dlg.opts.findIndex(o => o.kind === "quest" || o.kind === "accept" || (o.kind === "q" && !dlg.asked.has(o.k)));
+  let s = dlg.opts.findIndex(o => o.kind === "orn" || o.kind === "quest" || o.kind === "accept" || (o.kind === "q" && !dlg.asked.has(o.k)));
   if (s < 0) s = Math.max(0, dlg.opts.findIndex(o => o.kind === "cta"));
   dlg.sel = s; renderDlg();
 }
@@ -5489,8 +5779,10 @@ function moveSel(d) { const n = $("dlgChoices").childElementCount; dlg.sel = (dl
 function choose(i) {
   const o = dlg.opts[i]; if (!o) return;
   dlg.sel = i;
-  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); talkLines(Array.isArray(qa[1]) ? qa[1] : [qa[1]]); }
+  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); noteAsked(dlg.m, o.k); talkLines(Array.isArray(qa[1]) ? qa[1] : [qa[1]]); }
   else if (o.kind === "quest") talkLines(o.q.offer, { offer: o.q });
+  else if (o.kind === "orn") askOrnament(dlg.m);
+  else if (o.kind === "ans") { dlg.quizOpen = null; o.ok ? talkLines(o.o.give, { after: [() => giveOrn(o.o)] }) : talkLines([o.o.hint]); }
   else if (o.kind === "accept") { const q = dlg.offer; acceptQuest(q); talkLines(q.accept || ["Thank you, you're a lifesaver!"], { offer: null, closeAfter: true }); }
   else if (o.kind === "decline") talkLines(["No worries! I'll be right here if you change your mind."], { offer: null });
   else if (o.kind === "cta") { const a = $("dlgChoices").children[i]; if (a && a.click) a.click(); }
@@ -5629,7 +5921,7 @@ function travelTo(i) {
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 function closePopups() {
   const open = popupOpen();
-  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock();
+  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock(); closeTree();
   return open;
 }
 new MutationObserver(list => {
@@ -5672,7 +5964,7 @@ function frame(now) {
   if (dlg.open && dlg.mode === "talk") { const L = dlg.lines[dlg.i]; if (dlg.shown < L.length) { dlg.shown = Math.min(L.length, dlg.shown + dt * 60); renderDlg(); } }
   placeCamera(dt);
   updatePeople(now, dt);
-  updateQuests(now);
+  updateQuests(now); updateOrnaments(now);
   for (const L of LIVE) if (!L.at || now - L.at > L.every) { L.at = now; L.draw(L.tex.userData.x, L.tex.image.width, L.tex.image.height, now); L.tex.needsUpdate = true; }
   twinkle(now); fallSnow(dt); updateGlints(now); updateBursts(dt);
   showPrompt(nearest());
