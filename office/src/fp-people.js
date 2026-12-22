@@ -190,13 +190,14 @@ function buildFigure(look, o = {}) {
   }
   // holiday hats
   if (look.hat === "santa") {
-    // sits down over the hair, wider over big curls
-    const w = big ? 6.3 : 5.5;
-    const cm = TR(0, 6.2, -.8, w, 8.4, w, -.55);
-    h(CONE(12), "#d63a3a", 0, 6.2, -.8, w, 8.4, w, -.55);
-    const tip = new T3.Vector3(0, .5, 0).applyMatrix4(cm);
-    h(SPH(8, 6), "#ffffff", tip.x, tip.y, tip.z, 1.2);
-    h(TOR(.2, 6, 18), "#ffffff", 0, 2.4, -.4, w, w, w, Math.PI / 2 + .08);
+    // a red crown that fits the head down to a white band at the hairline,
+    // then a cone that flops back with a bobble on the end
+    const long = ["straight", "wavy", "pony", "sidePony"].includes(hs), w = big ? 6.1 : long ? 5.75 : 5.4, by = 2, red = "#d63a3a";
+    h(SPH(16, 6, 0, Math.PI * 2, 0, Math.acos(by / w)), red, 0, 0, -.1, w);
+    const th = -1.05, ch = 6.2, cr = 3.3, dir = [0, Math.cos(th), Math.sin(th)], b0 = [0, w - 1.4, -.9];
+    h(CONE(12), red, b0[0] + dir[0] * ch / 2, b0[1] + dir[1] * ch / 2, b0[2] + dir[2] * ch / 2, cr, ch, cr, th);
+    h(SPH(8, 6), "#ffffff", b0[0] + dir[0] * ch, b0[1] + dir[1] * ch, b0[2] + dir[2] * ch, 1.25);
+    h(TOR(.2, 6, 20), "#ffffff", 0, by, -.1, w * .97, w * .97, w * .97, Math.PI / 2);
   } else if (look.hat === "antlers") {
     for (const s of [-1, 1]) { h(CYL(.32, .4, 5), "#8a5a3c", s * 3, 7, -.3, 1, 5, 1, 0, 0, -s * .35); h(CYL(.28, .3, 5), "#8a5a3c", s * 4.3, 7.8, -.3, 1, 2.6, 1, 0, 0, -s * 1.1); }
     h(TOR(.2, 4, 14, Math.PI), "#8a5a3c", 0, 2, 0, 5.2, 5.2, 5.2, 0, Math.PI / 2, 0);
