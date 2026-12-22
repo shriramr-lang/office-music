@@ -244,5 +244,18 @@ function drawPortraitFace(c, m) {
     strokeLine(c, [[48, 43.6], [52, 43.6]], lw, g.col);
   }
   // bigger over big curly hair, so the curls sit under the brim
-  if (m.look.hat) { const big = /curly/i.test(m.look.hairStyle || ""), k = big ? 3.2 : 2.6; c.save(); c.translate(50, big ? 31 + 5 * k : 44); c.scale(k, k); c.translate(-17, -15); festiveHat(c, m.look.hat, { hx: 17, hy: 15, r: 9, d: 1, front: true }); c.restore(); }
+  if (m.look.hat === "santa") {
+    // a santa hat drawn for the portrait: the red cap over the crown, flopping to one side,
+    // a white band where the hairline is, and a bobble at the tip
+    const big = /curly/i.test(m.look.hairStyle || ""), sp = big ? 1.18 : 1.04, L = X(50 - 22 * sp), R2 = X(50 + 22 * sp), by = big ? 25.5 : 27;
+    c.beginPath(); c.moveTo(L + 2, by);
+    c.bezierCurveTo(L + 1, 12, 46, 4, 60, 6);
+    c.bezierCurveTo(72, 8, 82, 16, 84, 30);
+    c.bezierCurveTo(80, 22, 72, 16, 66, 17);
+    c.bezierCurveTo(70, 20, R2 - 1, 22, R2 - 2, by); c.closePath();
+    fill("#d63a3a"); ink(1.1);
+    c.save(); c.clip(); c.globalAlpha = .18; c.fillStyle = "#7a1f22"; c.beginPath(); c.ellipse(64, 14, 10, 4, .5, 0, 7); c.fill(); c.restore(); c.globalAlpha = 1;
+    c.beginPath(); c.roundRect(L - 1.5, by - 3.5, R2 - L + 3, 8, 4); fill("#fbf8f2"); ink(1.1);
+    E(84.5, 31, 4.6, 4.6, "#fbf8f2"); c.beginPath(); c.ellipse(84.5, 31, 4.6, 4.6, 0, 0, 7); ink(1.1);
+  } else if (m.look.hat) { const big = /curly/i.test(m.look.hairStyle || ""), k = big ? 3.2 : 2.6; c.save(); c.translate(50, big ? 31 + 5 * k : 44); c.scale(k, k); c.translate(-17, -15); festiveHat(c, m.look.hat, { hx: 17, hy: 15, r: 9, d: 1, front: true }); c.restore(); }
 }
