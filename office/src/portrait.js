@@ -243,5 +243,6 @@ function drawPortraitFace(c, m) {
     }
     strokeLine(c, [[48, 43.6], [52, 43.6]], lw, g.col);
   }
-  if (m.look.hat) { c.save(); c.translate(50, 44); c.scale(2.6, 2.6); c.translate(-17, -15); festiveHat(c, m.look.hat, { hx: 17, hy: 15, r: 9, d: 1, front: true }); c.restore(); }
+  // bigger over big curly hair, so the curls sit under the brim
+  if (m.look.hat) { const big = /curly/i.test(m.look.hairStyle || ""), k = big ? 3.2 : 2.6; c.save(); c.translate(50, big ? 31 + 5 * k : 44); c.scale(k, k); c.translate(-17, -15); festiveHat(c, m.look.hat, { hx: 17, hy: 15, r: 9, d: 1, front: true }); c.restore(); }
 }

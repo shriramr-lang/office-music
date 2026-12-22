@@ -48,7 +48,7 @@ const QUESTS = [
     offer: ["Yes, actually! Small thing.", "I want to show the team a chart from SOEB, our big report this year. There's a copy in the library in the deep work space. Could you grab it for me?"],
     steps: [
       { thing: "library", task: () => "Borrow SOEB from the library in the deep work space", take: "SOEB 2026 report", got: "The Standard of Employee Benefits 2026-27, a little dog-eared." },
-      { who: "Saurabh", task: () => "Bring SOEB to Saurabh", need: "SOEB 2026 report", say: ["That's the one, thank you!", "Have you read the bit about the wall of Fudai? Ask Shreyas about it sometime. Here, have a sticker!"] },
+      { who: "Saurabh", task: () => "Bring SOEB to Saurabh", need: "SOEB 2026 report", say: ["That's the one, thank you!", "If you liked the look of it, Shreyas will happily tell you more. Here, have a sticker!"] },
     ] },
   { id: "welcome", giver: "Priya", title: "A welcome kit", reward: "Plum hoodie",
     offer: ["Oh, could you? Someone new joins tomorrow and I want their desk ready.", "There's a welcome kit waiting at reception. Would you bring it to me?"],

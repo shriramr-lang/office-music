@@ -156,6 +156,8 @@ function buildFigure(look, o = {}) {
   const cap = (tilt, rr = 1.07, tl = .5) => h(SPH(14, 6, 0, Math.PI * 2, 0, Math.PI * tl), hair, 0, .15, -.15, R * rr, R * rr, R * rr, -tilt);
   const back = (t1 = .72) => h(SPH(12, 6, Math.PI, Math.PI, Math.PI * .22, Math.PI * (t1 - .22)), hair, 0, 0, 0, R * 1.05);
   const recede = (pt.recede || 0) * .05;
+  // under a santa hat or a beanie, nothing should poke out of the top
+  const hatted = look.hat === "santa" || look.hat === "beanie", big = hs === "curly" || hs === "curlyLong";
   if (hs === "bald") {
     h(SPH(12, 3, Math.PI * .9, Math.PI * 1.2, Math.PI * .42, Math.PI * .16), hair, 0, 0, 0, R * 1.03);
   } else if (["straight", "wavy", "curlyLong", "pony", "sidePony"].includes(hs) || (hs === "curly" && fem)) {
@@ -166,7 +168,7 @@ function buildFigure(look, o = {}) {
       const r = mulberry(skin.charCodeAt(3) * 97 + hair.charCodeAt(2));
       // curls round the back and sides, down to the shoulders, lighter at the ends if they're coloured
       for (let k = 0; k < 30; k++) { const a = Math.PI * (.35 + r() * 1.3) + Math.PI / 2, yy = 4 - r() * 10, rad = yy > 0 ? Math.sqrt(Math.max(0, 29 - yy * yy)) + .5 : 5.3 + Math.min(1, -yy * .15); h(SPH(6, 5), yy < -4 && pt.ends ? pt.ends : hair, Math.cos(a) * rad, yy, Math.sin(a) * rad * .9 - .4, 1.25 + r() * .45); }
-      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.4, 4.5, Math.sin(a) * 3.4 - .5, 1.5); }
+      if (!hatted) for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.4, 4.5, Math.sin(a) * 3.4 - .5, 1.5); }
     } else {
       // long and straight (or wavy): down the back to the shoulders, and strands by the face
       h(CYL(R * 1.04, R * 1.14, 12, true, Math.PI / 2, Math.PI), hair, 0, -4.2, -.2, 1, 9, 1);
@@ -179,25 +181,27 @@ function buildFigure(look, o = {}) {
     // a shell that follows the hairline, a little fuller on top, and sideburns in front of the ears
     const tight = cut === "crop" || cut === "fade" ? 1.02 : 1.035;
     h(HAIRCUT(Math.min(.86, .58 + recede * 1.2), .26, -.5), hair, 0, 0, -.05, R * tight, R * tight * 1.05, R * tight);
-    for (const s of [-1, 1]) h(BOX, hair, s * 4.86, .2, 1.25, .45, 2.1, 1.1, 0, s * .25, 0);
-    if (hs === "messy" || cut === "messy" || cut === "swept") { const lean = pt.lean || 1; for (const [x, y, z] of [[-2.2, 4.3, 2], [0, 4.8, 1.4], [2.2, 4.2, 2.2], [1, 4.9, -.8], [-1.4, 4.7, -1.2]]) h(SPH(8, 5), hair, x + lean * .5, y, z, 1.9, .9, 1.8); }
-    if (cut === "quiff" || pt.lift) h(SPH(10, 6), hair, (pt.lean || 0) * .6, 4.4 + (pt.lift || 3) * .1, 2.6, 2.8, 1.2, 2.1, -.35);
+    if (hatted) { /* the hat covers the top */ }
+    else if (hs === "messy" || cut === "messy" || cut === "swept") { const lean = pt.lean || 1; for (const [x, y, z] of [[-2.2, 4.3, 2], [0, 4.8, 1.4], [2.2, 4.2, 2.2], [1, 4.9, -.8], [-1.4, 4.7, -1.2]]) h(SPH(8, 5), hair, x + lean * .5, y, z, 1.9, .9, 1.8); }
+    if (!hatted && (cut === "quiff" || pt.lift)) h(SPH(10, 6), hair, (pt.lean || 0) * .6, 4.4 + (pt.lift || 3) * .1, 2.6, 2.8, 1.2, 2.1, -.35);
     if (cut === "fringe") h(BOX, hair, 0, 3.6, 4.3, 6.4, 1.6, 1.6, -.5);
-    if (hs === "spiky" || pt.spiky) for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, rr = k % 2 ? 2.6 : 1.2; h(CONE(5), hair, Math.cos(a) * rr, 5.6, Math.sin(a) * rr + .6, 1.1, 2.6, 1.1, Math.sin(a) * .5 - .25, 0, -Math.cos(a) * .5); }
-    if (hs === "curly") for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.6, 4.2 + (k % 2) * .4, Math.sin(a) * 3.6 - .3, 1.7); }
+    if (!hatted && (hs === "spiky" || pt.spiky)) for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, rr = k % 2 ? 2.6 : 1.2; h(CONE(5), hair, Math.cos(a) * rr, 5.6, Math.sin(a) * rr + .6, 1.1, 2.6, 1.1, Math.sin(a) * .5 - .25, 0, -Math.cos(a) * .5); }
+    if (!hatted && hs === "curly") for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; h(SPH(6, 5), hair, Math.cos(a) * 3.6, 4.2 + (k % 2) * .4, Math.sin(a) * 3.6 - .3, 1.7); }
   }
   // holiday hats
   if (look.hat === "santa") {
-    const cm = TR(0, 6.4, -.8, 5.3, 8.4, 5.3, -.55);
-    h(CONE(12), "#d63a3a", 0, 6.4, -.8, 5.3, 8.4, 5.3, -.55);
+    // sits down over the hair, wider over big curls
+    const w = big ? 6.3 : 5.5;
+    const cm = TR(0, 6.2, -.8, w, 8.4, w, -.55);
+    h(CONE(12), "#d63a3a", 0, 6.2, -.8, w, 8.4, w, -.55);
     const tip = new T3.Vector3(0, .5, 0).applyMatrix4(cm);
     h(SPH(8, 6), "#ffffff", tip.x, tip.y, tip.z, 1.2);
-    h(TOR(.18, 6, 18), "#ffffff", 0, 2.7, -.4, 5.3, 5.3, 5.3, Math.PI / 2 + .08);
+    h(TOR(.2, 6, 18), "#ffffff", 0, 2.4, -.4, w, w, w, Math.PI / 2 + .08);
   } else if (look.hat === "antlers") {
     for (const s of [-1, 1]) { h(CYL(.32, .4, 5), "#8a5a3c", s * 3, 7, -.3, 1, 5, 1, 0, 0, -s * .35); h(CYL(.28, .3, 5), "#8a5a3c", s * 4.3, 7.8, -.3, 1, 2.6, 1, 0, 0, -s * 1.1); }
     h(TOR(.2, 4, 14, Math.PI), "#8a5a3c", 0, 2, 0, 5.2, 5.2, 5.2, 0, Math.PI / 2, 0);
   } else if (look.hat === "beanie") {
-    h(SPH(12, 6, 0, Math.PI * 2, 0, Math.PI * .5), look.beanie || "#2f7f57", 0, .9, -.1, R * 1.13);
+    h(SPH(12, 6, 0, Math.PI * 2, 0, Math.PI * .5), look.beanie || "#2f7f57", 0, .9, -.1, R * (big ? 1.26 : 1.13));
     h(TOR(.2, 6, 18), "#ffffff", 0, 1.3, -.1, 5.5, 5.5, 5.5, Math.PI / 2);
     h(SPH(8, 6), "#ffffff", 0, 6.6, 0, 1.3);
   }

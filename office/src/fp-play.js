@@ -268,7 +268,7 @@ function renderDlg() {
     if (!ch.childElementCount) {
       ch.innerHTML = dlg.opts.map((o, i) => o.kind === "cta"
         ? `<a role="option" data-i="${i}" class="cta" href="${o.href}" target="_blank" rel="noopener">${o.label}<span aria-hidden="true">↗</span></a>`
-        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" ? "quest" : ""}">${o.label}</button>`).join("");
+        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" ? "qopt" : ""}">${o.label}</button>`).join("");
       ch.hidden = false;
     }
     [...ch.children].forEach((el, i) => { el.classList.toggle("sel", i === dlg.sel); el.setAttribute("aria-selected", String(i === dlg.sel)); });
