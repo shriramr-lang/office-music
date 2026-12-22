@@ -14,6 +14,7 @@ const PLACES = [
 NPCS.forEach(m => { m.x = m.seat.x; m.y = m.seat.y; m.seated = m.seat.seated; m.f = m.seated ? m.seat.f : null; });
 buildCrowd();
 const STATIC = buildOffice();
+buildOrnaments();
 NPCS.forEach(m => { addPerson(m, m.look); nameTag(m); });
 CROWD.forEach(m => addPerson(m, m.look));
 // each Easter egg: where it is in 3D, an invisible box to click, and a glint while it's unfound
@@ -248,7 +249,7 @@ function talkTo(m) {
   const qt = m.crowd ? { lines: [], after: [] } : questTalk(m), first = !m.crowd && !QS.met.has(firstOf(m));
   // on a first meeting, their story; after that, a quick hello and straight to questions
   const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
-  Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, closeAfter: false });
+  Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, quiz: null, closeAfter: false });
   m.talking = true;
   if (!m.crowd) metLeader(m);
   // too close for comfort: step back a little, if there's room
@@ -263,12 +264,12 @@ function renderDlg() {
   const ch = $("dlgChoices");
   if (dlg.mode === "menu") {
     const nm = dlg.m.leader ? dlg.m.name.split(" ")[0] : "them";
-    $("dlgText").textContent = dlg.offer ? `Will you help ${nm}?` : dlg.m.ask.length ? `What would you like to ask ${nm}?` : "Anything else?";
+    $("dlgText").textContent = dlg.quizOpen ? dlg.quizOpen.quiz[0] : dlg.offer ? `Will you help ${nm}?` : dlg.m.ask.length ? `What would you like to ask ${nm}?` : "Anything else?";
     $("dlgMore").hidden = true;
     if (!ch.childElementCount) {
       ch.innerHTML = dlg.opts.map((o, i) => o.kind === "cta"
         ? `<a role="option" data-i="${i}" class="cta" href="${o.href}" target="_blank" rel="noopener">${o.label}<span aria-hidden="true">↗</span></a>`
-        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" ? "qopt" : ""}">${o.label}</button>`).join("");
+        : `<button type="button" role="option" data-i="${i}" class="${o.kind === "q" && dlg.asked.has(o.k) ? "asked" : ""} ${o.kind === "quest" || o.kind === "orn" ? "qopt" : ""}">${o.label}</button>`).join("");
       ch.hidden = false;
     }
     [...ch.children].forEach((el, i) => { el.classList.toggle("sel", i === dlg.sel); el.setAttribute("aria-selected", String(i === dlg.sel)); });
@@ -286,18 +287,27 @@ function dlgNext() {
   if (dlg.i < dlg.lines.length - 1) { dlg.i++; dlg.shown = 0; renderDlg(); return; }
   if (dlg.after && dlg.after.length) { const a = dlg.after; dlg.after = []; a.forEach(f => f()); }
   if (dlg.closeAfter) { closeDlg(); return; }
+  if (dlg.quiz) { openQuiz(); return; }
   if (dlg.offer || hasMenu(dlg.m)) { openMenu(); return; }
   closeDlg();
 }
-function openMenu() {
+// a leader's question before they'll part with their ornament
+function openQuiz() {
+  const o = dlg.quiz; dlg.quiz = null; dlg.quizOpen = o;
   dlg.mode = "menu"; $("dlgChoices").innerHTML = "";
-  const m = dlg.m, q = offerFrom(m);
+  dlg.opts = o.quiz[1].map(([label, ok]) => ({ kind: "ans", label, ok: !!ok, o }));
+  dlg.sel = 0; renderDlg();
+}
+function openMenu() {
+  dlg.mode = "menu"; dlg.quizOpen = null; $("dlgChoices").innerHTML = "";
+  const m = dlg.m, q = offerFrom(m), orn = !m.crowd && ORN_OF(firstOf(m)), wantOrn = orn && !QS.orn.has(orn.id) && !(orn.kind === "star" && QS.q.main.step >= 1);
   dlg.opts = dlg.offer ? [{ kind: "accept", label: "Sure, I'll do it" }, { kind: "decline", label: "Maybe later" }] : [
+    ...(wantOrn ? [{ kind: "orn", label: "Could I have an ornament for the tree?" }] : []),
     ...(q ? [{ kind: "quest", q, label: "Need a hand with anything?" }] : []),
     ...m.ask.map(([qq], k) => ({ kind: "q", k, label: qq })),
     ...(m.cta ? [{ kind: "cta", label: m.cta[0], href: withUtm(m.cta[1]) }] : []), { kind: "bye", label: "Bye" }];
   // land on an errand if there is one, then the first question not asked yet, or on the link once they're all asked
-  let s = dlg.opts.findIndex(o => o.kind === "quest" || o.kind === "accept" || (o.kind === "q" && !dlg.asked.has(o.k)));
+  let s = dlg.opts.findIndex(o => o.kind === "orn" || o.kind === "quest" || o.kind === "accept" || (o.kind === "q" && !dlg.asked.has(o.k)));
   if (s < 0) s = Math.max(0, dlg.opts.findIndex(o => o.kind === "cta"));
   dlg.sel = s; renderDlg();
 }
@@ -306,8 +316,10 @@ function moveSel(d) { const n = $("dlgChoices").childElementCount; dlg.sel = (dl
 function choose(i) {
   const o = dlg.opts[i]; if (!o) return;
   dlg.sel = i;
-  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); talkLines(Array.isArray(qa[1]) ? qa[1] : [qa[1]]); }
+  if (o.kind === "q") { const qa = dlg.m.ask[o.k]; dlg.asked.add(o.k); noteAsked(dlg.m, o.k); talkLines(Array.isArray(qa[1]) ? qa[1] : [qa[1]]); }
   else if (o.kind === "quest") talkLines(o.q.offer, { offer: o.q });
+  else if (o.kind === "orn") askOrnament(dlg.m);
+  else if (o.kind === "ans") { dlg.quizOpen = null; o.ok ? talkLines(o.o.give, { after: [() => giveOrn(o.o)] }) : talkLines([o.o.hint]); }
   else if (o.kind === "accept") { const q = dlg.offer; acceptQuest(q); talkLines(q.accept || ["Thank you, you're a lifesaver!"], { offer: null, closeAfter: true }); }
   else if (o.kind === "decline") talkLines(["No worries! I'll be right here if you change your mind."], { offer: null });
   else if (o.kind === "cta") { const a = $("dlgChoices").children[i]; if (a && a.click) a.click(); }
@@ -446,7 +458,7 @@ function travelTo(i) {
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 function closePopups() {
   const open = popupOpen();
-  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock();
+  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock(); closeTree();
   return open;
 }
 new MutationObserver(list => {
@@ -489,7 +501,7 @@ function frame(now) {
   if (dlg.open && dlg.mode === "talk") { const L = dlg.lines[dlg.i]; if (dlg.shown < L.length) { dlg.shown = Math.min(L.length, dlg.shown + dt * 60); renderDlg(); } }
   placeCamera(dt);
   updatePeople(now, dt);
-  updateQuests(now);
+  updateQuests(now); updateOrnaments(now);
   for (const L of LIVE) if (!L.at || now - L.at > L.every) { L.at = now; L.draw(L.tex.userData.x, L.tex.image.width, L.tex.image.height, now); L.tex.needsUpdate = true; }
   twinkle(now); fallSnow(dt); updateGlints(now); updateBursts(dt);
   showPrompt(nearest());

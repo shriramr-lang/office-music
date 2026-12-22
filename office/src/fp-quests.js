@@ -3,13 +3,13 @@
    ("Need a hand with anything?"). Each step is a person to talk to, or a thing to pick something up
    from. What you carry, what you've done and who you've met are kept between visits. */
 const QUESTS = [
-  { id: "main", giver: "Abhishek", title: "Meet the leaders", auto: true, reward: "Plum Office pass",
+  { id: "main", giver: "Abhishek", title: "Fill the Christmas tree", auto: true,
     steps: [
-      { meetAll: true, task: n => `Meet all ${LEADERS.length} leaders (${n} of ${LEADERS.length})` },
-      { who: "Abhishek", task: () => "Go back and see Abhishek", say: [
-        "You've met everyone? All of them? That's more than some of our new joiners manage in their first month!",
-        "So now you know how Plum works. Every team you walked past is about one thing: making sure health insurance actually works when someone needs it.",
-        "Here, take this. An honorary Plum Office pass. You've earned it. Come back any time, happy holidays!"] },
+      { ornAll: true, task: () => `Convince the leaders to give you their ornaments (${ornCount()} of ${ORN_REST})` },
+      { who: "Abhishek", task: () => "Ask Abhishek for the star", say: [
+        "You've got all of them? Every single leader? That's more than some of our new joiners manage in their first month!",
+        "And now you know how Plum works. Every team you talked to is about one thing: making sure health insurance actually works when someone needs it.",
+        "So here's the star. It goes on top. Happy holidays!"] },
     ] },
   { id: "logos", giver: "Avik", title: "Customer logos", reward: "Thank-you note from Avik",
     offer: ["Oh, actually, yes! Could you do me a quick favour?", "I'm building a wall of customer logos for a renewal deck, and Shreyas's team has the logo pack. Could you go and grab it from him? Marketing sits over by the windows."],
@@ -61,11 +61,11 @@ const ITEM_ICON = { "Customer logo pack": "🗂️", "Claim file": "📁", "Coff
   "Plum Office pass": "🎫", "Thank-you note from Avik": "💌", "Claims Buddy badge": "🏅", "Plum mug": "☕", "Honorary sales badge": "🏅", "Partnerships pin": "📌", "Plum laptop sticker": "✨", "Plum hoodie": "🧥", "Speedy runner badge": "⚡" };
 
 /* ---------- What you've done so far ---------- */
-const QS = { met: new Set(), bag: [], q: {}, track: "main" };
-try { const s = JSON.parse(localStorage.getItem("plum-office-quests") || "null"); if (s) { QS.met = new Set(s.met || []); QS.bag = s.bag || []; QS.q = s.q || {}; QS.track = s.track || "main"; } } catch (e) {}
+const QS = { met: new Set(), bag: [], q: {}, track: "main", orn: new Set(), asked: {} };
+try { const s = JSON.parse(localStorage.getItem("plum-office-quests") || "null"); if (s) { QS.met = new Set(s.met || []); QS.bag = s.bag || []; QS.q = s.q || {}; QS.track = s.track || "main"; QS.orn = new Set(s.orn || []); QS.asked = s.asked || {}; if (!s.orn) delete QS.q.main; } } catch (e) {}
 QS.q.main = QS.q.main || { step: 0 };
 for (const id in QS.q) delete QS.q[id].t0;   // a timer doesn't survive a reload
-function saveQS() { try { localStorage.setItem("plum-office-quests", JSON.stringify({ met: [...QS.met], bag: QS.bag, q: QS.q, track: QS.track })); } catch (e) {} }
+function saveQS() { try { localStorage.setItem("plum-office-quests", JSON.stringify({ met: [...QS.met], bag: QS.bag, q: QS.q, track: QS.track, orn: [...QS.orn], asked: QS.asked })); } catch (e) {} }
 const firstOf = m => m && m.leader ? m.name.split(" ")[0] : null;
 const leaderBy = first => NPCS.find(m => m.name.split(" ")[0] === first);
 const questBy = id => QUESTS.find(q => q.id === id);
@@ -106,6 +106,9 @@ const THINGS = (() => {
   if (cop) L.push({ id: "copier", name: "Copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
   const rec = FURNITURE.find(f => f.kind === "recdesk");
   if (rec) L.push({ id: "reception", name: "Reception desk", pos: [(rec.x0 + rec.x1) / 2, (rec.y0 + rec.y1) / 2, 21], stand: [rec.x1 + 14, (rec.y0 + rec.y1) / 2], idle: "Reception. A bowl of sweets, a visitors' book and a lot of holiday cards." });
+  // the Christmas tree at reception, to see what you've collected
+  const tr = FURNITURE.find(f => f.kind === "tree" && f.s >= 1.2);
+  if (tr) { const cx = (tr.x0 + tr.x1) / 2, cy = (tr.y0 + tr.y1) / 2; L.push({ id: "tree", name: "Look at the tree", pos: [cx, cy, 32], stand: [cx + 30, cy + 30], open: () => openTree() }); }
   // the library shelf in the deep work space: opened as an Easter egg, so it isn't a target of its own
   L.push({ id: "library", name: "Library", hidden: true, pos: [(SHELF[0] + SHELF[2]) / 2, (SHELF[1] + SHELF[3]) / 2, 20], stand: [SHELF[0] - 10, (SHELF[1] + SHELF[3]) / 2], idle: "" });
   return L;
@@ -149,6 +152,10 @@ function finishQuest(q, late) {
   let reward = q.reward;
   if (q.timer && !late) reward = "Speedy runner badge";
   if (reward) bagAdd(reward);
+  // the star goes on and the tree lights up; anyone else hands over their ornament for the help
+  if (q.id === "main") { giveOrn(ORNAMENTS[0]); treeFinale(); if (QS.track === q.id) QS.track = "main"; return; }
+  const orn = ORN_OF(q.giver);
+  if (orn && !QS.orn.has(orn.id)) setTimeout(() => giveOrn(orn), 1800);
   const who = q.steps[q.steps.length - 1].who, m = who && leaderBy(who);
   celebrate(m ? [m.x, m.y, 40] : [ME.x + Math.cos(P1.yaw) * 20, ME.y + Math.sin(P1.yaw) * 20, 34], 90);
   setTimeout(() => toast(`Quest complete: ${q.title}${reward ? `. You got ${ITEM_ICON[reward] || ""} ${reward}` : ""}`), 300);
@@ -166,12 +173,11 @@ function acceptQuest(q) {
 function metLeader(m) {
   const f = firstOf(m); if (!f || QS.met.has(f)) return;
   QS.met.add(f);
-  const st = QS.q.main;
-  if (!st.done && st.step === 0 && QS.met.size >= LEADERS.length) { st.step = 1; toast("You've met every leader! Go back and see Abhishek in his cabin."); }
   saveQS(); syncQuests();
 }
 // using a thing: pick up what a quest needs from it, or just have a look
 function useThing(th) {
+  if (th.open) { th.open(); return; }
   for (const q of QUESTS) {
     const s = curStep(q);
     if (!stepWants(s, null, th.id)) continue;
@@ -215,7 +221,7 @@ $("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true);
 function questGoal() {
   const q = trackedQuest(); if (!q) return null;
   const s = curStep(q); if (!s) return null;
-  if (s.meetAll) { let best = null, bd = Infinity; for (const m of NPCS) if (!QS.met.has(firstOf(m))) { const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
+  if (s.ornAll) { let best = null, bd = Infinity; for (const m of NPCS) { const o = ORN_OF(firstOf(m)); if (!o || o.kind === "star" || QS.orn.has(o.id)) continue; const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
   if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14 } : null; }
   const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m } : null;
 }

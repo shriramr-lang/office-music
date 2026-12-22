@@ -279,10 +279,10 @@ function buildReception() {
     poly(g, quadX(RX0 + .1, y0, y1, 6, 44), "#f3ead9", INK_LINE, .35);
     textOnX(RX0 + .2, y1 - 5, 30, () => { g.fillStyle = "#e4252b"; g.font = "700 13px Figtree, sans-serif"; g.fillText("plum", 0, 0); });
   });
-  christmasTree(RX0 + 12, RY0 + 12, 1);
+  christmasTree(RX0 + 14, RY0 + 14, 1.25);
   FK = { kind: "present" };
   // presents round the tree
-  [[RX0 + 22, RY0 + 6, "#e2a23b", 4], [RX0 + 6, RY0 + 22, "#ee6f6a", 3.4], [RX0 + 20, RY0 + 20, "#5b6ee1", 3]].forEach(([x, y, col, s]) => { FK = { kind: "present", col }; furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)); });
+  [[RX0 + 36, RY0 + 8, "#e2a23b", 4], [RX0 + 8, RY0 + 36, "#ee6f6a", 3.4], [RX0 + 32, RY0 + 30, "#5b6ee1", 3]].forEach(([x, y, col, s]) => { FK = { kind: "present", col }; furn(x - s, y - s, x + s, y + s, s * 1.6, () => present(x, y, s, col)); });
   FK = { kind: "cabinet" };
   furn(RX0 + 3, RY1 - 30, RX0 + 12, RY1 - 6, 10, () => { box(g, RX0 + 3, RY1 - 30, 0, RX0 + 12, RY1 - 6, 8, { top: "#c98a5a", left: "#b67a4c", right: "#a56b40" }); poly(g, floorRect(RX0 + 5, RY1 - 26, RX0 + 10, RY1 - 18, 8.05), "#f3e6c8", INK_LINE, .3); });
 }

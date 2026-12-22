@@ -287,12 +287,14 @@ function tree3(x, y, s) {
   box3(x - 2.5 * s, y - 2.5 * s, 0, x + 2.5 * s, y + 2.5 * s, 4 * s, "#c0392b");
   const tiers = [[0, 11, 16], [11, 9, 14], [20, 7, 12], [29, 5, 10], [37, 3, 8]];
   tiers.forEach(([z0, r, hh], i) => cyl3(x, y, (4 + z0) * s, (4 + z0 + hh) * s, r * 1.25 * s, i % 2 ? "#3f9a68" : "#2f7f57", { r2: 0, n: 14 }));
+  // the big tree at reception is the one you fill with ornaments, so it starts bare
+  const goal = s >= 1.2;
   const rr = mulberry(31);
-  for (let k = 0; k < 26; k++) {
+  if (!goal) for (let k = 0; k < 26; k++) {
     const z = 6 + rr() * 34, frac = 1 - ((z - 4) % 9) / 16, rad = 11 * 1.25 * (1 - (z - 4) / 46) * frac * .95, a = rr() * Math.PI * 2;
     ball3(x + Math.cos(a) * rad * s, y + Math.sin(a) * rad * s, z * s, 1.1 * s, ["#d63a3a", "#e2a23b", "#ffffff", "#5b6ee1"][k % 4]);
   }
-  TREE_STARS.push([x, y, 47 * s, 3.4 * s]);
+  if (!goal) TREE_STARS.push([x, y, 47 * s, 3.4 * s]);
   for (let k = 0; k < 40; k++) { const z = 6 + k * .95, rad = 11 * 1.25 * (1 - (z - 4) / 46) * .9, a = k * 2.4; BULB_PTS.push([x + Math.cos(a) * rad * s, y + Math.sin(a) * rad * s, z * s]); }
 }
 const TREE_STARS = [];

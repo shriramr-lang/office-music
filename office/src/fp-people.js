@@ -266,7 +266,9 @@ function addCrowd(x, y, seated, team, r, extra = {}) {
   m.look = crowdLook(r); m.he = !m.look.fem;
   m.lines = [pick(FIRST_LINES, r)];
   const near = LEADERS.find(l => l.zone === team);
-  if (near && r() < .6) m.lines = [`Hi! I'm in ${team}. ${near.name.split(" ")[0]} leads us and sits just over there, go and say hello.`];
+  if (near && r() < .35) m.lines = [`Hi! I'm in ${team}. ${near.name.split(" ")[0]} leads us and sits just over there, go and say hello.`];
+  // most people have a tip about who's easiest to get an ornament from
+  else if (r() < .7) m.lines = [GOSSIP[CROWD.length % GOSSIP.length]];
   m.ask = []; m.cta = null;
   CROWD.push(m); return m;
 }
@@ -301,7 +303,7 @@ function buildCrowd() {
   for (let k = 0; k < 12; k++) {
     const [x, y] = spots[Math.floor(r() * spots.length)];
     const m = addCrowd(x, y, false, "Plum", r, { walker: true, spots, wait: r() * 4 });
-    m.lines = [pick(FIRST_LINES, r)];
+    m.lines = [r() < .7 ? GOSSIP[(k * 5) % GOSSIP.length] : pick(FIRST_LINES, r)];
   }
 }
 // a walker picks somewhere to go, walks there, waits a moment and goes again

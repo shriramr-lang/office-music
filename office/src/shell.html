@@ -120,6 +120,21 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .quest .timer.late { background: #d6545a; }
 .quest .timer[hidden] { display: none; }
 .dlg .choices > .qopt { color: #9a6a10; }
+.treepop { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 14px 16px 16px; background: #fff; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
+.treepop .th { display: flex; align-items: center; gap: 10px; }
+.treepop .th span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.treepop .th b { font: 400 13px/1 var(--font-label); color: #2f7f57; font-weight: 400; }
+.treepop .cx { margin-left: auto; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: #3a3a3c; }
+.treepop h3 { font: 400 26px/1.2 var(--font-display); margin: 10px 0 4px; }
+.treepop .tl { font-size: 14px; line-height: 1.45; color: #4a4a4e; margin: 8px 0 12px; }
+.treepop ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.treepop li { display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 4px; border: 1px dashed #c9c4ba; border-radius: 6px; background: #faf8f3; }
+.treepop li.got { border-style: solid; border-color: #9cc9ad; background: #f1f8f3; }
+.treepop li canvas { width: 48px; height: 48px; flex: none; }
+.treepop li b { display: block; font: 400 14px/1.2 var(--font-display); font-weight: 400; }
+.treepop li span { display: block; font-size: 12.5px; line-height: 1.35; color: #5a5a5e; }
+.treepop .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.treepop .btn.ghost { background: #fff; text-decoration: none; color: #2b2b2d; }
 .dlg .choices > .quest::after { content: "★"; color: #e2a23b; margin-left: 4px; }
 .menu .qlog { display: grid; gap: 8px; }
 .menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
@@ -149,6 +164,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
   <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
   <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg><span class="lbl">Easter eggs</span> <b id="eggCount">0/10</b></span>
   <span class="chip where" id="where">Reception</span>
+  <button class="chip tree" id="treeBtn" type="button" title="The Christmas tree"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l3 4H9.5l3 4H11l3 4H2l3-4H3.5l3-4H5z" fill="#2f7f57" stroke="#2b2b2d" stroke-width=".8" stroke-linejoin="round"/><path d="M7 13h2v2H7z" fill="#a0522d"/></svg><span class="lbl">Tree</span> <b id="treeCount">0/14</b></button>
   <button class="chip bag" id="bagBtn" type="button" title="Your bag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10l-1 9H4z" fill="#e2a23b" stroke="#2b2b2d" stroke-width="1"/><path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="#2b2b2d" stroke-width="1.2"/></svg><span class="lbl">Bag</span> <b id="bagCount">0</b></button>
 </div>
 <button class="quest pk" id="quest" type="button" hidden><span class="qk">Quest</span><strong id="questTitle"></strong><span id="questTask"></span><span class="timer" id="questTimer" hidden></span>
@@ -176,7 +192,8 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>Some of the leaders could use a hand, too: look for a star over their heads and ask. And there are 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <p>Your goal: fill the bare Christmas tree at reception. Every leader has an ornament for it, but you'll have to convince them. Some just want a chat, some will test you, and some need a hand first. Ask people around the floor who's easiest. Until you've earned an ornament, it's only a shadow on the tree.</p>
+    <p>There are also 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
     <div class="keys">
       <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
       <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
@@ -184,7 +201,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
       <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk. Push it all the way to run</span>
       <kbd>Drag</kbd><span>Drag anywhere else to look around</span>
       <kbd>Tap</kbd><span>Tap someone to talk, something to look at it, or the floor to walk there</span></span>
-      <kbd>Menu</kbd><span>Your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
+      <kbd>Menu</kbd><span>The tree, your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
