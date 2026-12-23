@@ -329,7 +329,7 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "Ashmita Roy":{"fem":true,"skin":"#e0a77f","hair":"#2a1d14","hairStyle":"curlyLong","top":"#2c3a66","brows":false,"beard":null,"glasses":null},
   "Ruhani":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
   "Tavish Awasthy":{"fem":false,"skin":"#d8a070","hairStyle":"messy","top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
-  "Shriram Rajakumar":{"fem":false,"skin":"#d8a070","hairStyle":"short","beard":"full","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Shriram Rajakumar":{"fem":false,"skin":"#d8a070","hairStyle":"bald","beard":"full","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
   "Trayi Ramakrishnan":{"fem":true,"skin":"#c68a5c","hairStyle":"curlyLong","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
   "K Krtin":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","beard":"short","top":"#efe6d3","hair":"#1f1b19","brows":true,"glasses":null},
   "Akanksha Parijat":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},

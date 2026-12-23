@@ -137,6 +137,11 @@ const EGGS = [
 const BOARD_DESKS = [[846, 104], [741, 347], [905, 846], [432, 710]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
 BOARD_DESKS.forEach((d, k) => EGGS.push({ id: "board" + k, name: `${BITS[k % BITS.length].who}'s desk`, hint: "Read the note on the desk", stand: d.L(0, -22), open: () => openCal(k),
   box: () => [iso(...d.L(-6, 6.3, 26)), iso(...d.L(6, 6.3, 26)), iso(...d.L(6, 6.3, 16)), iso(...d.L(-6, 6.3, 16))] }));
+// two more: a parcel for the wrong Plum at reception, and the nazar battu on a Plum Business desk
+const NAZAR_DESK = DESK_NEAR(925, 365, "Plum Business") || DESK_NEAR(925, 365); NAZAR_DESK.taken = true;
+EGGS.push({ id: "parcel", name: "The parcel at reception", hint: "Read the parcel label", stand: [(RECEPTION[0] + RECEPTION[2]) / 2, (RECEPTION[1] + RECEPTION[3]) / 2], open: () => openNote("parcel") });
+EGGS.push({ id: "nazar", name: "The nazar battu", hint: "Look at the nazar battu", stand: NAZAR_DESK.L(0, -22), open: () => openNote("nazar") });
+const EGG_WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen"][EGGS.length] || String(EGGS.length);
 let FOUND = new Set();
 try { FOUND = new Set(JSON.parse(localStorage.getItem("plum-office-eggs") || "[]")); } catch (e) {}
 function foundEgg(e) {

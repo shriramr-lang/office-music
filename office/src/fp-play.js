@@ -182,6 +182,15 @@ addEventListener("blur", () => keys.clear());
 const ptrs = new Map();
 let joyId = null;
 const joyEl = $("joy"), joyKnob = joyEl.querySelector("i");
+// on phones the stick is always there, resting in the bottom-left corner, half see-through until you use it
+const COARSE = matchMedia("(pointer: coarse)").matches;
+const joyHome = () => [Math.max(76, 20 + 56), innerHeight - 56 - Math.max(30, innerHeight * .06)];
+function joyRest() {
+  if (!COARSE) { joyEl.hidden = true; return; }
+  const [hx, hy] = joyHome(); joyEl.hidden = false; joyEl.classList.add("rest"); joyEl.classList.remove("run");
+  joyEl.style.left = hx + "px"; joyEl.style.top = hy + "px"; joyKnob.style.transform = "";
+}
+joyRest(); addEventListener("resize", () => { if (joyId == null) joyRest(); });
 /* Mouse look: click the view once and the mouse turns your head, like most first-person games.
    A dot in the middle shows what you're pointing at; click to walk or talk; Esc gives the cursor back. */
 const locked = () => document.pointerLockElement === view3;
@@ -217,8 +226,11 @@ view3.addEventListener("pointerdown", e => {
   try { view3.setPointerCapture(e.pointerId); } catch (err) {}
   const touch = e.pointerType === "touch";
   if (touch && joyId == null && e.clientX < innerWidth * .45 && e.clientY > innerHeight * .4 && !dlg.open) {
-    joyId = e.pointerId; Object.assign(joy, { ox: e.clientX, oy: e.clientY, f: 0, s: 0 });
-    joyEl.hidden = false; joyEl.style.left = e.clientX + "px"; joyEl.style.top = e.clientY + "px"; joyKnob.style.transform = "";
+    // a touch on the resting stick grabs it where it is; anywhere else nearby, the stick comes to your thumb
+    const [hx, hy] = joyHome(), onIt = Math.hypot(e.clientX - hx, e.clientY - hy) < 70, ox = onIt ? hx : e.clientX, oy = onIt ? hy : e.clientY;
+    joyId = e.pointerId; Object.assign(joy, { ox, oy, f: 0, s: 0 });
+    joyEl.hidden = false; joyEl.classList.remove("rest"); joyEl.style.left = ox + "px"; joyEl.style.top = oy + "px"; joyKnob.style.transform = "";
+    if (onIt) view3.dispatchEvent(new PointerEvent("pointermove", { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, pointerType: "touch" }));
     return;
   }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
@@ -241,7 +253,7 @@ view3.addEventListener("pointermove", e => {
   P1.yaw += dx * k * sign; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - dy * k * sign)); P1.turnTo = P1.pitchTo = null;
 });
 const endPtr = e => {
-  if (e.pointerId === joyId) { joyId = null; joy.f = joy.s = 0; joy.run = false; joyEl.hidden = true; return; }
+  if (e.pointerId === joyId) { joyId = null; joy.f = joy.s = 0; joy.run = false; joyRest(); return; }
   const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (!p || e.type === "pointercancel") return;
   if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 7 && performance.now() - p.t < 600) tapAt(e.clientX, e.clientY);
 };

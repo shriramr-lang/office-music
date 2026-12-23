@@ -103,7 +103,7 @@ function askOrnament(m) {
   }
   if (o.kind === "star") {
     const n = ornCount();
-    talkLines(["The star goes on last. Bring the rest of the tree together first.", `You've got ${n} of ${ORN_REST} so far. Ask around the floor, people know who's easiest to convince.`]);
+    talkLines(["The star goes on last. Bring the rest of the tree together first.", `You've got ${n} of the other ${ORN_REST} so far. Ask around the floor, people know who's easiest to convince.`]);
   }
 }
 // remember which questions you've asked each leader, so "ask me a couple of things first" works across visits

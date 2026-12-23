@@ -5,8 +5,8 @@
 const QUESTS = [
   { id: "main", giver: "Abhishek", title: "Fill the Christmas tree", auto: true,
     steps: [
-      { ornAll: true, task: () => `Get ornaments from the leaders: ${ornCount()} of ${ORN_REST}` },
-      { who: "Abhishek", task: () => "Ask Abhishek for the star", say: [
+      { ornAll: true, task: () => `Ornaments on the tree: ${QS.orn.size} of ${ORNAMENTS.length}. Abhishek's star goes on last.` },
+      { who: "Abhishek", task: () => `Ornaments on the tree: ${QS.orn.size} of ${ORNAMENTS.length}. Ask Abhishek for the star.`, say: [
         "You've got all of them? Every single leader? That's more than some of our new joiners manage in their first month!",
         "And now you know how Plum works. Every team you talked to is about one thing: making sure health insurance actually works when someone needs it.",
         "So here's the star. It goes on top. Happy holidays!"] },

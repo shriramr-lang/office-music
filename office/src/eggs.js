@@ -696,6 +696,28 @@ function openAlbum() {
   albEl.style.top = Math.max(8, Math.min(bh - h - 8, ay / LH * bh - h / 2)) + "px";
   albEl.querySelector(".next").focus();
 }
+/* two little notes: the parcel for the wrong Plum, and the nazar battu */
+const NOTES = {
+  parcel: { label: "A parcel at reception", t: "To: Plum Skincare, Returns Dept.", q: "Wrong Plum. Again.",
+    p: "We're the health insurance Plum. Less moisturiser, more cover. This one's going back with a nice note.",
+    go: ["See what we actually do", "https://www.plumhq.com/"] },
+  nazar: { label: "A nazar battu", t: "On a Plum Business desk", q: "Keeps the evil eye off the team.",
+    p: "Great against bad vibes and envy. Not so great against cyber attacks, lawsuits or a phishing email. That's what business insurance is for.",
+    go: ["For risks beyond the nazar", "https://www.plumhq.com/nazar"] },
+};
+function openNote(k) {
+  closePopups();
+  const n = NOTES[k], board = cv.parentElement;
+  clkEl = document.createElement("div"); clkEl.className = "clockpop"; clkEl.setAttribute("role", "dialog"); clkEl.setAttribute("aria-label", n.label);
+  clkEl.innerHTML = `<button class="cx" aria-label="Close">×</button>
+    <p class="t">${n.t}</p>
+    <p class="q">${n.q}</p>
+    <p class="p">${n.p}</p>
+    <a class="go" href="${n.go[1]}?utm_source=plum_office&utm_medium=game&utm_campaign=holiday_office" target="_blank" rel="noopener">${n.go[0]} →</a>`;
+  board.appendChild(clkEl);
+  clkEl.querySelector(".cx").onclick = closeClock;
+  clkEl.addEventListener("click", e => e.stopPropagation());
+}
 let clkEl = null;
 function closeClock() { if (clkEl) { clkEl.remove(); clkEl = null; } }
 function openClock() {
@@ -721,6 +743,7 @@ const CLK_CSS = `
 .clockpop { position: absolute; z-index: 5; width: 300px; padding: 20px 20px 22px; background: #fff; color: #2b2b2e; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 4px 4px 0 #cfd6e2, 5px 5px 0 #cfd6e2, 5px 5px 0 1px #3a3a3c; font-family: var(--font-body); display: grid; gap: 12px; justify-items: start; }
 .clockpop .face { width: 46px; height: 46px; }
 .clockpop .t { margin: 0 0 -6px; font: 400 13px/1 var(--font-label); color: #6b6b6e; font-variant-numeric: tabular-nums; }
+.clockpop .p { margin: 0; font: 400 15px/1.45 var(--font-label); color: #3a3a3c; }
 .clockpop .q { margin: 0; padding-right: 24px; font: 400 21px/1.2 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
 .clockpop .go { display: inline-block; padding: 9px 16px; background: #ee6f6a; color: #fff; text-decoration: none; font: 400 14px/1 var(--font-label); border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #b9494a, 2px 2px 0 #b9494a, 3px 3px 0 #b9494a, 4px 4px 0 #b9494a, 4px 4px 0 1px #3a3a3c; transition: transform .08s, box-shadow .08s; }
 .clockpop .go:hover { background: #f27f7a; }

@@ -351,6 +351,7 @@ function buildFurniture() {
     switch (f.kind) {
       case "recdesk": {
         const wood = "#8a5a3c";
+        if (!REC_DESK && cx > RECEPTION[0] && cx < RECEPTION[2] && cy > RECEPTION[1] && cy < RECEPTION[3]) REC_DESK = [x0, y0, x1, y1];
         box3(x0, y0, 0, x1, y1, 18, "#ffffff", { e: x1 - x0 < y1 - y0 ? wood : "#ffffff" });
         box3(x0 - 1, y0 - 1, 18, x1 + 1, y1 + 1, 19.5, "#f3efe8");
         if (x1 - x0 < y1 - y0) {
@@ -455,8 +456,44 @@ function buildWallThings() {
     [[-3.5, 23, "#ffffff"], [2, 22, "#ffd95c"], [-1, 19, "#a6d8f6"]].forEach(([u, z, c]) => lbox3(L, u, 5.95, z - 3, u + 3, 6.1, z, c, { ink: false }));
     const [x, y] = L(0, 6); EGG3["board" + k] = [x, y, 21, 12, 9, d.f === "N" || d.f === "S" ? "x" : "y"];
   });
+  // the parcel for the wrong Plum, on the reception counter
+  if (REC_DESK) {
+    const [x0, y0, x1, y1] = REC_DESK, px = (x0 + x1) / 2, py = y0 + 5, z0 = 19.5;
+    box3(px - 3.5, py - 2.5, z0, px + 3.5, py + 2.5, z0 + 4, "#c8a27a", { top: "#d6b48c" });
+    box3(px - .6, py - 2.55, z0, px + .6, py + 2.55, z0 + 4.05, "#a8864f", { ink: false });   // the tape
+    const lab = signTex("Plum Skincare: Returns", { size: 26, fg: "#2b2b2d", bg: "#ffffff" }), lw = 5.6, lh = lw / signAspect(lab);
+    for (const [f, lx, ly] of [["E", px + 3.55, py], ["W", px - 3.55, py], ["S", px, py + 2.55], ["N", px, py - 2.55]]) panel(lab, lx, ly, z0 + 2.3, f === "N" || f === "S" ? lw : 4.2, lh, f);
+    EGG3.parcel = [px, py, z0 + 2, 8, 6, "x"];
+    const egg = EGGS.find(e => e.id === "parcel");
+    let st = null;
+    for (const R of [14, 18, 22, 26]) { for (let a = 0; a < 6.28 && !st; a += .3) { const sx = px + Math.cos(a) * R, sy = py + Math.sin(a) * R; if (canStand(sx, sy)) st = [sx, sy]; } if (st) break; }
+    if (st) egg.stand = st;
+  }
+  // Plum Business's nazar battu, propped up on a desk
+  {
+    const d = NAZAR_DESK, L = d.L, face = { N: "S", S: "N", E: "W", W: "E" }[d.f];
+    // on the front corner of the desk, clear of the monitor
+    lbox3(L, 5.2, -.5, 16.5, 8.8, .5, 17.3, "#8a5a3c");
+    const [x, y] = L(7, -.1);
+    panel(NAZAR_TEX, x, y, 20.8, 6.5, 6.5, face, { alpha: true });
+    const [x2, y2] = L(7, .05); panel(NAZAR_TEX, x2, y2, 20.8, 6.5, 6.5, d.f, { alpha: true });
+    EGG3.nazar = [x, y, 20.8, 7.5, 7.5, face === "N" || face === "S" ? "x" : "y"];
+  }
 }
 const EGG3 = {};
+let REC_DESK = null;
+// a nazar battu: a fierce black face with big eyes, horns and a long red tongue
+const NAZAR_TEX = canvasTex(256, 256, c => {
+  c.fillStyle = "#c8323a"; c.beginPath(); c.moveTo(62, 70); c.lineTo(40, 14); c.lineTo(92, 52); c.fill(); c.beginPath(); c.moveTo(194, 70); c.lineTo(216, 14); c.lineTo(164, 52); c.fill();
+  c.fillStyle = "#1d1d1f"; c.beginPath(); c.ellipse(128, 132, 98, 104, 0, 0, 7); c.fill();
+  c.lineWidth = 7; c.strokeStyle = "#ffd95c"; c.stroke();
+  for (const ex of [88, 168]) { c.fillStyle = "#ffffff"; c.beginPath(); c.arc(ex, 108, 26, 0, 7); c.fill(); c.fillStyle = "#c8323a"; c.beginPath(); c.arc(ex, 110, 13, 0, 7); c.fill(); c.fillStyle = "#1d1d1f"; c.beginPath(); c.arc(ex, 110, 6, 0, 7); c.fill(); }
+  c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(68, 80); c.lineTo(112, 92); c.lineTo(66, 92); c.fill(); c.beginPath(); c.moveTo(188, 80); c.lineTo(144, 92); c.lineTo(190, 92); c.fill();
+  c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(128, 176, 52, 24, 0, 0, 7); c.fill();
+  c.fillStyle = "#1d1d1f"; for (let k = 0; k < 6; k++) c.fillRect(82 + k * 17, 160, 3, 34);
+  c.fillStyle = "#c8323a"; c.beginPath(); c.moveTo(108, 182); c.quadraticCurveTo(128, 262, 148, 182); c.fill();
+  c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(80, 160); c.lineTo(70, 196); c.lineTo(92, 166); c.fill(); c.beginPath(); c.moveTo(176, 160); c.lineTo(186, 196); c.lineTo(164, 166); c.fill();
+});
 
 /* ---------- Hanging signs over each team's area ---------- */
 function buildSigns() {

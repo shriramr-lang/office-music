@@ -26,6 +26,8 @@ canvas#view { position: absolute; inset: 0; display: block; outline: none; width
 canvas#view:active { cursor: grabbing; }
 .joy { position: fixed; z-index: 4; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(43,43,45,.55); pointer-events: none; }
 .joy[hidden] { display: none; }
+.joy.rest { opacity: .55; }
+.joy.rest i { box-shadow: none; }
 .joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #fff; border: 2px solid #2b2b2d; box-shadow: 2px 2px 0 #cfd6e2; }
 .cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 1.5px rgba(43,43,45,.6); z-index: 3; pointer-events: none; }
 @media (hover: none) { .cross { display: none; } }
