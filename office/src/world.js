@@ -93,7 +93,7 @@ const DESK_RUNS = [
   [[721, 302, 741, 392], { E: "AM", W: "AM" }, 6, 2], [[766, 302, 786, 392], { E: "AM", W: "AM" }, 6, 2], [[811, 302, 831, 392], { E: "AM", W: "AM" }, 6, 2],
   [[856, 302, 876, 392], { W: "AM", E: ["PB", "AM"] }, 6, 2], [[901, 302, 911, 392], { W: "PB" }, 6, 2],
   [[798, 412, 873, 422], { S: "AM" }, 5, 1], [[798, 447, 873, 467], { N: "AM", S: "AM" }, 5, 1], [[798, 492, 873, 512], { N: "AM", S: "AM" }, 5, 1], [[798, 537, 873, 557], { N: "AM", S: "AM" }, 5, 1],
-  [[893, 437, 939, 457], { N: "IP", S: "IP" }, 3, 1], [[893, 482, 984, 502], { N: "IP", S: "AM" }, 6, 2], [[893, 527, 984, 547], { N: "AM", S: "MK" }, 6, 2], [[893, 572, 984, 592], { N: "MK", S: "MK" }, 6, 2],
+  [[893, 437, 939, 457], { N: "IP", S: "IP" }, 3, 1], [[893, 482, 984, 502], { N: "IP", S: "AM" }, 6, 2], [[893, 527, 984, 547], { N: "AM", S: "MK" }, 6, 2, { S: 4 }], [[893, 572, 984, 592], { N: "MK", S: "MK" }, 6, 2, { N: 4, S: 4 }],
   [[495, 559, 599, 569], { S: "PSIT" }, 7, 2], [[494, 594, 599, 613], { N: "PP", S: "PP" }, 7, 2], [[494, 639, 599, 658], { N: "PP", S: "PP" }, 7, 2], [[494, 683, 599, 693], { N: "PP" }, 7, 2],
   [[601, 636, 610, 696], { E: "PP" }, 4, 1],
   [[636, 636, 656, 696], { E: "EPD", W: "EPD" }, 4, 1], [[692, 621, 702, 696], { E: "EPD" }, 5, 1], [[728, 621, 747, 696], { E: "EPD", W: "EPD" }, 5, 1],
@@ -103,10 +103,10 @@ const DESK_RUNS = [
   [[805, 797, 835, 807], { S: "EPD" }, 2, 1], [[805, 841, 849, 851], { N: "EPD" }, 3, 1],
   [[395, 655, 469, 675], { N: "CS", S: "CS" }, 5, 1], [[395, 700, 469, 719], { N: "CS", S: "CS" }, 5, 1], [[395, 746, 469, 766], { N: "CS", S: "CS" }, 5, 1],
   [[395, 791, 469, 801], { N: "CS" }, 5, 1], [[395, 836, 469, 846], { N: "CS" }, 5, 1],
-].map(([r, sides, n, c], i) => {
+].map(([r, sides, n, c, cs], i) => {
   const [x0, y0, x1, y1] = prect(...r), ns = (r[3] - r[1]) > (r[2] - r[0]);
   for (const k in sides) sides[k] = [].concat(sides[k]).map(t => TEAMK[t]);
-  return { i, x0, y0, x1, y1, dir: ns ? "NS" : "EW", sides, n, c };
+  return { i, x0, y0, x1, y1, dir: ns ? "NS" : "EW", sides, n, c, cs: cs || {} };
 });
 const TEAM_COL = { "CS": "#e8457d", "Sales": "#6b4fe0", "Account managers": "#2ea043", "Plum Business": "#d22b2b", "Insurance Partnerships": "#f0643c", "Marketing": "#2b2b2e",
   "Plum Personal": "#a3262e", "Health & Wellness": "#2bb7da", "Engineering, Product & Design": "#f29b17", "Founders' Office": "#3fb950", "PS + IT": "#b8860b", "Collab": "#c7b04a", "Collab / deep work": "#9aa0a6" };
@@ -151,8 +151,10 @@ for (const R of DESK_RUNS) {
   const sides = Object.entries(R.sides), double = sides.length > 1;
   sides.forEach(([side, teams], si) => {
     const off = si === 0 ? .25 : .75;
-    for (let k = 0; k < R.c; k++) {
-      const s = Math.min(R.n - 1, Math.round((k + off) * R.n / R.c)), u = L0 + slot * (s + .5);
+    // the whole of Marketing sits together, so its benches get a chair for each of them
+    const C = R.cs[side] || R.c;
+    for (let k = 0; k < C; k++) {
+      const s = Math.min(R.n - 1, Math.round((k + off) * R.n / C)), u = L0 + slot * (s + .5);
       const team = teams[Math.min(teams.length - 1, Math.floor((s + .5) / R.n * teams.length))];
       const f = { E: "W", W: "E", N: "S", S: "N" }[side];                       // which way the sitter faces
       const edge = side === "E" ? R.x1 : side === "W" ? R.x0 : side === "S" ? R.y1 : R.y0;
