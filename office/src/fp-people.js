@@ -288,8 +288,8 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "Sarun Ramachandran":{"fem":false,"skin":"#b97f55","hairStyle":"short","beard":"full","top":"#d9c3a5","hair":"#1f1b19","brows":true,"glasses":null},
   "Gayathri G Nair":{"fem":true,"skin":"#d8a070","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
   "top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null},
-  "Noirrit Chaki":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
-  "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Noirrit Chaki":{"fem":false,"skin":"#b07a52","hairStyle":"curly","glasses":{"col":"#8a8580","shape":"round"},
+  "top":"#1c1c1e","hair":"#141110","brows":true,"beard":null},
   "Sankaralingam Thirunavukkarasu":{"fem":false,"skin":"#a46a3f","hairStyle":"short","beard":"stubble","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
   "Sooraj Singh":{"fem":false,"skin":"#e0a77f","hairStyle":"messy","top":"#f4f4f2","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
   "Sushmitha Naidu":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#cdb79a","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
@@ -395,44 +395,15 @@ function teammateLook(t) {
   return look;
 }
 // a few people have their own patter; each chat with them picks a fresh couple of lines
-const QUIPS = {
-  "Noirrit Chaki": {
-    hi: "Oh, hey. Noirrit, Engineering. I'm basically on coffee duty. Nobody assigned it. I just live here now.",
-    pool: [
-      "Did you know coffee beans aren't beans? They're seeds. From a cherry. You're welcome.",
-      "Espresso actually has less caffeine than a big mug of filter coffee. It's just more dramatic about it.",
-      "Legend says a goat herder in Ethiopia found coffee because his goats got weirdly energetic. Relatable goats.",
-      "Fun fact: India grows a lot of its coffee in the shade of other trees. Chikmagalur, Coorg. Very chill coffee.",
-      "The word espresso means pressed out. Not fast. Everyone gets this wrong. Okay, maybe just me, once.",
-      "Coffee is one of the most traded farm goods in the world. And I'm doing my part. Personally.",
-      "Decaf still has a little caffeine in it. I tell everyone this. Nobody has ever asked.",
-      "Filter coffee tastes best poured between two cups from a height. It's called metre coffee. It's also a cardio workout.",
-      "Light roast has slightly more caffeine than dark roast. I've done the research. By which I mean I've had a lot of both.",
-      "Beethoven apparently counted exactly 60 beans per cup. Sixty! I count zero. I just pour.",
-      "Caffeine kicks in after about 10 minutes. So technically I've got 10 minutes to tell you more facts.",
-    ],
-  },
-  "Nakul Madhusudhan": {
-    hi: "Yo! Nakul, Health & Wellness. Official title on Slack: Court Jester. Unofficial title: also Court Jester.",
-    pool: [
-      "Bro, I asked to be put on the map and they gave me a desk. Lot of hard feelings rn. Lowkey also very grateful.",
-      "I set up health checkups for whole companies. 7 AM slots. Nobody wants the 7 AM slot. I respect the 7 AM people.",
-      "You're collecting ornaments? Lock in. Prayat sits right there. He's nice. Js ask him nicely.",
-      "Fun fact: I'm the funniest person in Health & Wellness. Madhu will tell you otherwise. Madhu is wrong.",
-      "I'm expecting to be funnier by tomorrow first half. Blocking time on my calendar for it.",
-      "Your blood pressure looks great from here. I'm not a doctor. But I sit near the doctors, so.",
-      "Drink water. Take the stairs. Book your annual health check. Okay, Health & Wellness duty done for today.",
-      "Why am I so serious? Bro, I'm literally a court jester. Ask Prayat, he approved the title. Probably.",
-    ],
-  },
-};
+const QUIPS = {};
 const COFFEE_GUY = "Noirrit Chaki";
 Object.assign(QUIPS, PERSONA);
 // two lines of their own, picked fresh; now and then one is a tip about the ornaments instead
 function quipsFor(m) {
   const Q = QUIPS[m.name]; if (!Q) return null;
-  const i = Math.floor(Math.random() * Q.pool.length), j = (i + 1 + Math.floor(Math.random() * (Q.pool.length - 1))) % Q.pool.length;
-  return [Q.pool[i], m.name !== COFFEE_GUY && Math.random() < .35 ? GOSSIP[Math.floor(Math.random() * GOSSIP.length)] : Q.pool[j]];
+  // Noirrit always has a coffee fact; everyone else, a line of theirs or a tip
+  const tip = m.name !== COFFEE_GUY && Math.random() < .5;
+  return [Q.hi, tip ? GOSSIP[Math.floor(Math.random() * GOSSIP.length)] : Q.pool[Math.floor(Math.random() * Q.pool.length)]];
 }
 function teammateLines(t, k) {
   if (QUIPS[t.name]) return [QUIPS[t.name].hi, QUIPS[t.name].pool[0]];

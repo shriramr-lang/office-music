@@ -300,7 +300,7 @@ function talkTo(m) {
   // on a first meeting, their story; after that, a quick hello and straight to questions
   const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
   // people with their own patter say something new every time
-  const qp = !qt.lines.length && !m.onb && quipsFor(m); if (qp) { lines.splice(0, lines.length, ...(m.quipped ? [] : [QUIPS[m.name].hi]), ...qp); m.quipped = true; }
+  const qp = !qt.lines.length && !m.onb && quipsFor(m); if (qp) lines.splice(0, lines.length, ...qp);
   Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, quiz: null, closeAfter: false });
   m.talking = true;
   if (!m.crowd) metLeader(m);

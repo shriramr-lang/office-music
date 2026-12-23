@@ -53,22 +53,20 @@ const ornCount = () => ORNAMENTS.filter(o => o.kind !== "star" && QS.orn.has(o.i
 
 /* ---------- What people around the floor say about who's easy to convince ---------- */
 const GOSSIP = [
-  "Want an ornament for the tree? Prayat's the easiest. He'll just give you one.",
-  "Sarthak won't hand anything over until you've had a proper chat. Ask him a couple of things first.",
-  "Arun's the same as Sarthak. Ask him a few questions before you ask for anything.",
-  "Shreyas will quiz you on SOEB before he parts with his ornament. Listen when he talks!",
-  "CP loves a pop quiz. Pay attention to what he says about switching.",
-  "Ashish tests everyone. Find out who builds the features round here.",
-  "Atul would give anything to whoever brings him a coffee. Just saying.",
-  "Avik's been after customer logos all day. Help him out and the ornament's yours.",
-  "Debankur needs a runner, and he'll owe you one. Be quick, though.",
-  "AG's chasing sign-offs for a big proposal. Help him close it.",
-  "Aditya's waiting on something from the copier. That's your way in.",
-  "Saurabh wants a copy of SOEB from the library. Easiest ornament on the floor, if you ask me.",
-  "Priya's getting a new joiner's desk ready. She could use a hand.",
-  "Abhishek has the star, but he only gives it out once the rest of the tree's done.",
-  "Have you seen the tree at reception? Every ornament's just a shadow until someone earns it.",
-  "The leaders each have an ornament for the tree. Some are a lot easier to get than others.",
+  "Btw, talk to Prayat. He's the easiest. He'll just give you his ornament.",
+  "Btw, talk to Sarthak. Have a proper chat with him first, then ask for his ornament.",
+  "Btw, talk to Arun. Ask him a few questions before you ask for anything.",
+  "Btw, talk to Shreyas. He'll quiz you on SOEB, so listen when he talks.",
+  "Btw, talk to CP. He loves a pop quiz, so pay attention to what he says about switching.",
+  "Btw, talk to Ashish. He'll test you on who builds the features round here.",
+  "Btw, talk to Atul. He'd give anything for a coffee.",
+  "Btw, talk to Avik. He needs customer logos, and he'll trade his ornament for them.",
+  "Btw, talk to Debankur. He needs a runner. Be quick!",
+  "Btw, talk to AG. He needs sign-offs to close a big proposal.",
+  "Btw, talk to Aditya. He's waiting on something from the copier.",
+  "Btw, talk to Saurabh. He wants a copy of SOEB from the library.",
+  "Btw, talk to Priya. She's getting a new joiner's desk ready and could use a hand.",
+  "Btw, talk to Abhishek last. He has the star, and it goes on once the rest of the tree's done.",
 ];
 
 /* ---------- Giving an ornament ---------- */
