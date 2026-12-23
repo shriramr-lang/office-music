@@ -164,8 +164,7 @@ function buildFigure(look, o = {}) {
   // under a santa hat or a beanie, nothing should poke out of the top
   const hatted = look.hat === "santa" || look.hat === "beanie", big = hs === "curly" || hs === "curlyLong";
   if (hs === "bald") {
-    // a close crop round the back and sides, faded into the skin
-    h(HAIRCUT(-.05, -.12, -.42), mixHex(hair, skin, .58), 0, -.6, -.15, R * 1.012, R * .55, R * 1.012);
+    // bald is bald: no stubble band (it used to wrap round onto the face)
   } else if (["straight", "wavy", "curlyLong", "pony", "sidePony"].includes(hs) || (hs === "curly" && fem)) {
     const big = hs === "curly" || hs === "curlyLong";
     h(HAIRCUT(.5, -.05, -.62), hair, 0, .1, -.1, R * (big ? 1.12 : 1.06), R * (big ? 1.13 : 1.08), R * (big ? 1.12 : 1.06));
