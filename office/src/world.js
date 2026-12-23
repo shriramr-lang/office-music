@@ -57,7 +57,7 @@ const ROOMS = [
   ["Store room", "Store room", 576, 412, 600, 451, "", 0, "solid"],
   ["Blueberry", "4P meeting room", 601, 413, 672, 459, "E", 1, "meet"],
   ["Finance bay", "10P ODC", 495, 452, 599, 504, "W", 1, "odc"],
-  ["HR bay", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
+  ["People Success bay", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
   ["Pumpkin", "18P board room", 601, 461, 672, 606, "E", 1, "meet"],
   ["Flax A", "Standing booth", 442, 460, 475, 486, "E", 0, "booth"],
   ["Flax B", "Standing booth", 442, 487, 475, 513, "E", 0, "booth"],
@@ -244,6 +244,18 @@ function doorOf(r) {
 const free = (x, y) => { const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); return gx >= 0 && gy >= 0 && gx < GW && gy < GH && !blocked[gy * GW + gx]; };
 const canStand = (x, y, r = 2.2) => free(x - r, y - r) && free(x + r, y - r) && free(x - r, y + r) && free(x + r, y + r);
 // shortest walk on the grid (A*, eight ways), then straightened where the way is clear
+// how close a grid cell is to something solid: paths keep to the middle of an aisle, not its edge
+let HUG = null;
+function hug(j) {
+  if (!HUG) { HUG = new Uint8Array(GW * GH); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const a = x + dx, b = y + dy; if (a < 0 || b < 0 || a >= GW || b >= GH || blocked[b * GW + a]) n = Math.max(n, 3 - Math.max(Math.abs(dx), Math.abs(dy))); } HUG[y * GW + x] = n; } }
+  return HUG[j] * .9;
+}
+// a cell's middle can sit too close to a wall for you to stand there: find the nearest spot in it that you can
+function cellStand(x, y) {
+  if (canStand(x, y)) return [x, y];
+  for (let r = .5; r <= 3; r += .5) for (let a = 0; a < 8; a++) { const px = x + Math.cos(a * Math.PI / 4) * r, py = y + Math.sin(a * Math.PI / 4) * r; if (canStand(px, py)) return [px, py]; }
+  return [x, y];
+}
 function findPath(sx, sy, tx, ty) {
   const s = Math.floor(sy / CELL) * GW + Math.floor(sx / CELL);
   let t = Math.floor(ty / CELL) * GW + Math.floor(tx / CELL);
@@ -263,14 +275,14 @@ function findPath(sx, sy, tx, ty) {
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
       const j = ny * GW + nx; if (blocked[j] || done[j]) continue;
       if (dx && dy && (blocked[y * GW + nx] || blocked[ny * GW + x])) continue;   // no cutting corners
-      const ng = gS[i] + (dx && dy ? 1.414 : 1);
+      const ng = gS[i] + (dx && dy ? 1.414 : 1) + hug(j);   // keep off walls and desks where there's room
       if (ng < gS[j]) { gS[j] = ng; from[j] = i; push(ng + hh(j), j); }
     }
   }
   if (!done[t]) return null;
   const cells = []; for (let i = t; i >= 0; i = from[i]) { cells.push(i); if (i === s) break; }
   cells.reverse();
-  const pts = cells.map(i => [(i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2]);
+  const pts = cells.map(i => cellStand((i % GW) * CELL + CELL / 2, Math.floor(i / GW) * CELL + CELL / 2));
   pts[pts.length - 1] = blocked[Math.floor(ty / CELL) * GW + Math.floor(tx / CELL)] ? pts[pts.length - 1] : [tx, ty];
   // string-pull: skip ahead to the furthest point in a clear straight line
   const out = [[sx, sy]];

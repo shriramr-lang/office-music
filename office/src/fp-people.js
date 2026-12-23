@@ -445,6 +445,8 @@ function quipsFor(m) {
   const Q = QUIPS[m.name]; if (!Q) return null;
   if (m.name === READER) { m.book = ((m.book ?? Math.floor(Math.random() * READINGS.length)) + 1) % READINGS.length; return [Q.hi, READINGS[m.book]]; }
   if (m.name === JESTER) { m.joke = ((m.joke ?? Math.floor(Math.random() * JOKES.length)) + 1) % JOKES.length; return [Q.hi, JOKES[m.joke]]; }
+  // a few people have something they always say first: Lincy's room names, Aashikaa's sparkle tip
+  if (Q.first && !m.toldFirst) { m.toldFirst = true; return [Q.hi, Q.first]; }
   // Noirrit always has a coffee fact; everyone else, a line of theirs or a tip
   const tip = m.name !== COFFEE_GUY && Math.random() < .5;
   return [Q.hi, tip ? GOSSIP[Math.floor(Math.random() * GOSSIP.length)] : Q.pool[Math.floor(Math.random() * Q.pool.length)]];
@@ -470,10 +472,18 @@ function buildCrowd() {
   // the team first: at the free desks nearest their lead
   const away = [];
   // Nakul goes first so he always gets a desk in his own bay
+  const usedChair = new Set();
   const first = t => t.team === "IT" ? 2 : t.name === JESTER ? 1 : 0;
   TEAMMATES.map((t, k) => [t, k]).sort((a, b) => first(b[0]) - first(a[0])).forEach(([t, k]) => {
     if (t.roam || t.name === GREETER_NAME) return;
     if (t.name === COFFEE_GUY) return;
+    // Geetanjali works from the People Success bay, with Priya
+    if (t.name === "Geetanjali Arun Kumar") {
+      const o = ROOMS.find(o => o.name === "People Success bay"), cx = (o.x0 + o.x1) / 2, cy = (o.y0 + o.y1) / 2;
+      const ch = (o.chairs || []).slice().sort((a, b) => b[0] - a[0])[0];
+      if (ch) { const [x, y, f] = ch, face = f === "x" ? (x < cx ? "E" : "W") : f === "y" ? (y < cy ? "S" : "N") : f;
+        usedChair.add(o.name + o.chairs.indexOf(ch)); const m = addCrowd(x, y, true, t.team, r, { room: o, f: face, name: t.name, named: true }); m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); return; }
+    }
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
     if (k % 6 === 5 && !first(t)) { away.push([t, k]); return; }
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
@@ -500,7 +510,7 @@ function buildCrowd() {
   const named = (t, k) => ({ name: t.name, named: true });
   const dress = (m, t, k) => { m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); return m; };
   const meetings = ROOMS.filter(o => o.kind === "meet" && o.chairs && o.chairs.length >= 2 && !o.seats.startsWith("18P"));
-  const usedChair = new Set(), stools = FURNITURE.filter(f => f.kind === "stool" && [PANTRY, NPANTRY].some(([a, b, c, d]) => f.x0 > a - 2 && f.x1 < c + 2 && f.y0 > b - 2 && f.y1 < d + 2));
+  const stools = FURNITURE.filter(f => f.kind === "stool" && [PANTRY, NPANTRY].some(([a, b, c, d]) => f.x0 > a - 2 && f.x1 < c + 2 && f.y0 > b - 2 && f.y1 < d + 2));
   // leave the stools right by the coffee machine free, so you can get to it
   { const cm = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
     if (cm) for (let i = stools.length - 1; i >= 0; i--) { const f = stools[i]; if (Math.hypot((f.x0 + f.x1) / 2 - cm.x0 - 16.5, (f.y0 + f.y1) / 2 - cm.y1) < 34) stools.splice(i, 1); } }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plum Office</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23ee6f6a%22/%3E%3Cpath%20d%3D%22M21%2052V17%22%20stroke%3D%22%23fff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2229%22%20r%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%228%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="A first-person 3D walk through a festive company office. You explore the floor, talk to team leaders and teammates, find hidden Easter eggs and collect ornaments to fill a bare Christmas tree. Looks like a cosy illustrated office game with a mini map, glowing route and quests.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Walk round Plum's office, meet the team and find the Easter eggs. Holiday edition.">
@@ -95,7 +96,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .zoomer { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 5; }
 .menu .eggs { display: grid; gap: 6px; }
 .menu .eggs h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
-.menu .eggs ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: #6b6b6e; }
+.menu .eggs ol { margin: 0; padding-left: 28px; display: grid; gap: 4px; font-size: 14px; color: #6b6b6e; }
 .menu .eggs li.got { color: #2b2b2d; }
 .intro .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 15px; }
 .intro .keys kbd { font: 400 12px/1 var(--font-label); padding: 4px 7px; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #3a3a3c; background: #fff; color: #2b2b2d; white-space: nowrap; justify-self: start; }
@@ -161,6 +162,28 @@ body.mlook .crosshair { display: block; }
 .treepop .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .treepop .btn.ghost { background: #fff; text-decoration: none; color: #2b2b2d; }
 .dlg .choices > .quest::after { content: "★"; color: #e2a23b; margin-left: 4px; }
+/* the menu: a header, four tabs, one tab's list at a time, and the buttons along the bottom */
+.menu { display: flex !important; flex-direction: column; gap: 14px; padding-top: 22px !important; }
+.menu[hidden] { display: none !important; }
+.menu .top { margin-right: 44px; }
+.menu .menu-logo { height: 24px; margin-bottom: 0; }
+.menu .wordmark { display: flex; align-items: flex-end; gap: 10px; font-size: 34px; }
+.mtabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #3a3a3c; flex: none; }
+.mtabs button { padding: 10px 4px; border: 0; border-left: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1 var(--font-label); cursor: pointer; white-space: nowrap; }
+.mtabs button:first-child { border-left: 0; }
+.mtabs button[aria-selected="true"] { background: #2b2b2d; color: #fff; }
+.mtabs button span { opacity: .7; }
+.mpanes { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.mpane { display: grid; gap: 16px; align-content: start; }
+.mpane[hidden] { display: none; }
+.mnote { margin: 0; color: #6b6b6e; font-size: 14px; }
+.menu .foot { flex: none; display: grid; gap: 10px; border-top: 1px dashed #c9c4bc; padding-top: 14px; }
+.menu .foot .transport { gap: 8px; }
+.mlinks { margin: 0; font-size: 13px; color: #6b6b6e; }
+.mlinks a { color: #2b2b2d; }
+.mlinks .mreset { float: right; border: 0; background: none; padding: 0; color: #6b6b6e; text-decoration: underline; cursor: pointer; font-size: 13px; }
+.menu .qlog[hidden] { display: none; }
+.menu .qlog li.more { color: #6b6b6e; border-top: 1px dashed #c9c4bc; padding-top: 10px; margin-top: 4px; }
 .menu .qlog { display: grid; gap: 8px; }
 .menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
 .menu .qlog ol, .menu .qlog ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
@@ -235,25 +258,38 @@ body.mlook .crosshair { display: block; }
   <header class="top">
     <div class="brand">
       <h1 class="wordmark" aria-label="Plum Office"><img class="menu-logo logo-src" alt=""><em>Office</em></h1>
-      <p class="lede">[Placeholder] A short line about Plum and this office goes here.</p>
-    </div>
-    <section class="qlog" id="questLog" aria-label="Quests"><h3>Quests</h3><ol id="questList"></ol></section>
-    <section class="qlog" id="bagSec" aria-label="Your bag"><h3>Your bag</h3><ul class="bagl" id="bagList"></ul></section>
-    <nav class="travel" aria-label="Meet the leaders"><h3>Meet the leaders</h3><div class="tlist" id="leadList"></div></nav>
-    <nav class="travel" aria-label="Go to a place"><h3>Go to</h3><div class="tlist" id="travel"></div></nav>
-    <div class="links"><h3>Visit plumhq.com</h3><div>
-      <a class="btn play cta-link" href="https://www.plumhq.com/book-a-demo" target="_blank" rel="noopener">Book a demo</a>
-      <a class="btn cta-link" href="https://www.plumhq.com/careers" target="_blank" rel="noopener">Careers</a>
-      <a class="btn cta-link" href="https://www.plumhq.com/about" target="_blank" rel="noopener">About Plum</a>
-    </div></div>
-    <div class="eggs"><h3>Easter eggs</h3><ol id="eggList"></ol></div>
-    <div class="transport">
-      <button class="btn" id="helpBtn" type="button">How to play</button>
-      <button class="btn" id="resetBtn" type="button">Start over</button>
     </div>
   </header>
+  <div class="mtabs" role="tablist" aria-label="Menu">
+    <button type="button" role="tab" data-tab="quests" aria-selected="true">Quests</button>
+    <button type="button" role="tab" data-tab="leaders" aria-selected="false">Leaders</button>
+    <button type="button" role="tab" data-tab="places" aria-selected="false">Go to</button>
+    <button type="button" role="tab" data-tab="eggs" aria-selected="false">Eggs <span id="eggTab">0/10</span></button>
+  </div>
+  <div class="mpanes">
+    <section class="mpane" data-pane="quests" role="tabpanel">
+      <section class="qlog" id="questLog" aria-label="Quests"><ol id="questList"></ol></section>
+      <section class="qlog" id="bagSec" aria-label="Your bag"><h3>Your bag</h3><ul class="bagl" id="bagList"></ul></section>
+    </section>
+    <section class="mpane" data-pane="leaders" role="tabpanel" hidden>
+      <p class="mnote">Pick a leader to walk over to them.</p>
+      <nav class="travel" aria-label="Meet the leaders"><div class="tlist" id="leadList"></div></nav>
+    </section>
+    <section class="mpane" data-pane="places" role="tabpanel" hidden>
+      <p class="mnote">Jump straight to a part of the office.</p>
+      <nav class="travel" aria-label="Go to a place"><div class="tlist" id="travel"></div></nav>
+    </section>
+    <section class="mpane" data-pane="eggs" role="tabpanel" hidden>
+      <p class="mnote">Look for things that sparkle. Desks are a good start.</p>
+      <div class="eggs"><ol id="eggList"></ol></div>
+    </section>
+  </div>
   <footer class="foot">
-    <span class="keys"><kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>←</kbd> <kbd>→</kbd> turn · drag to look · <kbd>Space</kbd> talk or look · <kbd>Esc</kbd> close</span>
+    <div class="transport">
+      <button class="btn play" id="resumeBtn" type="button">Back to the office</button>
+      <button class="btn" id="helpBtn" type="button">How to play</button>
+    </div>
+    <p class="mlinks">On plumhq.com: <a class="cta-link" href="https://www.plumhq.com/book-a-demo" target="_blank" rel="noopener">Book a demo</a> · <a class="cta-link" href="https://www.plumhq.com/careers" target="_blank" rel="noopener">Careers</a> · <a class="cta-link" href="https://www.plumhq.com/about" target="_blank" rel="noopener">About Plum</a><button class="mreset" id="resetBtn" type="button">Start over</button></p>
   </footer>
 </aside>
 <div class="fade" id="fade" hidden></div>

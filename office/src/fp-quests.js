@@ -216,16 +216,17 @@ function syncQuests() {
   }
   $("bagCount").textContent = QS.bag.length;
   $("bagList").innerHTML = QS.bag.length ? QS.bag.map(i => `<li><span aria-hidden="true">${ITEM_ICON[i] || "•"}</span>${i}</li>`).join("") : `<li class="none">Nothing yet. Leaders sometimes hand you things.</li>`;
-  $("questList").innerHTML = QUESTS.map(q => {
-    const st = QS.q[q.id];
-    if (st && st.done) return `<li class="done"><b>${q.title}</b><span>Done</span></li>`;
-    if (st) return `<li class="on"><button type="button" data-q="${q.id}"><b>${q.title}</b><span>${taskText(q)}</span></button></li>`;
-    return `<li class="open"><b>${q.title}</b><span>Ask ${q.giver === "Akshay" ? "AG" : q.giver} if they need a hand</span></li>`;
-  }).join("");
+  // what you're on, then what's done; the errands you haven't been given yet fold into one line
+  const open = QUESTS.filter(q => !QS.q[q.id]).map(q => q.giver === "Akshay" ? "AG" : q.giver);
+  const names = open.length > 1 ? open.slice(0, -1).join(", ") + " or " + open[open.length - 1] : open[0];
+  $("questList").innerHTML = QUESTS.filter(q => QS.q[q.id] && !QS.q[q.id].done).map(q => `<li class="on"><button type="button" data-q="${q.id}"><b>${q.title}</b><span>${taskText(q)}</span></button></li>`).join("")
+    + QUESTS.filter(q => QS.q[q.id] && QS.q[q.id].done).map(q => `<li class="done"><b>${q.title}</b><span>Done</span></li>`).join("")
+    + (open.length ? `<li class="more"><b>${open.length} more errand${open.length > 1 ? "s" : ""} to find</b><span>Ask ${names} if they need a hand.</span></li>` : "");
+  $("bagSec").hidden = !QS.bag.length;
 }
 $("questList").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (!b) return; QS.track = b.dataset.q; saveQS(); syncQuests(); setMenu(false); });
-$("quest").addEventListener("click", e => { e.stopPropagation(); setMenu(true); const sec = $("questLog"); if (sec) sec.scrollIntoView({ block: "start" }); });
-$("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true); const sec = $("bagSec"); if (sec) sec.scrollIntoView({ block: "start" }); });
+$("quest").addEventListener("click", e => { e.stopPropagation(); setMenu(true, "quests"); });
+$("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true, "quests"); });
 // where the tracked quest wants you to go next
 function questGoal() {
   const q = trackedQuest(); if (!q) return null;

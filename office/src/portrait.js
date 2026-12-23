@@ -254,5 +254,13 @@ function drawPortraitFace(c, m) {
     c.save(); c.clip(); c.globalAlpha = .18; c.fillStyle = "#7a1f22"; c.beginPath(); c.ellipse(64, 14, 10, 4, .5, 0, 7); c.fill(); c.restore(); c.globalAlpha = 1;
     c.beginPath(); c.roundRect(L - 1.5, by - 3.5, R2 - L + 3, 8, 4); fill("#fbf8f2"); ink(1.1);
     E(84.5, 31, 4.6, 4.6, "#fbf8f2"); c.beginPath(); c.ellipse(84.5, 31, 4.6, 4.6, 0, 0, 7); ink(1.1);
+  } else if (m.look.hat === "beanie") {
+    // a knitted beanie pulled down over the crown: a dome, a ribbed cuff and a bobble, in the same colour as in the office
+    const big = /curly/i.test(m.look.hairStyle || ""), sp = big ? 1.2 : 1.06, L = X(50 - 22 * sp), R2 = X(50 + 22 * sp), by = big ? 27 : 28.5, col = m.look.beanie || "#5b6ee1";
+    c.beginPath(); c.moveTo(L, by); c.bezierCurveTo(L, 6, R2, 6, R2, by); c.closePath(); fill(col); ink(1.1);
+    c.save(); c.clip(); c.globalAlpha = .16; for (let x = L + 4; x < R2; x += 4.5) strokeLine(c, [[x, by], [50 + (x - 50) * .55, 9]], .8, "#000000"); c.restore(); c.globalAlpha = 1;
+    c.beginPath(); c.roundRect(L - 1.5, by - 4, R2 - L + 3, 8.5, 3); fill(pShade(col, .86)); ink(1.1);
+    c.globalAlpha = .25; for (let x = L + 1.5; x < R2 - 1; x += 2.6) strokeLine(c, [[x, by - 3], [x, by + 3.5]], .6, "#000000"); c.globalAlpha = 1;
+    E(50, 6.5, 4.8, 4.4, "#fbf8f2"); c.beginPath(); c.ellipse(50, 6.5, 4.8, 4.4, 0, 0, 7); ink(1.1);
   } else if (m.look.hat) { const big = /curly/i.test(m.look.hairStyle || ""), k = big ? 3.2 : 2.6; c.save(); c.translate(50, big ? 31 + 5 * k : 44); c.scale(k, k); c.translate(-17, -15); festiveHat(c, m.look.hat, { hx: 17, hy: 15, r: 9, d: 1, front: true }); c.restore(); }
 }

@@ -27,7 +27,7 @@ const lines = p => p.greeter ? [
   `Hi, I'm ${p.name}. Happy holidays!`,
   leaderOf(p.team) ? `Have you met ${leaderOf(p.team).name.split(" ")[0]}? ${leaderOf(p.team).he ? "He" : "She"} leads ${p.team} and sits just over there.` : "Have you met our leaders yet? You'll find them in the menu under Go to.",
 ];
-// the leaders sit with their teams; the CEO and People Success are in their cabins
+// the leaders sit with their teams; Abhishek at the window desk by deep work, Priya in the People Success bay
 // leaders' faces, from the photos they shared: skin, hair, beard, glasses and what they wear
 const LEADER_LOOK = {
   Shreyas: { skin: "#c98f5e", hair: "#1f1b19", hairStyle: "bald", beard: "full", brows: true, top: "#232326",
@@ -150,6 +150,7 @@ function foundEgg(e) {
 }
 function syncEggs() {
   $("eggCount").textContent = `${FOUND.size}/${EGGS.length}`;
+  if ($("eggTab")) $("eggTab").textContent = `${FOUND.size}/${EGGS.length}`;
   $("eggList").innerHTML = EGGS.map(e => `<li class="${FOUND.has(e.id) ? "got" : ""}">${FOUND.has(e.id) ? e.name : "Not found yet"}</li>`).join("");
 }
 

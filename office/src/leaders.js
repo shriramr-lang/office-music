@@ -4,7 +4,7 @@
    None of this is a quote yet: each leader should read theirs before it goes live.
    say: what they tell you when you walk up. ask: [question, answer or [answer lines]]. */
 const LEADERS = [
-  { name: "Abhishek Poddar", cta: ["About Plum", "https://www.plumhq.com/about"], title: "Co-founder and CEO", room: "Cashew", he: true,
+  { name: "Abhishek Poddar", cta: ["About Plum", "https://www.plumhq.com/about"], title: "Co-founder and CEO", zone: "Founders' Office", pod: [968, 296], he: true,
     say: [
       "Hi, come in. I'm Abhishek. Saurabh and I started Plum.",
       "Before we built anything, we spent 2019 talking to HR heads. About a hundred of them.",
@@ -217,7 +217,7 @@ const LEADERS = [
       ["What's SOEB?", "The Standard of Employee Benefits. It asks a simple question: what should good employee benefits in India actually look like? Go find the copy in the library."],
       ["What's Humanise?", ["Humanising Workplaces. We bring HR leaders into a room to talk about the human side of work.", "We run it end to end. There's a picture from Humanise hanging at reception."]],
     ] },
-  { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "Fig", he: false,
+  { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "People Success bay", he: false,
     say: [
       "Hi, welcome. I'm Priya. I lead People Success, which is what we call HR here.",
       "If I had to describe the culture here in one word, it'd be care.",

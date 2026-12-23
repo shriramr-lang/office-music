@@ -19,7 +19,7 @@ function teamSpot(name) {
 const PLACES = [
   ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["Pumpkin, the board room", BOARDROOM.x0 + 40, BOARDROOM.y0 + 7],
   ...[...new Set(ZONES.filter(z => !z.small).map(z => z.name))].map(teamSpot),
-  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["Fig, the HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.seats === "HR cabin"))],
+  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["People Success bay", ...(r => [r.x0 - 14, (r.y0 + r.y1) / 2])(ROOMS.find(r => r.name === "People Success bay"))],
 ];
 
 /* ---------- Everyone into the 3D office ---------- */
@@ -38,7 +38,10 @@ EGGS.forEach(e => {
   e.hit = new T3.Mesh(new T3.BoxGeometry(axis === "x" ? w : 3, h, axis === "x" ? 3 : w), HIT_MAT);
   e.hit.position.copy(V(x, y, z)); e.hit.userData.egg = e; scene3.add(e.hit);
   e.glint = new T3.Sprite(new T3.SpriteMaterial({ map: STAR_TEX, transparent: true, depthWrite: false }));
-  e.glint.position.copy(V(x, y, z + h / 2)); scene3.add(e.glint);
+  e.glint.position.copy(V(x, y, z + h / 2 + 2)); scene3.add(e.glint); e.h = h;
+  // and little sparkles dancing round it, so an unfound egg catches your eye from across the room
+  e.sparks = [0, 1, 2, 3].map(i => { const s = new T3.Sprite(new T3.SpriteMaterial({ map: STAR_TEX, transparent: true, depthWrite: false })); s.userData.i = i; scene3.add(s); return s; });
+  e.size = Math.max(4, Math.min(w, 14) / 2);
 });
 
 /* ---------- You ---------- */
@@ -49,7 +52,7 @@ let pending = null;
 function walkTo(x, y, then) {
   const p = findPath(ME.x, ME.y, x, y);
   running = Math.hypot(x - ME.x, y - ME.y) > 140;
-  ME.path = p && p.length ? p : null; pending = then || null;
+  ME.path = p && p.length ? p : null; pending = then || null; ME.slow = 0; ME.tries = 0;
   if (!ME.path && then && Math.hypot(ME.x - x, ME.y - y) < 24) { pending = null; then(); }
   if (!ME.path && !then) bump();
 }
@@ -79,7 +82,8 @@ function step(dt) {
   if (f || s) { ME.path = null; pending = null; vx = fx * f - fy * s; vy = fy * f + fx * s; }
   else if (ME.path) {
     const [tx, ty] = ME.path[0], dx = tx - ME.x, dy = ty - ME.y, dd = Math.hypot(dx, dy);
-    if (dd < 1.5) { ME.path.shift(); if (!ME.path.length) arrive(); return; }
+    // a turn on the way only needs passing close by; the end of the walk needs reaching
+    if (dd < 1.5 || (ME.path.length > 1 && dd < 5)) { ME.path.shift(); if (!ME.path.length) arrive(); return; }
     vx = dx / dd; vy = dy / dd;
     // look the way you're walking
     P1.yaw += wrapA(Math.atan2(vy, vx) - P1.yaw) * Math.min(1, dt * 5);
@@ -90,14 +94,17 @@ function step(dt) {
   const sp = SPEED * (run ? RUN : 1) * dt * Math.min(1, len);
   ME.running = !!run;
   vx /= len; vy /= len;
-  const nx = ME.x + vx * sp, ny = ME.y + vy * sp;
+  // on a walk you were sent on, never step past the next turn (that's how you'd clip a corner)
+  const go = ME.path ? Math.min(sp, Math.hypot(ME.path[0][0] - ME.x, ME.path[0][1] - ME.y)) : sp;
+  const nx = ME.x + vx * go, ny = ME.y + vy * go, x0 = ME.x, y0 = ME.y;
   const ok = (x, y) => canStand(x, y) && !bumpsPerson(x, y);
   if (ok(nx, ny)) { ME.x = nx; ME.y = ny; }
-  else if (ok(nx, ME.y)) ME.x = nx;
-  else if (ok(ME.x, ny)) ME.y = ny;
-  // brushing a corner or a column: ease round it instead of stopping dead
-  else if (!ME.path && [.5, -.5, 1, -1].some(da => { const c = Math.cos(da), sn = Math.sin(da), ax = ME.x + (vx * c - vy * sn) * sp * .8, ay = ME.y + (vx * sn + vy * c) * sp * .8; if (!ok(ax, ay)) return false; ME.x = ax; ME.y = ay; return true; })) {}
-  else if (ME.path) { ME.path.shift(); if (!ME.path.length) { arrive(); return; } }
+  else if (Math.abs(nx - ME.x) > 1e-3 && ok(nx, ME.y)) ME.x = nx;
+  else if (Math.abs(ny - ME.y) > 1e-3 && ok(ME.x, ny)) ME.y = ny;
+  // brushing a corner, a column or a person: ease round it instead of stopping dead
+  else if ([.5, -.5, 1, -1, 1.5, -1.5].some(da => { const c = Math.cos(da), sn = Math.sin(da), ax = ME.x + (vx * c - vy * sn) * go * .8, ay = ME.y + (vx * sn + vy * c) * go * .8; if (!ok(ax, ay)) return false; ME.x = ax; ME.y = ay; return true; })) {}
+  // headway is getting closer to the next turn, not just moving: sidestepping on the spot doesn't count
+  if (ME.path) unstick(Math.hypot(ME.path[0][0] - x0, ME.path[0][1] - y0) - Math.hypot(ME.path[0][0] - ME.x, ME.path[0][1] - ME.y), dt);
   ME.moving = true;
 }
 // people take up room: you can't walk into them (moving away is always fine)
@@ -106,6 +113,35 @@ function bumpsPerson(x, y) {
   return false;
 }
 const clearOfPeople = (x, y, r = 16) => PEOPLE3.every(p => Math.hypot(p.m.x - x, p.m.y - y) >= r);
+// a walk that stops making headway (a person in the way, a tight corner) finds a fresh way from where you are,
+// and if that doesn't help either, takes the last bit straight
+// a way to the goal that also steps round the people close by, as if they were furniture for a moment
+function pathAround(goal) {
+  hug(0);
+  const shut = [];
+  for (const q of PEOPLE3) { const m = q.m; if (Math.hypot(m.x - ME.x, m.y - ME.y) > 60 || Math.hypot(m.x - goal[0], m.y - goal[1]) < 8) continue;
+    for (let gy = Math.floor((m.y - 6) / CELL); gy <= Math.floor((m.y + 6) / CELL); gy++) for (let gx = Math.floor((m.x - 6) / CELL); gx <= Math.floor((m.x + 6) / CELL); gx++) {
+      const i = gy * GW + gx; if (gx < 0 || gy < 0 || gx >= GW || gy >= GH || blocked[i]) continue; blocked[i] = 1; shut.push(i); } }
+  // never wall yourself in
+  const me = Math.floor(ME.y / CELL) * GW + Math.floor(ME.x / CELL);
+  let p; try { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const i = me + dy * GW + dx, k = shut.indexOf(i); if (k >= 0) { blocked[i] = 0; shut.splice(k, 1); } }
+    p = findPath(ME.x, ME.y, goal[0], goal[1]); } finally { shut.forEach(i => { blocked[i] = 0; }); }
+  return p && p.length ? p : findPath(ME.x, ME.y, goal[0], goal[1]);
+}
+const sp0 = 50;
+function unstick(moved, dt) {
+  const goal = ME.path[ME.path.length - 1];
+  if (moved > sp0 * dt * .25) { ME.slow = 0; return; }
+  ME.slow = (ME.slow || 0) + dt;
+  if (ME.slow < .35) return;
+  // stuck again in a new spot counts as a fresh try
+  if (ME.stuckAt && Math.hypot(ME.x - ME.stuckAt[0], ME.y - ME.stuckAt[1]) > 20) ME.tries = 0;
+  ME.slow = 0; ME.tries = (ME.tries || 0) + 1; ME.stuckAt = [ME.x, ME.y];
+  if (Math.hypot(goal[0] - ME.x, goal[1] - ME.y) < 14 || ME.tries > 6) { ME.tries = 0; arrive(); return; }
+  const p = pathAround(goal);
+  if (p && p.length) { ME.path = p; if (ME.tries > 2 && p.length > 1) p.shift(); }
+  else { ME.tries = 0; arrive(); }
+}
 function arrive() { ME.path = null; ME.moving = false; if (pending) { const f = pending; pending = null; f(); } }
 let bobT = 0;
 function placeCamera(dt) {
@@ -131,7 +167,10 @@ addEventListener("keydown", e => {
     } else if (k === " " || k === "Enter" || k === "e") dlgNext();
     return;
   }
-  if (k === "Escape") { if (closePopups()) return; if (!$("menu").hidden) setMenu(false); return; }
+  // Esc shuts whatever's open; with nothing open, it opens (or closes) the menu
+  if (k === "Escape") { if (closePopups()) return; if ($("intro").hidden) setMenu($("menu").hidden); return; }
+  // Space or Enter presses an Easter egg's Next button
+  if (k === " " || k === "Enter") { const nb = [...document.querySelectorAll('[role=dialog] button.sn, [role=dialog] button.next')].find(b => b.offsetParent); if (nb) { e.preventDefault(); nb.click(); return; } }
   if (popupOpen() || !$("intro").hidden || !$("menu").hidden) return;
   if (["w", "a", "s", "d", "q", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Shift"].includes(k)) { e.preventDefault(); keys.add(k); }
   else if (k === " " || k === "Enter" || k === "e") { e.preventDefault(); const n = nearest(); if (n) n.use(); }
@@ -155,7 +194,13 @@ function wantLock() {
   try { const r = view3.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) { return false; }
   return true;
 }
-document.addEventListener("pointerlockchange", () => { document.body.classList.toggle("mlook", locked()); $("lookHint").hidden = locked() || !lockHint(); });
+// with the mouse locked, the browser keeps the first Esc for itself and just frees the mouse: treat that as Esc too
+let selfRelease = false;
+document.addEventListener("pointerlockchange", () => {
+  document.body.classList.toggle("mlook", locked()); $("lookHint").hidden = locked() || !lockHint();
+  if (!locked() && !selfRelease && !dlg.open && !popupOpen() && $("intro").hidden && $("menu").hidden && document.hasFocus()) setMenu(true);
+  selfRelease = false;
+});
 const lockHint = () => !noLock && !matchMedia("(pointer: coarse)").matches && !!view3.requestPointerLock;
 document.addEventListener("mousemove", e => {
   if (!locked()) return;
@@ -163,7 +208,7 @@ document.addEventListener("mousemove", e => {
   P1.yaw += e.movementX * k; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - e.movementY * k)); P1.turnTo = P1.pitchTo = null;
 });
 // conversations and popups need the cursor back
-function releaseLook() { if (locked()) document.exitPointerLock(); }
+function releaseLook() { if (locked()) { selfRelease = true; document.exitPointerLock(); } }
 view3.addEventListener("pointerdown", e => {
   if (e.pointerType === "mouse" && e.button === 0) {
     if (locked()) { tapAt(innerWidth / 2, innerHeight / 2); return; }
@@ -419,9 +464,18 @@ function updateBursts(dt) {
   }
 }
 function updateGlints(now) {
+  const t = now / 1000;
   for (const e of EGGS) {
-    const on = !FOUND.has(e.id), ph = ((now / 1000 + e.pos[0] * .013) % 3.2) / 3.2, a = on && ph < .22 ? Math.sin(ph / .22 * Math.PI) : 0;
-    e.glint.visible = a > .01; e.glint.material.opacity = a; e.glint.scale.setScalar(2 + a * 4);
+    const on = !FOUND.has(e.id), [x, y, z] = e.pos, ph = t * 1.6 + x * .013;
+    // a soft glow that's always there, with a brighter twinkle now and then
+    const a = on ? .55 + .45 * Math.max(0, Math.sin(ph * 2.1)) : 0;
+    e.glint.visible = on; e.glint.material.opacity = a; e.glint.scale.setScalar(5 + a * 6);
+    e.sparks.forEach(s => {
+      const i = s.userData.i, an = ph * .9 + i * Math.PI / 2, tw = Math.max(0, Math.sin(ph * 3 + i * 1.7));
+      s.visible = on && tw > .05; if (!s.visible) return;
+      s.position.copy(V(x + Math.cos(an) * e.size, y + Math.sin(an) * e.size, z + e.h / 2 + 5 + Math.sin(ph * 2 + i) * 4));
+      s.material.opacity = tw; s.scale.setScalar(2 + tw * 3.5);
+    });
   }
 }
 
@@ -523,7 +577,15 @@ new MutationObserver(list => { if (document.querySelector(".poplayer > [role=dia
 document.addEventListener("click", e => { if (e.target !== view3 && !e.target.closest("[role=dialog]") && !e.target.closest(".hud, .menu, .dlg, .mini")) closePopups(); });
 
 /* ---------- Menu and the welcome ---------- */
-function setMenu(open) { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); if (open) keys.clear(); }
+function setMenu(open, tab) { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); if (open) { keys.clear(); if (tab) menuTab(tab); } }
+// the menu's tabs: one list at a time
+function menuTab(t) {
+  document.querySelectorAll(".mtabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  document.querySelectorAll(".mpane").forEach(p => { p.hidden = p.dataset.pane !== t; });
+  $("menu").querySelector(".mpanes").scrollTop = 0;
+}
+document.querySelector(".mtabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) menuTab(b.dataset.tab); });
+$("resumeBtn").onclick = () => setMenu(false);
 $("menuBtn").onclick = e => { e.stopPropagation(); setMenu($("menu").hidden); };
 $("menuClose").onclick = () => setMenu(false);
 $("helpBtn").onclick = () => { setMenu(false); $("intro").hidden = false; };
