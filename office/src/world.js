@@ -51,7 +51,7 @@ const ROOMS = [
   ["Store room", "Store room", 576, 412, 600, 451, "", 0, "solid"],
   ["Blueberry", "4P meeting room", 601, 413, 672, 459, "E", 1, "meet"],
   ["Finance bay", "10P ODC", 495, 452, 599, 504, "W", 1, "odc"],
-  ["11P ODC 01", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
+  ["HR bay", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
   ["Pumpkin", "18P board room", 601, 461, 672, 606, "E", 1, "meet"],
   ["Flax A", "Standing booth", 442, 460, 475, 486, "E", 0, "booth"],
   ["Flax B", "Standing booth", 442, 487, 475, 513, "E", 0, "booth"],
