@@ -526,15 +526,37 @@ function buildCrowd() {
   }
 }
 // a walker picks somewhere to go, walks there, waits a moment and goes again
+// would this step bring a walker too close to you, or to someone standing, than they are already?
+const SPACE_YOU = 18, SPACE_THEM = 11;
+function crowding(m, x, y) {
+  const dMe = Math.hypot(x - ME.x, y - ME.y);
+  if (dMe < SPACE_YOU && dMe < Math.hypot(m.x - ME.x, m.y - ME.y)) return true;
+  for (const o of CROWD) { if (o === m || o.seated) continue; const d = Math.hypot(x - o.x, y - o.y); if (d < SPACE_THEM && d < Math.hypot(m.x - o.x, m.y - o.y)) return true; }
+  for (const o of NPCS) { if (o.seated) continue; const d = Math.hypot(x - o.x, y - o.y); if (d < SPACE_THEM && d < Math.hypot(m.x - o.x, m.y - o.y)) return true; }
+  return false;
+}
 function moveWalkers(dt) {
   for (const m of CROWD) {
     if (!m.walker) continue;
     if (m.talking) { m.moving = false; continue; }
+    // you're right on top of them: they take a step back
+    { const ax = m.x - ME.x, ay = m.y - ME.y, ad = Math.hypot(ax, ay);
+      if (ad < 13 && ad > .01 && !m.greeter) { const bx = m.x + ax / ad * 14 * dt, by = m.y + ay / ad * 14 * dt; if (canStand(bx, by)) { m.x = bx; m.y = by; m.heading = Math.atan2(-ax, -ay); m.moving = false; continue; } } }
     if (m.path && m.path.length) {
       const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, dd = Math.hypot(dx, dy), s = 22 * dt;
       if (dd > .01) m.heading = Math.atan2(dx, dy);
       if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; if (m.onArrive) { const f = m.onArrive; m.onArrive = null; f(); } } }
-      else { m.x += dx / dd * s; m.y += dy / dd * s; m.moving = true; }
+      else {
+        // personal space: don't walk into you or into anyone standing; step round them, or wait and go another way
+        const ux = dx / dd, uy = dy / dd;
+        let step = [m.x + ux * s, m.y + uy * s];
+        if (crowding(m, ...step)) {
+          step = null;
+          for (const side of [1, -1]) { const sx = m.x + (ux * .5 - uy * side) * s, sy = m.y + (uy * .5 + ux * side) * s; if (canStand(sx, sy) && !crowding(m, sx, sy)) { step = [sx, sy]; break; } }
+        }
+        if (step) { m.x = step[0]; m.y = step[1]; m.moving = true; m.blocked = 0; }
+        else { m.moving = false; m.blocked = (m.blocked || 0) + dt; if (m.blocked > 1.5) { m.blocked = 0; m.path = null; m.onArrive = null; m.wait = .3; } }
+      }
       continue;
     }
     m.moving = false;

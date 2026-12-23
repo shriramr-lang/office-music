@@ -545,7 +545,7 @@ syncEggs(); syncQuests();
 $("prompt").addEventListener("click", e => { e.stopPropagation(); const n = nearest(); if (n && !dlg.open) n.use(); });
 
 /* ---------- Each frame ---------- */
-function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 84 : 76; camera.updateProjectionMatrix(); }
+function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 90 : 82; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize3); resize3();
 let lastT = performance.now(), roomNow = null;
 function frame(now) {

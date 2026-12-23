@@ -99,14 +99,14 @@ function buildDecor3() {
     garland(q, d);
   }
   // baubles hanging from the ceiling over the open floor
-  for (let y = 46; y < WY; y += 82) for (let x = 46 + (Math.floor(y / 82) % 2) * 41; x < WX; x += 82) {
+  for (let y = 60; y < WY; y += 124) for (let x = 60 + (Math.floor(y / 124) % 2) * 62; x < WX; x += 124) {
     if (!onFloor(x, y) || ROOMS.some(q => x > q.x0 - 6 && x < q.x1 + 6 && y > q.y0 - 6 && y < q.y1 + 6)) continue;
     if (ZONES.some(z => z.labelAt && Math.hypot(z.labelAt[0] - x, z.labelAt[1] - y) < 26)) continue;
-    const z = CEIL - 9 - r() * 9, col = ["#d63a3a", "#e2a23b", "#5b6ee1", "#ffffff", "#2f7f57", "#f6a6c9"][Math.floor(r() * 6)];
+    const z = CEIL - 5 - r() * 4, col = ["#d63a3a", "#e2a23b", "#5b6ee1", "#ffffff", "#2f7f57", "#f6a6c9"][Math.floor(r() * 6)];
     line(LIT, [x, y, CEIL], [x, y, z + 2.4]);
     cyl3(x, y, z + 2, z + 2.9, .7, "#e2a23b", { n: 6 });
     pourAt(SPH(10, 8), col, x, y, z, 2.6);
-    if (r() < .5) { const x2 = x + 8, z2 = z + 4; line(LIT, [x2, y, CEIL], [x2, y, z2 + 1.6]); pourAt(SPH(8, 6), ["#ffd95c", "#ee6f6a", "#7cc7f2"][Math.floor(r() * 3)], x2, y, z2, 1.7); }
+    if (r() < .25) { const x2 = x + 8, z2 = z + 4; line(LIT, [x2, y, CEIL], [x2, y, z2 + 1.6]); pourAt(SPH(8, 6), ["#ffd95c", "#ee6f6a", "#7cc7f2"][Math.floor(r() * 3)], x2, y, z2, 1.7); }
   }
 }
 // an oval rug in rings
