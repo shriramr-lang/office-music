@@ -1,88 +1,119 @@
-/* ---------- The world: Plum's office, from the February 2026 layout ----------
-   Everything is placed in the layout's own page coordinates and scaled by PS. The office is the north
-   wing (pantry, cabins, Rollover and Fresh BDR desks) above the main floor (reception, the meeting-room
-   block, the board room, the pantry and each team's area). Desks are suggested, not counted: a few
-   pods per team, enough to read as that team's area. x runs right along the plan, y down it, z up. */
-const PS = 1.2, PX0 = 387, PY0 = 35;
+/* ---------- The world: Plum's office, from the April 2026 layout ----------
+   Everything is placed in the layout's own page coordinates and scaled by PS. The north wing (CS, Sales,
+   the cabins) sits above the main floor, behind a wall along y = 302 with one opening into Collab / deep
+   work. Desks are long straight runs as on the plan; only a few chairs are drawn on each. x runs right
+   along the plan, y down it, z up. */
+const PS = 1.2, PX0 = 393, PY0 = 75;
 const pw = (x, y) => [(x - PX0) * PS, (y - PY0) * PS];
 const prect = (x0, y0, x1, y1) => { const [a, b] = pw(x0, y0), [c, d] = pw(x1, y1); return [a, b, c, d]; };
-const WX = 724, WY = 987;
+const WX = 716, WY = 933;
 
-// the floor: one outline, the north wing on top of the main floor, the core (lifts, stairs, AHU) cut out
-const FLOOR = [[490, 35], [990, 35], [990, 640], [965, 640], [965, 857], [797, 857], [797, 717], [490, 717], [490, 857], [387, 857], [387, 550], [437, 550], [437, 440], [450, 440], [450, 415], [387, 415], [387, 300], [490, 300]].map(p => pw(...p));
+const FLOOR = [[558, 75], [989, 75], [989, 622], [971, 622], [971, 852], [805, 852], [805, 793], [840, 793], [840, 697], [494, 697], [494, 849], [393, 849], [393, 546], [442, 546], [442, 432], [454, 432], [454, 411], [393, 411], [393, 294], [488, 294], [488, 302], [558, 302]].map(p => pw(...p));
 const FLOORS = [FLOOR];
-const RECEPTION = prect(387, 302, 450, 395), PANTRY = prect(690, 550, 770, 605), NPANTRY = prect(490, 38, 565, 77), NRECEPTION = prect(490, 215, 547, 300);
-// the main walkways: a clear carpet runner from reception to every part of the floor, kept free of desks and columns
-const WALKWAYS = [[452, 398, 985, 410], [472, 410, 488, 700], [488, 612, 985, 622], [770, 410, 788, 612], [549, 220, 985, 236], [593, 236, 608, 398], [452, 300, 470, 410], [400, 344, 452, 356]]
-  .map(r => { const [a, b, c, d] = prect(...r); return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; });
+
+/* Open areas: no glass walls. open: the sides you walk in from. */
+const AREAS = [
+  ["North pantry", 558, 78, 624, 111, "pantry"], ["North reception", 559, 233, 609, 302, "reception"], ["North collab", 860, 146, 901, 213, "collab"],
+  ["Main reception", 395, 296, 488, 374, "reception"], ["Copier nook", 442, 432, 475, 459, "nook"], ["Main pantry", 694, 548, 784, 602, "pantry"],
+  ["Collab / deep work", 912, 302, 988, 392, "collab"], ["Lounge collab", 395, 615, 469, 635, "collab"],
+].map(([name, a, b, c, d, kind]) => ({ name, kind, rect: prect(a, b, c, d) }));
+const areaRect = n => AREAS.find(a => a.name === n).rect;
+const RECEPTION = areaRect("Main reception"), PANTRY = areaRect("Main pantry"), NPANTRY = areaRect("North pantry"), NRECEPTION = areaRect("North reception");
+
+// the main walkways, kept clear of desks, columns and furniture
+const WALKWAYS = [[455, 392, 985, 412], [475, 392, 494, 850], [673, 412, 692, 695], [776, 412, 797, 618], [873, 412, 893, 618], [673, 602, 984, 619],
+  [609, 234, 915, 250], [609, 112, 623, 250], [609, 130, 988, 138], [577, 338, 596, 392], [841, 697, 858, 838], [841, 697, 970, 715],
+  [902, 186, 916, 302], [839, 621, 860, 697], [922, 282, 937, 394], [902, 280, 944, 302], [470, 374, 487, 394]]
+  .map(r => prect(...r));
 const onWalkway = (x0, y0, x1, y1, pad = 0) => WALKWAYS.some(([a, b, c, d]) => x1 > a - pad && x0 < c + pad && y1 > b - pad && y0 < d + pad);
 
-/* Rooms: glass with concrete pillars, a door on one side. kind: meet (table and chairs), booth (a
-   phone booth), cabin (a desk), odc (a team room with desks), solid (a closed room you can't enter). */
+/* Rooms: glass with concrete pillars and a door. door: side, then where along it (-1 left or top end,
+   1 right or bottom end, 0 the middle). kind: meet, booth, cabin, odc, lounge, or solid (closed). */
 const ROOMS = [
-  // north wing
-  ["Server room", 490, 100, 547, 140, "E", "solid"], ["Manager cabin", 490, 140, 547, 175, "E", "cabin"], ["4P meeting room", 490, 175, 547, 215, "E", "meet"],
-  ["4P meeting room", 549, 240, 592, 298, "N", "meet"], ["6P meeting room", 610, 240, 662, 298, "N", "meet"], ["10P meeting room", 662, 240, 745, 298, "N", "meet"],
-  ["4P meeting room", 857, 40, 900, 88, "S", "meet"], ["HR cabin", 900, 40, 985, 88, "S", "cabin"],
-  // main floor, by reception
-  ["2P meeting room", 387, 395, 450, 415, "N", "meet"], ["6P meeting room", 488, 305, 540, 355, "E", "meet"], ["2P meeting room", 488, 355, 540, 395, "E", "meet"],
-  // the meeting-room block below the long passage
-  ["Phone booth", 490, 412, 517, 445, "S", "booth"], ["Phone booth", 517, 412, 543, 445, "S", "booth"], ["Phone booth", 543, 412, 570, 445, "S", "booth"],
-  ["Store room", 570, 412, 600, 445, "S", "solid"], ["4P meeting room", 600, 412, 652, 455, "S", "meet"],
-  ["10P ODC 02", 490, 448, 597, 500, "W", "odc"], ["11P ODC 01", 490, 500, 597, 555, "W", "odc"],
-  ["18P board room", 600, 460, 667, 610, "E", "meet"],
-  ["Standing booth", 667, 412, 700, 445, "S", "booth"], ["4P meeting room", 700, 412, 765, 450, "S", "meet"],
-  ["2P meeting room", 667, 455, 715, 500, "W", "meet"], ["2P meeting room", 715, 455, 767, 500, "E", "meet"], ["8P meeting room", 667, 500, 767, 548, "E", "meet"],
-  // the column of standing booths and the meeting room on the left
-  ["Standing booth", 437, 445, 470, 474, "E", "booth"], ["Standing booth", 437, 474, 470, 503, "E", "booth"], ["Standing booth", 437, 503, 470, 532, "E", "booth"], ["Standing booth", 437, 532, 470, 561, "E", "booth"],
-  ["4P meeting room", 387, 552, 437, 600, "E", "meet"],
-  // engineering's booths
-  ["Standing booth", 797, 720, 830, 752, "E", "booth"], ["Standing booth", 797, 752, 830, 784, "E", "booth"],
-].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, seats: name, x0, y0, x1, y1, door, kind }; });
-// what everyone at Plum actually calls each room, from the meeting spaces map (the cabins and ODCs keep their names)
-[[2, "Olive"], [3, "Acorn"], [4, "Papaya"], [5, "Watermelon"], [6, "Berry"], [8, "Avocado"], [9, "Almond"], [10, "Walnut"],
- [11, "Sesame A"], [12, "Sesame B"], [13, "Sesame C"], [15, "Blueberry"], [18, "Pumpkin"], [19, "Sesame D"], [20, "Orange"],
- [21, "Spinach"], [22, "Kale"], [23, "Jackfruit"], [24, "Flax A"], [25, "Flax B"], [26, "Flax C"], [27, "Flax D"], [28, "Broccoli"],
- [29, "Sesame E"], [30, "Sesame F"]].forEach(([i, nm]) => { ROOMS[i].name = nm; });
+  ["Server room", "Server room", 559, 131, 600, 164, "E", 0, "solid"],
+  ["Manager cabin", "Manager cabin", 559, 165, 609, 196, "E", 0, "cabin"],
+  ["Olive", "4P meeting room", 559, 197, 609, 232, "E", 0, "meet"],
+  ["Acorn", "4P meeting room", 609, 250, 648, 302, "N", -1, "meet"],
+  ["Shaft", "Shaft", 648, 250, 662, 302, "", 0, "solid"],
+  ["Papaya", "6P meeting room", 663, 250, 708, 302, "N", -1, "meet"],
+  ["Watermelon", "10P meeting room", 708, 250, 782, 302, "N", 1, "meet"],
+  ["Berry", "4P meeting room", 876, 82, 914, 123, "S", -1, "meet"],
+  ["HR cabin", "HR cabin", 914, 82, 967, 123, "S", -1, "cabin"],
+  ["Avocado", "2P meeting room", 395, 375, 454, 410, "E", 0, "meet"],
+  ["Almond", "6P meeting room", 489, 302, 543, 353, "W", 1, "meet"],
+  ["Walnut", "2P meeting room", 489, 354, 543, 391, "W", -1, "meet"],
+  ["Recliner area", "Recliner area", 544, 302, 596, 338, "S", 1, "lounge"],
+  ["Standing booth", "Standing booth", 544, 338, 576, 365, "E", 0, "booth"],
+  ["Standing booth", "Standing booth", 544, 366, 576, 391, "E", 0, "booth"],
+  ["Sesame A", "Phone booth", 495, 412, 522, 451, "N", 0, "booth"],
+  ["Sesame B", "Phone booth", 522, 412, 548, 451, "N", 0, "booth"],
+  ["Sesame C", "Phone booth", 549, 412, 575, 451, "N", 0, "booth"],
+  ["Store room", "Store room", 576, 412, 600, 451, "", 0, "solid"],
+  ["Blueberry", "4P meeting room", 601, 413, 672, 459, "E", 1, "meet"],
+  ["10P ODC 02", "10P ODC", 495, 452, 599, 504, "W", 1, "odc"],
+  ["11P ODC 01", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
+  ["Pumpkin", "18P board room", 601, 461, 672, 606, "E", 1, "meet"],
+  ["Flax A", "Standing booth", 442, 460, 475, 486, "E", 0, "booth"],
+  ["Flax B", "Standing booth", 442, 487, 475, 513, "E", 0, "booth"],
+  ["Flax C", "Standing booth", 442, 514, 475, 540, "E", 0, "booth"],
+  ["Flax D", "Standing booth", 442, 540, 475, 567, "E", 0, "booth"],
+  ["Standing booth", "Standing booth", 442, 567, 475, 594, "E", 0, "booth"],
+  ["Broccoli", "4P meeting room", 395, 547, 443, 594, "S", -1, "meet"],
+  ["Sesame D", "Standing booth", 694, 413, 724, 442, "W", 0, "booth"],
+  ["Orange", "4P meeting room", 725, 413, 775, 462, "N", 1, "meet"],
+  ["Spinach", "2P meeting room", 694, 444, 724, 495, "W", -1, "meet"],
+  ["Kale", "2P meeting room", 725, 464, 775, 495, "E", 1, "meet"],
+  ["Jackfruit", "8P meeting room", 694, 495, 775, 547, "E", -1, "meet"],
+  ["Sesame E", "Phone booth", 617, 607, 643, 635, "W", 0, "booth"],
+  ["Sesame F", "Phone booth", 644, 607, 672, 635, "E", 0, "booth"],
+].map(([name, seats, a, b, c, d, door, dpos, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, seats, x0, y0, x1, y1, door, dpos, kind }; });
 
-// each team's area, coloured as on the layout, with a few pods of desks to suggest it
-const ZONES = [
-  { name: "CS", col: "#e8457d", rects: [[560, 40, 845, 95]], pods: [[620, 66], [720, 66], [800, 66]] },
-  { name: "Sales", col: "#6b4fe0", rects: [[600, 105, 770, 215]], pods: [[640, 140], [715, 185]] },
-  { name: "Plum Business", col: "#3fb950", rects: [[755, 232, 875, 298]], pods: [[815, 265]] },
-  { name: "Sales", col: "#6b4fe0", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
-  { name: "Collab", col: "#c7b04a", rects: [[838, 105, 884, 200]], pods: [], collab: true },
-  { name: "Sales", col: "#6b4fe0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
-  { name: "Abhishek & Jose", col: "#3fb950", rects: [[938, 270, 988, 298]], pods: [], small: true },
-  { name: "CS", col: "#e8457d", rects: [[592, 305, 893, 395], [790, 415, 868, 600]], pods: [[650, 350], [745, 350], [840, 350], [828, 470], [828, 555]] },
-  { name: "Collab / deep work", col: "#9aa0a6", rects: [[895, 305, 988, 395]], pods: [], collab: true },
-  { name: "Insurance Partnerships", col: "#3fb950", rects: [[885, 418, 985, 452]], pods: [[935, 436]] },
-  { name: "Account managers", col: "#2ea043", rects: [[885, 455, 985, 563]], pods: [[915, 485], [955, 535]] },
-  { name: "Marketing", col: "#2b2b2e", rects: [[885, 565, 985, 600], [905, 640, 962, 700]], pods: [[935, 582], [935, 670]] },
-  { name: "Plum Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
-  { name: "Account managers", col: "#2ea043", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
-  { name: "Health & Wellness", col: "#2bb7da", rects: [[755, 625, 902, 700]], pods: [[790, 662], [865, 662]] },
-  { name: "Engineering, Product & Design", col: "#f29b17", rects: [[685, 625, 750, 700], [840, 717, 962, 855]], pods: [[717, 662], [900, 760], [900, 830]] },
-].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
-// big concrete columns, where the layout has them
-const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
-// a pillar that lands inside a room is left out, so it never stands in the middle of a table
-for (let i = PILLARS.length - 1; i >= 0; i--) { const p = PILLARS[i]; if (ROOMS.some(o => p[0] > o.x0 + 1 && p[0] < o.x1 - 1 && p[1] > o.y0 + 1 && p[1] < o.y1 - 1)) PILLARS.splice(i, 1); }
+// the wall between the two wings, along y = 302, with the opening into Collab / deep work left clear
+const WING_WALL = [[558, 912], [944, 989]].map(([a, b]) => [pw(a, 302)[0], pw(b, 302)[0]]), WING_Y = pw(0, 302)[1];
+const WING_GAP = [pw(912, 0)[0], pw(944, 0)[0]];
 
-// desks: pods of four, two each side of a low divider
+// big concrete columns: only in the north wing on the April plan
+const PILLARS = [[655, 114], [655, 265], [812, 114], [812, 265], [969, 114], [969, 265]].map(p => pw(...p));
+
+/* Desk runs, as on the plan. dir NS: long north to south, people on the E and W sides; EW: long east to
+   west, people on N and S. sides: which side each team sits on (a pair splits that side down its length).
+   n: desks along each side. c: chairs drawn on each side. */
+const T = { CS: "CS", SA: "Sales", AM: "Account managers", PB: "Plum Business", IP: "Insurance Partnerships", MK: "Marketing", PP: "Plum Personal", HW: "Health & Wellness", EPD: "Engineering, Product & Design", FO: "Founders' Office", PSIT: "PS + IT" };
+const DESK_RUNS = [
+  [[624, 78, 633, 129], { E: "CS" }, 3, 1], [[655, 78, 672, 129], { E: "CS", W: "CS" }, 3, 1], [[694, 78, 711, 129], { E: "CS", W: "CS" }, 3, 1],
+  [[733, 78, 750, 129], { E: "CS", W: "CS" }, 3, 1], [[772, 78, 789, 129], { E: "CS", W: "CS" }, 3, 1], [[811, 78, 828, 129], { E: "CS", W: "CS" }, 3, 1],
+  [[850, 78, 859, 129], { W: "SA" }, 3, 1],
+  [[626, 147, 635, 233], { E: "CS" }, 5, 1], [[656, 147, 674, 233], { E: "CS", W: "CS" }, 5, 1], [[695, 147, 713, 233], { W: "CS", E: "SA" }, 5, 1],
+  [[734, 147, 752, 233], { E: "SA", W: "SA" }, 5, 1], [[773, 147, 791, 233], { E: "SA", W: "SA" }, 5, 1], [[812, 147, 830, 233], { E: "SA", W: "SA" }, 5, 1],
+  [[849, 150, 857, 215], { W: "SA" }, 4, 1],
+  [[782, 250, 791, 302], { E: "SA" }, 3, 1], [[813, 250, 830, 302], { E: "SA", W: "SA" }, 3, 1], [[852, 250, 869, 302], { E: "SA", W: "SA" }, 3, 1], [[891, 250, 900, 302], { W: "SA" }, 3, 1],
+  [[903, 139, 988, 148], { N: "SA" }, 5, 1], [[904, 166, 988, 184], { N: "SA", S: "SA" }, 5, 1], [[919, 208, 987, 226], { N: "SA", S: "FO" }, 4, 1],
+  [[917, 254, 951, 271], { N: "SA", S: "SA" }, 2, 1], [[950, 293, 985, 302], { N: "FO" }, 2, 1],
+  [[597, 302, 607, 392], { E: "AM" }, 6, 2], [[632, 302, 652, 392], { E: "AM", W: "AM" }, 6, 2], [[676, 302, 696, 392], { E: "AM", W: "AM" }, 6, 2],
+  [[721, 302, 741, 392], { E: "AM", W: "AM" }, 6, 2], [[766, 302, 786, 392], { E: "AM", W: "AM" }, 6, 2], [[811, 302, 831, 392], { E: "AM", W: "AM" }, 6, 2],
+  [[856, 302, 876, 392], { W: "AM", E: ["PB", "AM"] }, 6, 2], [[901, 302, 911, 392], { W: "PB" }, 6, 2],
+  [[798, 412, 873, 422], { S: "AM" }, 5, 1], [[798, 447, 873, 467], { N: "AM", S: "AM" }, 5, 1], [[798, 492, 873, 512], { N: "AM", S: "AM" }, 5, 1], [[798, 537, 873, 557], { N: "AM", S: "AM" }, 5, 1],
+  [[893, 437, 939, 457], { N: "IP", S: "IP" }, 3, 1], [[893, 482, 984, 502], { N: "IP", S: "AM" }, 6, 2], [[893, 527, 984, 547], { N: "AM", S: "MK" }, 6, 2], [[893, 572, 984, 592], { N: "MK", S: "MK" }, 6, 2],
+  [[495, 559, 599, 569], { S: "PSIT" }, 7, 2], [[494, 594, 599, 613], { N: "PP", S: "PP" }, 7, 2], [[494, 639, 599, 658], { N: "PP", S: "PP" }, 7, 2], [[494, 683, 599, 693], { N: "PP" }, 7, 2],
+  [[601, 636, 610, 696], { E: "PP" }, 4, 1],
+  [[636, 636, 656, 696], { E: "EPD", W: "EPD" }, 4, 1], [[692, 621, 702, 696], { E: "EPD" }, 5, 1], [[728, 621, 747, 696], { E: "EPD", W: "EPD" }, 5, 1],
+  [[772, 636, 792, 696], { E: "EPD", W: "EPD" }, 4, 1], [[817, 621, 837, 696], { E: "EPD", W: "EPD" }, 5, 1], [[862, 621, 882, 696], { W: "EPD", E: "HW" }, 5, 1],
+  [[907, 621, 927, 696], { E: "HW", W: "HW" }, 5, 1], [[958, 636, 968, 696], { W: "HW" }, 4, 1],
+  [[859, 716, 963, 726], { S: "EPD" }, 7, 2], [[859, 751, 963, 770], { N: "EPD", S: "EPD" }, 7, 2], [[859, 796, 948, 816], { N: "EPD", S: "EPD" }, 6, 2], [[859, 841, 963, 851], { N: "EPD" }, 7, 2],
+  [[805, 797, 835, 807], { S: "EPD" }, 2, 1], [[805, 841, 849, 851], { N: "EPD" }, 3, 1],
+  [[395, 655, 469, 675], { N: "CS", S: "CS" }, 5, 1], [[395, 700, 469, 719], { N: "CS", S: "CS" }, 5, 1], [[395, 746, 469, 766], { N: "CS", S: "CS" }, 5, 1],
+  [[395, 791, 469, 801], { N: "CS" }, 5, 1], [[395, 836, 469, 846], { N: "CS" }, 5, 1],
+].map(([r, sides, n, c], i) => {
+  const [x0, y0, x1, y1] = prect(...r), ns = (r[3] - r[1]) > (r[2] - r[0]);
+  for (const k in sides) sides[k] = [].concat(sides[k]).map(t => T[t]);
+  return { i, x0, y0, x1, y1, dir: ns ? "NS" : "EW", sides, n, c };
+});
+const TEAM_COL = { "CS": "#e8457d", "Sales": "#6b4fe0", "Account managers": "#2ea043", "Plum Business": "#d22b2b", "Insurance Partnerships": "#f0643c", "Marketing": "#2b2b2e",
+  "Plum Personal": "#a3262e", "Health & Wellness": "#2bb7da", "Engineering, Product & Design": "#f29b17", "Founders' Office": "#3fb950", "PS + IT": "#b8860b", "Collab": "#c7b04a", "Collab / deep work": "#9aa0a6" };
+
+// desks come from the runs once the benches are placed
 const DESKS = [];
-ZONES.forEach((z, zi) => z.pods.slice(0, z.name === "CS" || z.name === "Engineering, Product & Design" ? 3 : 2).forEach(([a, b], pi) => {
-  let [cx, cy] = pw(a, b);
-  // keep pods clear of the columns: slide along the row, away from the column
-  for (const [px, py] of PILLARS) if (Math.abs(px - cx) < 40 && Math.abs(py - cy) < 22) cx = px + (cx >= px ? 40 : -40);
-  for (const [u, f, back] of [[0, "S", true], [0, "N", false]]) {
-    const y = f === "S" ? cy - 7 : cy + 7;
-    DESKS.push({ x: cx + u, y, f, w: 27, bar: zi, i: pi, back, zone: z, L: deskSpace(cx + u, y, f) });
-  }
-}));
-// the north wing's Abhishek & Jose share a pair of desks
-{ const [cx, cy] = pw(963, 287); for (const u of [-14, 14]) DESKS.push({ x: cx + u, y: cy - 7, f: "S", w: 27, bar: 5, i: 0, back: true, zone: ZONES.find(z => z.name === "Abhishek & Jose"), L: deskSpace(cx + u, cy - 7, "S") }); }
-DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, -15); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
+const ZONES = [];
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
 const CELL = 4, GW = Math.ceil(WX / CELL), GH = Math.ceil(WY / CELL);
@@ -114,11 +145,13 @@ function buildGrid() {
     const t = 2;
     blockRect(r.x0 - 1, r.y0 - 1, r.x1 + 1, r.y0 + t); blockRect(r.x0 - 1, r.y1 - t, r.x1 + 1, r.y1 + 1);
     blockRect(r.x0 - 1, r.y0 - 1, r.x0 + t, r.y1 + 1); blockRect(r.x1 - t, r.y0 - 1, r.x1 + 1, r.y1 + 1);
-    if (r.kind === "solid") { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
+    if (r.kind === "solid" || !r.door) { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
     const d = doorOf(r);
     clearRect(d.x0, d.y0, d.x1, d.y1);
     r.table && blockRect(...r.table.box);
   }
+  // the wall between the wings: solid but for the opening into Collab / deep work
+  for (const [a, b] of WING_WALL) blockRect(a - 1, WING_Y - 2, b + 1, WING_Y + 2);
   for (const d of DESKS) { const a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); blockRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])); }
   for (const [x, y] of PILLARS) blockRect(x - 5, y - 5, x + 5, y + 5);
   for (const f of FURNITURE) if (f.block) blockRect(...f.block);
@@ -137,7 +170,10 @@ function buildGrid() {
 }
 // the gap in a room's wall, as a rectangle that crosses the wall
 function doorOf(r) {
-  const w = Math.min(12, (r.door === "N" || r.door === "S" ? r.x1 - r.x0 : r.y1 - r.y0) - 6), cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  const along = r.door === "N" || r.door === "S", L = along ? r.x1 - r.x0 : r.y1 - r.y0, w = Math.min(12, L - 6);
+  // a door at one end sits just in from the corner
+  const off = (r.dpos || 0) * Math.max(0, L / 2 - w / 2 - 3);
+  const cx = (r.x0 + r.x1) / 2 + (along ? off : 0), cy = (r.y0 + r.y1) / 2 + (along ? 0 : off);
   if (r.door === "N") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y0 - 4, y1: r.y0 + 4, side: "N" };
   if (r.door === "S") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y1 - 4, y1: r.y1 + 4, side: "S" };
   if (r.door === "W") return { x0: r.x0 - 4, x1: r.x0 + 4, y0: cy - w / 2, y1: cy + w / 2, side: "W" };
