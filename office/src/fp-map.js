@@ -2,8 +2,10 @@
    Whatever your quest wants next, the way there is worked out every moment: a dashed line on the
    small map and the big map, and a trail of glowing dots on the carpet in front of you. */
 const ROUTE = { pts: null, at: 0, key: "" };
+// the trail only shows for an errand someone's sent you on, not for the tree as a whole
+function routeGoal() { const q = trackedQuest(); return q && q.id !== "main" ? questGoal() : null; }
 function updateRoute(now) {
-  const g = questGoal();
+  const g = routeGoal();
   if (!g) { ROUTE.pts = null; return; }
   const key = `${Math.round(g.x)},${Math.round(g.y)}`;
   if (key === ROUTE.key && now - ROUTE.at < 450) return;
@@ -66,7 +68,7 @@ function paintFloorPlan(c, s, big) {
   for (const [n, [x0, y0, x1, y1]] of [["Reception", RECEPTION], ["Pantry", PANTRY]]) c.fillText(n, (x0 + x1) / 2, (y0 + y1) / 2);
 }
 function paintRoute(c, s, big, now) {
-  const P = ROUTE.pts, g = questGoal();
+  const P = ROUTE.pts, g = routeGoal();
   if (P) {
     c.save(); c.strokeStyle = "#ee6f6a"; c.lineWidth = (big ? 4 : 2.6) / s; c.lineCap = c.lineJoin = "round";
     c.setLineDash([(big ? 7 : 5) / s, (big ? 6 : 4) / s]); c.lineDashOffset = -now / 60 / s;

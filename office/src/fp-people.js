@@ -356,7 +356,6 @@ const TEAMMATES = [
   ["Tavish Awasthy", "Marketing", "Shreyas"],
   ["Shriram Rajakumar", "Marketing", "Shreyas"],
   ["Trayi Ramakrishnan", "Marketing", "Shreyas"],
-  ["Asawari Ghatage", "Marketing", "Shreyas"],
   ["K Krtin", "Marketing", "Shreyas"],
   ["Rhea Rodrigues", "Marketing", "Shreyas"],
   ["Akanksha Parijat", "Marketing", "Shreyas"],
@@ -402,10 +401,13 @@ function buildCrowd() {
     const zone = ZONES.find(z => z.name === home);
     if (zone && (!d || !d.zone || d.zone.name !== home)) {
       const busy = [...CROWD, ...NPCS].map(m => [m.x, m.y]);
-      let best = null, bd = Infinity;
+      // the roomiest spot in their area: as far from everyone else as it gets, then nearer their lead
+      let best = null, bd = -Infinity;
       for (const [x0, y0, x1, y1] of zone.rects) for (let y = y0 + 6; y <= y1 - 6; y += 3) for (let x = x0 + 6; x <= x1 - 6; x += 3) {
-        if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4) || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 13)) continue;
-        const dd = Math.hypot(x - lx, y - ly); if (dd < bd) { bd = dd; best = [x, y]; }
+        if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4)) continue;
+        const room = Math.min(30, ...busy.map(([bx, by]) => Math.hypot(bx - x, by - y)));
+        if (room < 16) continue;
+        const sc = room * 3 - Math.hypot(x - lx, y - ly) * .1; if (sc > bd) { bd = sc; best = [x, y]; }
       }
       if (best) {
         const m = addCrowd(best[0], best[1], false, t.team, r, { name: t.name, named: true, yaw: Math.atan2(lx - best[0], ly - best[1]) });
@@ -417,28 +419,6 @@ function buildCrowd() {
     const m = d.crowd = addCrowd(d.px, d.py, true, t.team, r, { f: d.f, desk: d, name: t.name, named: true });
     m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
   });
-  // the rest of the empty desks: a few more people, so the floor feels busy
-  for (const d of DESKS) {
-    if (d.taken || d.board || d.crowd || r() < .8) continue;
-    d.crowd = addCrowd(d.px, d.py, true, d.zone ? d.zone.name : "Plum", r, { f: d.f, desk: d });
-  }
-  // meetings going on in about half the rooms
-  for (const room of ROOMS) {
-    if (room.kind !== "meet" || !room.chairs || r() < .65) continue;
-    const cx = (room.x0 + room.x1) / 2, cy = (room.y0 + room.y1) / 2;
-    room.chairs.forEach(([x, y, ax], k) => { if (k === 0 || r() < .8) addCrowd(x, y, true, room.name, r, { room, f: ax === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N") }); });
-    if (room.chairs.length > 1 && r() < .5) { const x = cx + (room.x1 - room.x0) * .32, y = cy + (room.y1 - room.y0) * .3; addCrowd(x, y, false, room.name, r, { room, yaw: Math.atan2(cx - x, cy - y) }); }
-  }
-  // a few in the pantry, round the table and by the coffee machine
-  const [px0, py0, px1, py1] = PANTRY;
-  for (const [x, y] of [[px0 + 20, py0 + 20], [px0 + 50, py0 + 22], [px0 + 82, py0 + 40], [px1 - 12, py1 - 8]]) if (canStand(x, y)) addCrowd(x, y, false, "Pantry", r);
-  const [nx0, ny0] = NPANTRY;
-  for (const [x, y] of [[nx0 + 58, ny0 + 38], [nx0 + 70, ny0 + 32]]) if (canStand(x, y)) addCrowd(x, y, false, "Pantry", r);
-  // chatting in the collab corners, turned toward each other
-  for (const z of ZONES.filter(z => z.collab)) {
-    const [x0, y0, x1, y1] = z.rects[0], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    for (let k = 0; k < 3; k++) { const x = x0 + 12 + r() * (x1 - x0 - 24), y = y0 + 12 + r() * (y1 - y0 - 24); if (canStand(x, y, 4)) addCrowd(x, y, false, z.name, r, { yaw: Math.atan2(cx - x, cy - y) }); }
-  }
   // and people walking between places
   // they wander between the teams' areas, keeping clear of where you start and the fast-travel spots you land on
   const far = (x, y) => Math.hypot(x - ME.x, y - ME.y) > 60 && PLACES.every(p => Math.hypot(x - p[1], y - p[2]) > 40);
@@ -449,7 +429,8 @@ function buildCrowd() {
     if (gt && at) { const m = addCrowd(at[0], at[1], false, gt.team, r, { walker: true, spots, wait: 1e9, name: gt.name, named: true, greeter: true, yaw: -Math.PI / 2 });
       m.look = teammateLook(gt); m.he = !m.look.fem; m.lines = teammateLines(gt, 3); } }
   const roamers = TEAMMATES.filter(t => t.roam);
-  for (let k = 0; k < 10; k++) {
+  // only the team: no strangers
+  for (let k = 0; k < roamers.length; k++) {
     const [x, y] = spots[Math.floor(r() * spots.length)], t = roamers[k];
     const m = addCrowd(x, y, false, t ? t.team : "Plum", r, { walker: true, spots, wait: r() * 4, ...(t ? { name: t.name, named: true } : {}) });
     if (t) { m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k * 5); }

@@ -13,7 +13,7 @@ function onbLines() {
     ["Quick tour. See that Christmas tree at reception? It's completely bare this year.", "tree"],
     ["Every one of our leaders has an ornament for it, 14 in all. Your job is to talk them into giving you theirs.", "#treeBtn"],
     ["Some will just hand it over. Some want a proper chat first, some will quiz you on what they told you, and some need a favour. Anyone on the floor will tell you who's easiest.", null],
-    ["To find people, follow the glowing dots on the floor, or open the map in the corner. The red dot is where to go next.", ".mini"],
+    ["To find people, open the map in the corner. It shows every leader. When someone sends you on an errand, a glowing trail on the floor will show you the way.", ".mini"],
     [touch ? "To talk to someone, just tap them. Push the stick all the way to run." : "To talk to someone, walk up and press Space, or click them. Hold Shift to run.", null],
     ["The menu has your quests, your bag, and a shortcut to any leader or team.", "#menuBtn"],
     ["Prayat's the easiest one to start with. Off you go, and shout if you need me!", "#quest"],
@@ -40,9 +40,9 @@ function welcomeTalk() {
 function finishOnboarding() {
   const g = greeter(); ONB_DONE = true;
   try { localStorage.setItem("plum-office-onboarded", "1"); } catch (e) {}
-  if (g) { g.onb = null; g.lines = ["Found anyone easy yet? Prayat's a good start, and the dots on the floor will take you to whoever's next.", GOSSIP[1]]; g.wait = 4; }
+  if (g) { g.onb = null; g.lines = ["Found anyone easy yet? Prayat's a good start. The map in the corner shows where everyone sits.", GOSSIP[1]]; g.wait = 4; }
   QS.track = "main"; saveQS(); syncQuests();
-  setTimeout(() => toast("Follow the glowing dots to your first leader 🎄"), 400);
+  setTimeout(() => toast("Open the map to find your first leader 🎄"), 400);
 }
 // light up whatever she's talking about
 let onbLit = null, onbLine = -1;

@@ -6,7 +6,6 @@ const BOARDROOM = ROOMS.find(r => r.seats === "18P board room"), TENP = ROOMS.fi
 const COPIER_AT = pw(447, 576);
 // the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [
-  { name: "Asawari", team: "Marketing", spot: [RX0 + 34, RY0 + 68, "N"], act: "stand", hat: "santa", greeter: true },
   { name: "Krtin", team: "Engineering, Product & Design", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
   { name: "Ruhani", team: "Health & Wellness", spot: [PX0w + 72, PY0w + 22, "N"], act: "cooler", hat: "antlers" },
   { name: "Tavish", team: "Sales", spot: [...pw(925, 330), "S"], act: "explain" },
