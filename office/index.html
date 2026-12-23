@@ -626,7 +626,7 @@ body.mlook .crosshair { display: block; }
 .menu .bagl li { display: flex; gap: 8px; align-items: center; }
 .menu .bagl li.none { color: #6b6b6e; font-size: 13px; }
 .joy.run { border-color: #d6545a; background: rgba(238,111,106,.25); }
-@media (max-width: 640px) { .hud .lbl { display: none; } .hud .chip { padding: 0 10px; } .quest { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); max-width: calc(100vw - 160px); padding: 7px 10px; } .quest strong { font-size: 14px; } }
+@media (max-width: 640px) { .hud .lbl { display: none; } .hud .chip { padding: 0 10px; } .quest { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); max-width: calc(100vw - 160px); padding: 7px 10px; } .quest strong { font-size: 14px; } .quest .qk, .quest small { font-size: 10px; } .quest #questTask { font-size: 13px; line-height: 1.3; } }
 .touch-only { display: none; }
 .key-only { display: contents; }
 @media (hover: none) { .touch-only { display: contents; } .key-only { display: none; } }
@@ -2664,6 +2664,11 @@ function openShelf() {
   shelfEl.style.top = Math.max(8, Math.min(bh - h - 8, ay / LH * bh - h - 12)) + "px";
 }
 const SHELF_CSS = `
+.shelfpop .gotnote { display: flex; gap: 10px; align-items: center; margin: 8px 0 10px; padding: 10px 12px; background: #e6f4ea; border: 1px solid #2ea043; border-radius: 6px; animation: gotpop .5s ease-out; }
+.shelfpop .gotnote > span { font-size: 26px; }
+.shelfpop .gotnote b { display: block; font-weight: 500; color: #1d6b31; }
+.shelfpop .gotnote small { display: block; font-size: 13px; color: #3a3a3c; }
+@keyframes gotpop { 0% { transform: scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .shelfpop { position: absolute; z-index: 5; width: 640px; padding: 14px 16px 16px; background: #fff; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
 .shelfpop .shh { display: flex; align-items: center; }
 .shelfpop .shh span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
@@ -3059,6 +3064,9 @@ for (const R of DESK_RUNS) {
   });
 }
 DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, Math.min(-11, d.tuck - 1)); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
+// two runs back to back across a narrow aisle: where two seats would put people in each other's laps,
+// the second seat stays empty with its chair pushed in
+DESKS.forEach((d, i) => { if (d.tight) return; for (let j = 0; j < i; j++) { const e = DESKS[j]; if (!e.tight && Math.hypot(d.px - e.px, d.py - e.py) < 16) { d.tight = true; d.tuck = Math.max(d.tuck, -6); break; } } });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
 const CELL = 4, GW = Math.ceil(WX / CELL), GH = Math.ceil(WY / CELL);
@@ -4699,6 +4707,95 @@ function updateOnboard() {
   if (el !== onbLit) { if (onbLit) onbLit.classList.remove("onb-lit"); if (el) el.classList.add("onb-lit"); onbLit = el; }
 }
 
+/* ---------- Who everyone is: each teammate's own voice, from how they really talk at work ----------
+   hi: the first thing they say to you. pool: a couple of these, picked fresh, every time you chat. */
+const PERSONA = {
+  "Rujul Dixitbhai Bhatt": { hi: "Rujul, Founders' Office and Finance. Before you ask: yes, I know exactly how many tool seats we pay for.",
+    pool: ["Quick question. How many seats do we actually need? Approach 1: fewer. Approach 2: also fewer.", "I cancelled three subscriptions this morning. From next month. I'm not a monster.", "Got it. Thanks. That's my whole personality in Slack, and honestly it works.", "Ornaments are free, which is my favourite price."] },
+  "Sarun Ramachandran": { hi: "Sarun. All things design. If something on this screen looks good, you're welcome. If it doesn't, jam session in five.",
+    pool: ["Approved. Permanent. We can go ahead with this. I like decisions that fit in one word.", "Designers should sit closer to the code. Literally, if the seating chart allows.", "Let's double down on this set-up. That's what I say about everything I like.", "I've upgraded everyone's Claude plan. Twice. No regrets."] },
+  "Gayathri G Nair": { hi: "Hello! Gayathri, visual design. I make the videos and thumbnails you scroll past. Here you go 🌸",
+    pool: ["Quick one: what should the background music be? Upbeat? Lo-fi? Something else? I've been asking for a week.", "If reception is blocked off, sorry, that's me. We're shooting. It'll be pretty, I promise.", "I storyboard everything. Even this conversation. You're doing great in panel three.", "Need a thumbnail for your life? Big text, warm colours, one emoji. Works every time."] },
+  "Sankaralingam Thirunavukkarasu": { hi: "Sankaralingam, engineering. What is it you need? And how much will it cost per month?",
+    pool: ["Why did daily spend go from 122 to 158? Somebody explain. I'll wait.", "I don't prefer direct access. Raise a request. Yes, even you.", "What is the monthly saving? If there's a number, I'm listening.", "Approvals at 2 AM is normal. Sleep is a feature request."] },
+  "Sooraj Singh": { hi: "Sooraj. Slack title: insecticide. I kill bugs. Haan, the software kind.",
+    pool: ["Hahahaha, yes, it's broken. Haan that's okay, I'll fix it by tonight.", "Your email didn't arrive? Check the quarantine list. It's always the quarantine list.", "Deejay, close this thread for inactivity. I say this to bots and people.", "Fixing things at 2 AM hits different. V cute, I love."] },
+  "Sushmitha Naidu": { hi: "Sushmitha, QA. How many rounds did you do on staging before walking up to me?",
+    pool: ["Ready to release? Please follow the process. There is a process. I wrote it.", "Let's create a handoff guide for this conversation.", "Noirrit says I bully him. I say I test him. Thoroughly.", "Found a bug in your ornament count. Kidding. Or am I? Raise a ticket."] },
+  "Alekhya Jayakar": { hi: "Hi! Alekhya, Customer Experience Partner. My Slack title says 'doing This and That' and it's extremely accurate.",
+    pool: ["Ack, checking. That's how every great reply starts.", "I convinced Noirrit to run his first half marathon. My proudest client outcome.", "Any luck with this? I say it gently, every few hours, until there's luck.", "My client replies are long and polished :'D Okay thank you!"] },
+  "Rylan Roach": { hi: "Rylan. Ops. Policy placement. Let's keep this short.",
+    pool: ["Policy placement is not a batch. I'll keep saying it until it's on a poster.", "Changes go live? Ops gets consulted first. It's documented. September.", "No. We don't. ...Okay, fine, congratulations on whatever you did 👏", "Process isn't boring. Chaos is boring. Chaos is just loud."] },
+  "Shilpi Mishra": { hi: "Hi! Shilpi, I run endorsements. Ask me anything except to send a file without a password.",
+    pool: ["Password-protect your files. I will find out. I always find out.", "Shoutout to my leads and the automation folks. I hope this is just the beginning.", "Endorsements sound dull until you see the batch finish on time. Then it's poetry.", "Every win gets a thank-you post from me. Long ones. You'll be in the next one."] },
+  "Kajol Bekal": { hi: "Heyyy, Kajol from CS! Lessss goooooo 💃",
+    pool: ["Did you qualify for Roadies auditions? Because you walk like you did.", "Happy Plumversary! To whoever's having one. Someone always is.", "Raised a ticket, routed a lead, did a little dance. Productive morning.", "Ornament hunting? LESSS GOOOO. Go go go!"] },
+  "D Charan": { hi: "Hello. D Charan, SMB endorsements. Please help us with the tax invoice.",
+    pool: ["I'm the polite invoice chaser. Very polite. Very persistent.", "Hello, please help us with the tax invoice. Sorry, it's a reflex.", "Payments mapped, invoices matched. Peace in my heart.", "If you find an unmatched invoice anywhere, please bring it to me. Like an ornament, but better."] },
+  "Birshika Gazmair": { hi: "Hi Team! Oh, it's just you. Hi! Birshika, CS Support 💖",
+    pool: ["If nobody replies in 3 days, I close the loop. Lovingly.", "I pass callback requests to the right people. I'm basically the office's switchboard. 🐱", "All the besttt with your ornaments!", "Cat-sad emoji when a ticket reopens. Meow-party emoji when it closes. Balance."] },
+  "Anwiti Das": { hi: "Anwiti, enterprise accounts. We spoke... no wait, we haven't. Hi!",
+    pool: ["Pinging again here for both asks... that's my love language.", "Reconciliations are like puzzles. Except the pieces send emails.", "This worked! Three words I live for.", "Follow-ups aren't nagging if they're well formatted..."] },
+  "Arnik Jain": { hi: "Arnik, account manager. Share me the total. Of anything. I just like totals.",
+    pool: ["How much is stuck? Give me one number. I'll get it cleared out.", "Deejay and I talk more than most coworkers. It's a healthy bot friendship.", "Will get this cleared out. That's a promise and a lifestyle.", "Ornaments collected: total? See, I can't help it."] },
+  "Puneet Murthika": { hi: "Puneet, account management. Is the call done? Okay, hi.",
+    pool: ["How do you propose we enable this? I like proposals more than problems.", "This has been the ask since the beginning. Some asks are immortal.", "I'll tag three people to get one answer. It's efficient, trust me.", "Metrics don't go to a client until I've looked at them. Not even pretty ones."] },
+  "Prakrut Shah": { hi: "Prakrut. Quick, it's urgent. Everything is. Hi!",
+    pool: ["Please expedite. I'd like this conversation live by tomorrow.", "Let's go ahead with 1k. Of what? Doesn't matter, decisive is good.", "Use the app, not a workaround. The app is right there. It's lovely.", "Good one 🚀 That's my review of you so far."] },
+  "Srishti Patil": { hi: "Hi! Srishti, enterprise servicing. Client name first, then problem. That's the format.",
+    pool: ["Deejay, help here. Please check this. My two favourite sentences.", "Adding a dependant is easy. Explaining the clause about it is the workout.", "Every request I post has a structure. Even my grocery list.", "If you see Deejay, tell it I said thanks. We go way back."] },
+  "Priyancee": { hi: "Priyancee. Account management. Are there any claims yet?",
+    pool: ["?", "Opening balance, remaining balance. Tell me both. I need closure.", "Yes. That's the whole reply. Efficient, right?", "If someone doesn't answer me, I send a single question mark. It works every time."] },
+  "Hritika Singh": { hi: "Hi! Hritika, Fresh Sales. I assign the leads. Please drop an update on the thread 🙏",
+    pool: ["I tagged the same person six times in a minute. Lovingly. They replied.", "Every inbound lead gets an owner within minutes. Every one.", "All the best for your future! ❤️ Sorry, I say that at every farewell. You're not leaving, are you?", "Please drop an update. On the ornaments. On the thread. 🙏"] },
+  "Vaibhav Tamrakar": { hi: "Vaibhav! I roll over MNCs. And on Thursdays, onto a padel court.",
+    pool: ["Padel or pickleball on Thursday? I'm asking everyone. I'm asking you.", "Closed a client, handed them to onboarding. What's up with the onboarding process? Asking for them.", "Sorry, my bad. I say it fast so we can move on to the win.", "Rujul, come play. He never comes to play."] },
+  "Lalith Krishna Paragi": { hi: "Lalith, Fresh Sales benefits consultant. Also, unofficially, the football guy. Bahaha.",
+    pool: ["Turf's booked, 7 to 9 PM. Drag your friends in. Drag your enemies in too, we need numbers.", "I haven't missed a football game all year. Sales calls work around kickoff, not the other way.", "Not feeling great aaj. Nothing football can't fix.", "Krtin plays too. He's better at LinkedIn than at defending. Don't tell him."] },
+  "Sukha Rajanahally": { hi: "Hi, Sukha, Fresh Sales. Closing new group health deals, one tidy post at a time.",
+    pool: ["My monthly closure posts have emojis in formation. 🏢 ☂️ 🤝 🪴 It's an art.", "Onwards and upwards. Mostly upwards.", "Need workmen's comp? Not my aisle. I'll send you to Vidya. Best referral in the building.", "I benchmark every quote. Even the coffee prices in the pantry."] },
+  "Anushka Dembla": { hi: "Hi! Anushka, account-based marketing for sales. Can you please... sorry, habit. Hi!",
+    pool: ["Every request I make has a ticket number. Even this one. Ticket 2026.", "Can we continue it for another 3 months, please? I ask this about everything I like.", "Outbound campaigns run while I sleep. That's the dream, and also the plan.", "I always cc the approver. You're cc'd now. Thanks!"] },
+  "Palak Sharma": { hi: "Hiii! Palak, rollover sales <333",
+    pool: ["Great work!! On walking over here!! Truly!!", "I write the most emotional farewell messages. Bring tissues :')", "Rollovers are like reunions. Same client, new year, lots of catching up <3", "Collecting ornaments?? That's adorable!! Good luck!!"] },
+  "Sthitaprajnya Samal": { hi: "Sthitaprajnya, I lead rollovers. Awesome work coming here, by the way. 🔥",
+    pool: ["On a roll! 🔥 That's not a pun, that's the team name in spirit.", "Awesome work. I say it a lot, because people keep doing awesome work.", "Getting prepped for the next Plum Applause. Bring your clapping hands.", "Every renewal win gets a shoutout from me. Every single one."] },
+  "Shubham Pinge": { hi: "Shubham. My Slack title is 'Thought leader at Personal'. The pun is the point.",
+    pool: ["Issued policy hai. If already updated, let me know! Pls.", "Looped you in the thread. You're in the thread now. Welcome.", "Plum Personal is insurance for you and your family, not just through work. Tell your parents.", "When the app build fails, I feel it in my soul. 😞"] },
+  "Vidya Varidh": { hi: "Vidya, Plum Business. Insurance for the business itself, not just the people. Hi!",
+    pool: ["Waiting on the client to respond. My most-typed sentence. Zen mode.", "Tu hi daal de. You post it. I've done enough posting today.", "Workmen's comp, fire, liability... I'm the guy for everything that isn't health.", "Please block my calendar. For what? I'll decide later. 🎉"] },
+  "Madhu Kesarkar G": { hi: "Madhu, Health & Wellness. We have a camp today. We always have a camp today.",
+    pool: ["Health checkup camps on site at client offices. Blood tests before breakfast. Early slots, big queues.", "It's working now. I fix things live, with a lab partner on the phone and a queue waiting.", "Volleyball semi-finals are on. I'll be posting scores. Live.", "Nakul says he's the funniest in our team. Nakul is wrong."] },
+  "Oshin Sharma": { hi: "Oshin, product marketing. Have you checked all the links in your life?",
+    pool: ["Checked for typos across mobile and web? Checked again? Okay, now check once more.", "If people don't hear about their benefits, they don't use them. So I send the nicest emails.", "My Claude has suggested the following fixes. To you. Kidding. Mostly.", "Every onboarding drip I write has a happy ending. That ending is a health checkup."] },
+  "Ganapathi Ramanathan": { hi: "ganapathi. marketing. my slack title is fafo. we don't talk about it.",
+    pool: ["7000+ companies, 500k+ claims, 1 mil lives. I've fact-checked these numbers more times than I've had lunch.", "naah. ohhh alright. okay fine, yes.", "dw, push it off. it'll be fine. probably.", "s/o to Krtin for building this office. now go find the ornaments."] },
+  "Ashmita Roy": { hi: "Ashmita! Slack says I'm 'here for vibes'. Slack is correct :3",
+    pool: ["I published my first Webflow page. Shriram said 'Dobby is free'. I'm still processing that.", "I wanna say no. But I'll do it. Doing it rn.", "Not listening to Shriram anymore. That was a joke. Mostly. :3", "Vibes report: ornaments are a 10/10 vibe."] },
+  "Ruhani": { hi: "Ruhani! brb, gathering CX insights :) okay I'm back. Hi!",
+    pool: ["Yes yes, on it! That's my reply to everything, and I mean it every time.", "Half my week is client calls. I ask a lot of questions. You'd make a great interviewee.", "I build designs straight from the design.md file. Structure is self-care.", "Customer insight of the day: everyone loves a free ornament."] },
+  "Tavish Awasthy": { hi: "Tavish. Slack title: scalable small talks. This is one of them. Scaling now.",
+    pool: ["Wow. That's my full reaction. To most things.", "The gifts have been handed over to capable hands. The hands were mine.", "Partnerships are just small talks that went really well.", "Will catch up with you in the bay. We're in the bay. Consider us caught up."] },
+  "Shriram Rajakumar": { hi: "shriram. brand design. the website is mine. lessgo 🙌",
+    pool: ["it's just cache. it'll update. it always updates.", "there's nothing to manage here, just ask it. that's how I taught the whole team to edit the site.", "osmita published her first page. dobby is free!! I'm still proud.", "ooo tomorroow. typos are a design choice."] },
+  "Trayi Ramakrishnan": { hi: "trayi. marketing. in by 11:30. here now. hi.",
+    pool: ["wfh tomorrow. probably. I'll post it, precisely, like always.", "thanks! that's a complete sentence and I stand by it.", "I'll need it indefinitely. the subscription, I mean. and the coffee.", "be kind and candid. it's a company value and also my favourite emoji."] },
+  "K Krtin": { hi: "Krtin. My Slack title is 'I yap a lot on LinkedIn.' Also, I built this office. You're standing in my yap.",
+    pool: ["The reason the marketing bay is empty: everyone's in this game. Thread 🧵", "Made a list of all the things I want for Christmas. #1: you finish the tree.", "Pls give feedback. On the game. On my posts. On my football, maybe not.", "Every LinkedIn post I write goes to #growth-linkedin first. This line is also going there."] },
+  "Rhea Rodrigues": { hi: "Hi! Rhea, I manage the ads. Yes, those ones. XD",
+    pool: ["Umm... keep it for now XD", "Share the new ad copy once before design. Please. I've been burned.", "You can say no XD (you can't, it's for the campaign)", "If you saw a Plum ad today, that was me. You're welcome :P"] },
+  "Akanksha Parijat": { hi: "Akanksha. Marketer who codes :)",
+    pool: ["Sure.", "Working.", "Wfh tomo.", "The Wi-Fi in the marketing bay is slow. I've reported it. Again. Sure."] },
+  "Asmi Jain": { hi: "Hi! Asmi, marketing. I check if AI chatbots mention Plum. They'd better.",
+    pool: ["I track 84 buyer questions to see if the chatbots name Plum. It's like checking on your kids.", "What's needed, why it's needed. I format even my small talk.", "Sure, will do! Already doing it. Done, actually.", "New here, and already building dashboards. Dashboards are my love language."] },
+  "Lincy Kurian": { hi: "Hey again! Lincy, HRBP. Found your way around?",
+    pool: ["Check the Referral Tracker pinned to the top. Know anyone great? Refer them! 🚀", "Happy Plumversary to whoever's having one today. 🥂", "We spoke on this, please approve. Sorry, HR reflex.", "Every leader has an ornament. Some just make you work for it."] },
+  "Aashikaa S": { hi: "Hi Plumber! 🎅 Aashikaa, People Success. I run the fun stuff.",
+    pool: ["Secret Santa is live. This is your sign 😉✨", "Christmas All Hands has hot chocolate. Be there. 🚨", "Dance club workshop this week! Two left feet welcome.", "Holiday calendar's out. You're welcome. Now go fill that tree!"] },
+  "Geetanjali Arun Kumar": { hi: "hi :) geetanjali, learning and development. we hear you.",
+    pool: ["come chat with us! about anything. that's literally the job.", "I'm building insurance refresher courses. you'd ace them. probably.", "every training I make starts with what a real customer said. 🌻", "will miss you bro. sorry, that's my farewell line. you're not leaving. stay."] },
+};
+
 /* ---------- People: little 3D figures, built from simple shapes ----------
    Each person is a handful of rounded shapes merged into one vertex-coloured mesh: legs, body,
    arms, a head with a face, hair, glasses, beards and holiday hats. People who walk about, and the
@@ -5095,7 +5192,48 @@ function teammateLook(t) {
   if (typeof TEAM_LOOKS !== "undefined" && TEAM_LOOKS[t.name]) Object.assign(look, TEAM_LOOKS[t.name]);
   return look;
 }
+// a few people have their own patter; each chat with them picks a fresh couple of lines
+const QUIPS = {
+  "Noirrit Chaki": {
+    hi: "Oh, hey. Noirrit, Engineering. I'm basically on coffee duty. Nobody assigned it. I just live here now.",
+    pool: [
+      "Did you know coffee beans aren't beans? They're seeds. From a cherry. You're welcome.",
+      "Espresso actually has less caffeine than a big mug of filter coffee. It's just more dramatic about it.",
+      "Legend says a goat herder in Ethiopia found coffee because his goats got weirdly energetic. Relatable goats.",
+      "Fun fact: India grows a lot of its coffee in the shade of other trees. Chikmagalur, Coorg. Very chill coffee.",
+      "The word espresso means pressed out. Not fast. Everyone gets this wrong. Okay, maybe just me, once.",
+      "Coffee is one of the most traded farm goods in the world. And I'm doing my part. Personally.",
+      "Decaf still has a little caffeine in it. I tell everyone this. Nobody has ever asked.",
+      "Filter coffee tastes best poured between two cups from a height. It's called metre coffee. It's also a cardio workout.",
+      "Light roast has slightly more caffeine than dark roast. I've done the research. By which I mean I've had a lot of both.",
+      "Beethoven apparently counted exactly 60 beans per cup. Sixty! I count zero. I just pour.",
+      "Caffeine kicks in after about 10 minutes. So technically I've got 10 minutes to tell you more facts.",
+    ],
+  },
+  "Nakul Madhusudhan": {
+    hi: "Yo! Nakul, Health & Wellness. Official title on Slack: Court Jester. Unofficial title: also Court Jester.",
+    pool: [
+      "Bro, I asked to be put on the map and they gave me a desk. Lot of hard feelings rn. Lowkey also very grateful.",
+      "I set up health checkups for whole companies. 7 AM slots. Nobody wants the 7 AM slot. I respect the 7 AM people.",
+      "You're collecting ornaments? Lock in. Prayat sits right there. He's nice. Js ask him nicely.",
+      "Fun fact: I'm the funniest person in Health & Wellness. Madhu will tell you otherwise. Madhu is wrong.",
+      "I'm expecting to be funnier by tomorrow first half. Blocking time on my calendar for it.",
+      "Your blood pressure looks great from here. I'm not a doctor. But I sit near the doctors, so.",
+      "Drink water. Take the stairs. Book your annual health check. Okay, Health & Wellness duty done for today.",
+      "Why am I so serious? Bro, I'm literally a court jester. Ask Prayat, he approved the title. Probably.",
+    ],
+  },
+};
+const COFFEE_GUY = "Noirrit Chaki";
+Object.assign(QUIPS, PERSONA);
+// two lines of their own, picked fresh; now and then one is a tip about the ornaments instead
+function quipsFor(m) {
+  const Q = QUIPS[m.name]; if (!Q) return null;
+  const i = Math.floor(Math.random() * Q.pool.length), j = (i + 1 + Math.floor(Math.random() * (Q.pool.length - 1))) % Q.pool.length;
+  return [Q.pool[i], m.name !== COFFEE_GUY && Math.random() < .35 ? GOSSIP[Math.floor(Math.random() * GOSSIP.length)] : Q.pool[j]];
+}
 function teammateLines(t, k) {
+  if (QUIPS[t.name]) return [QUIPS[t.name].hi, QUIPS[t.name].pool[0]];
   const first = t.name.split(" ")[0], hi = `Hi! I'm ${first}, I'm in ${t.team}${t.lead === "Abhishek" ? ", working with Abhishek" : `. ${t.lead}'s my lead`}.`;
   return [hi, GOSSIP[k % GOSSIP.length]];
 }
@@ -5116,6 +5254,7 @@ function buildCrowd() {
   const away = [];
   TEAMMATES.forEach((t, k) => {
     if (t.roam || t.name === GREETER_NAME) return;
+    if (t.name === COFFEE_GUY) return;
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
     if (k % 6 === 5) { away.push([t, k]); return; }
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
@@ -5143,6 +5282,9 @@ function buildCrowd() {
   const dress = (m, t, k) => { m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); return m; };
   const meetings = ROOMS.filter(o => o.kind === "meet" && o.chairs && o.chairs.length >= 2 && !o.seats.startsWith("18P"));
   const usedChair = new Set(), stools = FURNITURE.filter(f => f.kind === "stool" && [PANTRY, NPANTRY].some(([a, b, c, d]) => f.x0 > a - 2 && f.x1 < c + 2 && f.y0 > b - 2 && f.y1 < d + 2));
+  // leave the stools right by the coffee machine free, so you can get to it
+  { const cm = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
+    if (cm) for (let i = stools.length - 1; i >= 0; i--) { const f = stools[i]; if (Math.hypot((f.x0 + f.x1) / 2 - cm.x0 - 16.5, (f.y0 + f.y1) / 2 - cm.y1) < 34) stools.splice(i, 1); } }
   let room = 0, inRoom = 0, stool = 0;
   away.forEach(([t, k], j) => {
     const way = j % 3;
@@ -5165,6 +5307,13 @@ function buildCrowd() {
     const [x, y] = spots[Math.floor(r() * spots.length)];
     dress(addCrowd(x, y, false, t.team, r, { walker: true, spots, wait: r() * 4, ...named(t) }), t, k);
   });
+  // whoever's always at the coffee machine
+  { const t = TEAMMATES.find(t => t.name === COFFEE_GUY), cnt = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
+    if (t && cnt) {
+      const mx = cnt.x0 + 16.5, my = cnt.y1;
+      let at = null; for (const [dx, dy] of [[24, 12], [-22, 12], [28, 18], [-26, 18], [0, 26]]) if (canStand(mx + dx, my + dy)) { at = [mx + dx, my + dy]; break; }
+      if (at) { const m = addCrowd(at[0], at[1], false, t.team, r, { name: t.name, named: true, yaw: Math.atan2(mx - at[0], my - 4 - at[1]) }); dress(m, t, 0); }
+    } }
   const roamers = TEAMMATES.filter(t => t.roam);
   // only the team: no strangers
   for (let k = 0; k < roamers.length; k++) {
@@ -5357,9 +5506,16 @@ function libraryVisit() {
   for (const q of QUESTS) {
     const s = curStep(q);
     if (!stepWants(s, null, "library")) continue;
-    toast(`${ITEM_ICON[s.take] || "•"} ${s.got || ""} Got: ${s.take}`);
+    toast(`${ITEM_ICON[s.take] || "•"} Got: ${s.take}. It's in your bag.`);
     advance(q, false, true);
-    return;
+    // say so on the shelf itself, where you're looking
+    const pop = typeof shelfEl !== "undefined" && shelfEl;
+    if (pop) {
+      const n = document.createElement("div"); n.className = "gotnote";
+      n.innerHTML = `<span aria-hidden="true">${ITEM_ICON[s.take] || "•"}</span><div><b>You've got it: ${s.take}</b><small>It's in your bag. ${s.got || ""} Next: ${taskText(q) || "head back"}.</small></div>`;
+      pop.insertBefore(n, pop.querySelector(".shl"));
+    }
+    return s.take;
   }
 }
 
@@ -5961,7 +6117,15 @@ function updateTrail(now) {
 }
 
 /* ---------- Drawing a map: shared by the small map and the big one ---------- */
-function paintFloorPlan(c, s, big) {
+// one label per team, on its biggest bay; short names when the map is small
+const SHORT_NAME = { "Engineering, Product & Design": "Engineering", "Account managers": "Accounts", "Insurance Partnerships": "Partnerships",
+  "Founders' Office": "Founders", "Health & Wellness": "Health", "Collab / deep work": "Deep work", "Plum Business": "Business", "Plum Personal": "Personal" };
+const LABEL_ZONES = (() => {
+  const area = z => z.rects.reduce((a, [x0, y0, x1, y1]) => a + (x1 - x0) * (y1 - y0), 0), best = {};
+  for (const z of ZONES) if (z.labelAt && !z.small && (!best[z.name] || area(z) > area(best[z.name]))) best[z.name] = z;
+  return Object.values(best);
+})();
+function paintFloorPlan(c, s, big, compact) {
   c.fillStyle = "#ffffff"; c.strokeStyle = "#3a3a3c"; c.lineWidth = 1.8 / s;
   for (const f of FLOORS) { c.beginPath(); f.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); c.stroke(); }
   for (const z of ZONES) { c.fillStyle = hexA(z.col, big ? .22 : .35); for (const [x0, y0, x1, y1] of z.rects) c.fillRect(x0, y0, x1 - x0, y1 - y0); }
@@ -5973,10 +6137,10 @@ function paintFloorPlan(c, s, big) {
   if (!big) return;
   // names: rooms small and grey, areas larger in their colour
   c.textAlign = "center"; c.textBaseline = "middle";
-  c.font = `400 ${11 / s}px ${FONT}`; c.fillStyle = "#6b6b6e";
-  for (const r of ROOMS) if (r.kind !== "booth" && r.x1 - r.x0 > 30) c.fillText(r.name, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
-  c.font = `500 ${15 / s}px ${FONT}`;
-  for (const z of ZONES) if (z.labelAt && !z.small) { c.fillStyle = mixHex(z.col, "#000000", .35); c.fillText(z.name, z.labelAt[0], z.labelAt[1] - 14); }
+  if (!compact) { c.font = `400 ${10 / s}px ${FONT}`; c.fillStyle = "#8a8a8e";
+    for (const r of ROOMS) if (r.kind !== "booth" && r.x1 - r.x0 > 40 && r.y1 - r.y0 > 24) c.fillText(r.name, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2); }
+  c.font = `500 ${(compact ? 11 : 14) / s}px ${FONT}`;
+  for (const z of LABEL_ZONES) { if (compact && /^Collab/.test(z.name)) continue; c.fillStyle = mixHex(z.col, "#000000", .4); c.fillText(compact ? SHORT_NAME[z.name] || z.name : z.name, z.labelAt[0], z.labelAt[1] - 14); }
   c.fillStyle = "#8a5a2b";
   for (const [n, [x0, y0, x1, y1]] of [["Reception", RECEPTION], ["Pantry", PANTRY]]) c.fillText(n, (x0 + x1) / 2, (y0 + y1) / 2);
 }
@@ -6036,9 +6200,10 @@ function drawBigMap(now) {
   cv._t = { s, ox, oy };
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
   c.setTransform(s, 0, 0, s, ox, oy);
-  paintFloorPlan(c, s / dpr, true);
+  const compact = box.width < 600;
+  paintFloorPlan(c, s / dpr, true, compact);
   // the leaders, by name
-  c.textAlign = "center"; c.textBaseline = "top"; c.font = `500 ${12 * dpr / s}px ${FONT}`;
+  c.textAlign = "center"; c.textBaseline = "top"; c.font = `400 ${(compact ? 10 : 12) * dpr / s}px ${FONT}`;
   for (const m of NPCS) {
     const errand = offerFrom(m), r = (errand ? 5 : 4) * dpr / s;
     c.fillStyle = errand ? "#e2a23b" : "#5b6ee1"; c.strokeStyle = "#ffffff"; c.lineWidth = 1.4 * dpr / s;
@@ -6261,7 +6426,7 @@ view3.addEventListener("pointermove", e => {
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (Math.hypot(p.x - p.sx, p.y - p.sy) < 6) return;
   const k = e.pointerType === "touch" ? .0065 : .0045;
-  const sign = e.pointerType === "touch" ? -1 : 1;
+  const sign = 1;
   P1.yaw += dx * k * sign; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - dy * k * sign)); P1.turnTo = P1.pitchTo = null;
 });
 const endPtr = e => {
@@ -6285,9 +6450,20 @@ function pickAt(cx, cy) {
   }
   for (const e of EGGS) { const h = ray.intersectObject(e.hit, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = { kind: "egg", e }; } }
   const w = ray.intersectObject(STATIC, false)[0];
+  // things you can use (the coffee machine, the copier, reception): a generous ball round each, since
+  // the thing itself is part of the room's geometry
+  for (const t of TARGETS) {
+    if (t.kind !== "thing") continue;
+    const [x, y, z] = t.pos(); _sph.center.set(x, z, y); const hit = ray.ray.intersectSphere(_sph, _tp);
+    if (!hit) continue;
+    const d = hit.distanceTo(ray.ray.origin);
+    // a thing wins over someone standing just in front of it
+    if ((d < bd || (best && best.kind === "person" && d < bd + 25)) && (!w || d < w.distance + 16)) { bd = d; best = { kind: "thing", t, d }; }
+  }
   if (w && w.distance < bd - 1) return w.point.y < .6 ? { kind: "floor", x: w.point.x, y: w.point.z } : null;
   return best;
 }
+const _sph = new T3.Sphere(new T3.Vector3(), 13), _tp = new T3.Vector3();
 let marker = null;
 function tapAt(cx, cy) {
   if (!$("intro").hidden) return;
@@ -6296,7 +6472,7 @@ function tapAt(cx, cy) {
   const hit = pickAt(cx, cy);
   if (!hit) return;
   if (hit.kind === "floor") { if (onFloor(hit.x, hit.y)) { walkTo(hit.x, hit.y); marker = { x: hit.x, y: hit.y, t: performance.now() }; } return; }
-  const t = hit.kind === "person" ? targetOf(hit.m) : TARGETS.find(t => t.e === hit.e);
+  const t = hit.kind === "person" ? targetOf(hit.m) : hit.kind === "thing" ? hit.t : TARGETS.find(t => t.e === hit.e);
   if (!t) return;
   // people: if you can see them and they're not far, just talk; otherwise walk over first
   if (inReach(t) || (t.kind === "npc" && hit.d < TALK_FAR && canSee(t))) t.use();
@@ -6357,6 +6533,8 @@ function talkTo(m) {
   const qt = m.crowd ? { lines: [], after: [] } : questTalk(m), first = !m.crowd && !QS.met.has(firstOf(m));
   // on a first meeting, their story; after that, a quick hello and straight to questions
   const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
+  // people with their own patter say something new every time
+  const qp = !qt.lines.length && !m.onb && quipsFor(m); if (qp) { lines.splice(0, lines.length, ...(m.quipped ? [] : [QUIPS[m.name].hi]), ...qp); m.quipped = true; }
   Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, quiz: null, closeAfter: false });
   m.talking = true;
   if (!m.crowd) metLeader(m);
