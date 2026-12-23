@@ -165,9 +165,6 @@ function drawPortraitFace(c, m) {
     for (let i = 0; i < 20; i++) { const t = i / 19, x = X(29) + t * (X(71) - X(29)), y = 22 - Math.sin(t * Math.PI) * 9 + (r() - .5) * 3; E(x, y, 5 + r() * 2.4, 5 + r() * 2.4, P.hairCol); }
     for (let i = 0; i < 9; i++) { const t = i / 8, x = X(33) + t * (X(67) - X(33)), y = 28 - Math.sin(t * Math.PI) * 3 + r() * 2; E(x, y, 3.6 + r() * 1.5, 3.4 + r(), P.hairCol); }
     for (const s of [-1, 1]) for (let y = 30; y < 50; y += 5) E(50 + s * (X(71) - 50 + 1), y, 3.6 + r() * 1.5, 3.4, P.hairCol);
-    c.strokeStyle = P.ends || pShade(P.hairCol, 1.8); c.lineWidth = .8; c.globalAlpha = .7;
-    for (let i = 0; i < 40; i++) { const t = r(), x = X(24) + t * (X(76) - X(24)), y = 12 + r() * (P.long ? 66 : 54); if (y > 34 && x > X(33) && x < X(67)) continue; c.beginPath(); c.arc(x, y, 1.4 + r(), r() * 6, r() * 6 + 3.5); c.stroke(); }
-    c.globalAlpha = 1;
   }
 
   // beard: a shape round the jaw that leaves the mouth clear, then grain and grey
