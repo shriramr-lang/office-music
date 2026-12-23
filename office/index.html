@@ -671,16 +671,14 @@ body.mlook .crosshair { display: block; }
     <div class="brand"><h1 id="introTitle" class="wordmark" aria-label="Plum Office"><img class="logo-src" alt=""><em>Office</em></h1></div>
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
-    <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>Fill the bare Christmas tree at reception with ornaments from our leaders, and find the 10 Easter eggs hidden around the floor. Someone from the team will meet you inside and show you around.</p>
+    <p>Walk our office, meet the team, and fill the bare Christmas tree with ornaments from our leaders.</p>
     <div class="keys">
-      <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
-      <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
-      <kbd>Space</kbd><span>Talk to whoever you're looking at, from across the room. Or click them. In a conversation, pick with the arrow keys and Space</span></span>
-      <span class="touch-only"><kbd>Stick</kbd><span>Touch the lower left of the screen and drag to walk. Push it all the way to run</span>
-      <kbd>Drag</kbd><span>Drag anywhere else to look around</span>
-      <kbd>Tap</kbd><span>Tap someone to talk, something to look at it, or the floor to walk there</span></span>
-      <kbd>Menu</kbd><span>The tree, your quests and bag, and a jump straight to any area or leader. Or tap the map to walk there</span>
+      <span class="key-only"><kbd>WASD</kbd><span>Walk. Shift to run</span>
+      <kbd>Mouse</kbd><span>Look around</span>
+      <kbd>Space</kbd><span>Talk</span></span>
+      <span class="touch-only"><kbd>Left thumb</kbd><span>Walk</span>
+      <kbd>Drag</kbd><span>Look around</span>
+      <kbd>Tap</kbd><span>Talk, or use things</span></span>
     </div>
     <div class="row"><span></span><div class="acts"><button type="button" class="btn play" id="introGo">Start exploring</button></div></div>
   </div>
@@ -4658,14 +4656,10 @@ const greeter = () => CROWD.find(m => m.greeter);
 function onbLines() {
   const touch = matchMedia("(pointer: coarse)").matches;
   return [
-    ["Hey, you must be new! I'm Lincy, from People Success. Welcome to Plum's office.", null],
-    ["Quick tour. See that Christmas tree at reception? It's completely bare this year.", "tree"],
-    ["Every one of our leaders has an ornament for it, 14 in all. Your job is to talk them into giving you theirs.", "#treeBtn"],
-    ["Some will just hand it over. Some want a proper chat first, some will quiz you on what they told you, and some need a favour. Anyone on the floor will tell you who's easiest.", null],
-    ["To find people, open the map in the corner. It shows every leader. When someone sends you on an errand, a glowing trail on the floor will show you the way.", ".mini"],
-    [touch ? "To talk to someone, just tap them. Push the stick all the way to run." : "To talk to someone, walk up and press Space, or click them. Hold Shift to run.", null],
-    ["The menu has your quests, your bag, and a shortcut to any leader or team.", "#menuBtn"],
-    ["Prayat's the easiest one to start with. Off you go, and shout if you need me!", "#quest"],
+    ["Hey, welcome! I'm Lincy. Our Christmas tree is bare this year.", "tree"],
+    ["Every leader has an ornament for it. Get all 14.", "#treeBtn"],
+    [touch ? "Tap anyone to chat. The map shows where everyone sits." : "Walk up to anyone and press Space to chat. The map shows where everyone sits.", ".mini"],
+    ["Prayat's the easiest. Start there!", "#quest"],
   ];
 }
 let onbTries = 0;
@@ -4691,7 +4685,6 @@ function finishOnboarding() {
   try { localStorage.setItem("plum-office-onboarded", "1"); } catch (e) {}
   if (g) { g.onb = null; g.lines = ["Found anyone easy yet? Prayat's a good start. The map in the corner shows where everyone sits.", GOSSIP[1]]; g.wait = 4; }
   QS.track = "main"; saveQS(); syncQuests();
-  setTimeout(() => toast("Open the map to find your first leader 🎄"), 400);
 }
 // light up whatever she's talking about
 let onbLit = null, onbLine = -1;
@@ -5324,15 +5317,37 @@ function buildCrowd() {
   }
 }
 // a walker picks somewhere to go, walks there, waits a moment and goes again
+// would this step bring a walker too close to you, or to someone standing, than they are already?
+const SPACE_YOU = 18, SPACE_THEM = 11;
+function crowding(m, x, y) {
+  const dMe = Math.hypot(x - ME.x, y - ME.y);
+  if (dMe < SPACE_YOU && dMe < Math.hypot(m.x - ME.x, m.y - ME.y)) return true;
+  for (const o of CROWD) { if (o === m || o.seated) continue; const d = Math.hypot(x - o.x, y - o.y); if (d < SPACE_THEM && d < Math.hypot(m.x - o.x, m.y - o.y)) return true; }
+  for (const o of NPCS) { if (o.seated) continue; const d = Math.hypot(x - o.x, y - o.y); if (d < SPACE_THEM && d < Math.hypot(m.x - o.x, m.y - o.y)) return true; }
+  return false;
+}
 function moveWalkers(dt) {
   for (const m of CROWD) {
     if (!m.walker) continue;
     if (m.talking) { m.moving = false; continue; }
+    // you're right on top of them: they take a step back
+    { const ax = m.x - ME.x, ay = m.y - ME.y, ad = Math.hypot(ax, ay);
+      if (ad < 13 && ad > .01 && !m.greeter) { const bx = m.x + ax / ad * 14 * dt, by = m.y + ay / ad * 14 * dt; if (canStand(bx, by)) { m.x = bx; m.y = by; m.heading = Math.atan2(-ax, -ay); m.moving = false; continue; } } }
     if (m.path && m.path.length) {
       const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, dd = Math.hypot(dx, dy), s = 22 * dt;
       if (dd > .01) m.heading = Math.atan2(dx, dy);
       if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; if (m.onArrive) { const f = m.onArrive; m.onArrive = null; f(); } } }
-      else { m.x += dx / dd * s; m.y += dy / dd * s; m.moving = true; }
+      else {
+        // personal space: don't walk into you or into anyone standing; step round them, or wait and go another way
+        const ux = dx / dd, uy = dy / dd;
+        let step = [m.x + ux * s, m.y + uy * s];
+        if (crowding(m, ...step)) {
+          step = null;
+          for (const side of [1, -1]) { const sx = m.x + (ux * .5 - uy * side) * s, sy = m.y + (uy * .5 + ux * side) * s; if (canStand(sx, sy) && !crowding(m, sx, sy)) { step = [sx, sy]; break; } }
+        }
+        if (step) { m.x = step[0]; m.y = step[1]; m.moving = true; m.blocked = 0; }
+        else { m.moving = false; m.blocked = (m.blocked || 0) + dt; if (m.blocked > 1.5) { m.blocked = 0; m.path = null; m.onArrive = null; m.wait = .3; } }
+      }
       continue;
     }
     m.moving = false;
@@ -5393,7 +5408,7 @@ function updatePeople(now, dt) {
 const QUESTS = [
   { id: "main", giver: "Abhishek", title: "Fill the Christmas tree", auto: true,
     steps: [
-      { ornAll: true, task: () => `Convince the leaders to give you their ornaments (${ornCount()} of ${ORN_REST})` },
+      { ornAll: true, task: () => `Get ornaments from the leaders: ${ornCount()} of ${ORN_REST}` },
       { who: "Abhishek", task: () => "Ask Abhishek for the star", say: [
         "You've got all of them? Every single leader? That's more than some of our new joiners manage in their first month!",
         "And now you know how Plum works. Every team you talked to is about one thing: making sure health insurance actually works when someone needs it.",
@@ -6009,14 +6024,14 @@ function buildDecor3() {
     garland(q, d);
   }
   // baubles hanging from the ceiling over the open floor
-  for (let y = 46; y < WY; y += 82) for (let x = 46 + (Math.floor(y / 82) % 2) * 41; x < WX; x += 82) {
+  for (let y = 60; y < WY; y += 124) for (let x = 60 + (Math.floor(y / 124) % 2) * 62; x < WX; x += 124) {
     if (!onFloor(x, y) || ROOMS.some(q => x > q.x0 - 6 && x < q.x1 + 6 && y > q.y0 - 6 && y < q.y1 + 6)) continue;
     if (ZONES.some(z => z.labelAt && Math.hypot(z.labelAt[0] - x, z.labelAt[1] - y) < 26)) continue;
-    const z = CEIL - 9 - r() * 9, col = ["#d63a3a", "#e2a23b", "#5b6ee1", "#ffffff", "#2f7f57", "#f6a6c9"][Math.floor(r() * 6)];
+    const z = CEIL - 5 - r() * 4, col = ["#d63a3a", "#e2a23b", "#5b6ee1", "#ffffff", "#2f7f57", "#f6a6c9"][Math.floor(r() * 6)];
     line(LIT, [x, y, CEIL], [x, y, z + 2.4]);
     cyl3(x, y, z + 2, z + 2.9, .7, "#e2a23b", { n: 6 });
     pourAt(SPH(10, 8), col, x, y, z, 2.6);
-    if (r() < .5) { const x2 = x + 8, z2 = z + 4; line(LIT, [x2, y, CEIL], [x2, y, z2 + 1.6]); pourAt(SPH(8, 6), ["#ffd95c", "#ee6f6a", "#7cc7f2"][Math.floor(r() * 3)], x2, y, z2, 1.7); }
+    if (r() < .25) { const x2 = x + 8, z2 = z + 4; line(LIT, [x2, y, CEIL], [x2, y, z2 + 1.6]); pourAt(SPH(8, 6), ["#ffd95c", "#ee6f6a", "#7cc7f2"][Math.floor(r() * 3)], x2, y, z2, 1.7); }
   }
 }
 // an oval rug in rings
@@ -6779,7 +6794,7 @@ syncEggs(); syncQuests();
 $("prompt").addEventListener("click", e => { e.stopPropagation(); const n = nearest(); if (n && !dlg.open) n.use(); });
 
 /* ---------- Each frame ---------- */
-function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 84 : 76; camera.updateProjectionMatrix(); }
+function resize3() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 90 : 82; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize3); resize3();
 let lastT = performance.now(), roomNow = null;
 function frame(now) {
