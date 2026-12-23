@@ -414,12 +414,12 @@ function buildWallThings() {
   logo.complete ? paintLogo() : logo.addEventListener("load", paintLogo);
   panel(sign, RX0 + .3, RY0 + 50, 26, 40, 38, "E");
   // the Humanise picture, further along the same wall
-  const pic = canvasTex(394, 315, (x, w, h) => { x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h); });
-  const paintPic = () => { const im = HUMANISE_IMG[0]; if (!im.naturalWidth) return; pic.userData.x.drawImage(im, 83, 0, 394, 315, 0, 0, 394, 315); pic.needsUpdate = true; };
+  // one framed print: a dark frame and a white mount drawn round the picture, so it all lines up
+  const FR = 14, MT = 26, pic = canvasTex(394 + 2 * (FR + MT), 315 + 2 * (FR + MT), (x, w, h) => { x.fillStyle = "#2b2b2d"; x.fillRect(0, 0, w, h); x.fillStyle = "#fbf8f1"; x.fillRect(FR, FR, w - 2 * FR, h - 2 * FR); });
+  const paintPic = () => { const im = HUMANISE_IMG[0]; if (!im.naturalWidth) return; pic.userData.x.drawImage(im, 83, 0, 394, 315, FR + MT, FR + MT, 394, 315); pic.needsUpdate = true; };
   HUMANISE_IMG[0].complete ? paintPic() : HUMANISE_IMG[0].addEventListener("load", paintPic);
-  const py = (PRINT[1] + PRINT[2]) / 2, pwid = PRINT[2] - PRINT[1];
-  box3(RX0 + .1, PRINT[1] - 1, 20, RX0 + .7, PRINT[2] + 1, 42, "#ffffff");
-  panel(pic, RX0 + .8, py, 31, pwid, pwid * 315 / 394, "E");
+  const py = (PRINT[1] + PRINT[2]) / 2, pwid = PRINT[2] - PRINT[1], phei = pwid * (315 + 2 * (FR + MT)) / (394 + 2 * (FR + MT));
+  panel(pic, RX0 + .35, py, 31, pwid, phei, "E");
   EGG3.album = [RX0 + .9, py, 31, pwid, 18, "y"];
   // the clock over the north pantry
   const clk = canvasTex(200, 200, () => {});

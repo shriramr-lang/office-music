@@ -89,7 +89,7 @@ function buildDecor3() {
     if (windows || L < 60 || (Math.abs(dx) > .01 && Math.abs(dy) > .01)) continue;
     let nx = -dy / L, ny = dx / L; if (!onFloor((a[0] + b[0]) / 2 + nx * 3, (a[1] + b[1]) / 2 + ny * 3)) { nx = -nx; ny = -ny; }
     const face = nx > .5 ? "E" : nx < -.5 ? "W" : ny > .5 ? "S" : "N";
-    for (let s2 = 50; s2 < L - 40; s2 += 110) { const x = a[0] + dx / L * s2 + nx * .2, y = a[1] + dy / L * s2 + ny * .2; if (onFloor(x + nx * 8, y + ny * 8) && clearOf(x + nx * 6, y + ny * 6, 12)) poster(x, y, 32, face, 1.15); }
+    for (let s2 = 50; s2 < L - 40; s2 += 110) { const x = a[0] + dx / L * s2 + nx * .2, y = a[1] + dy / L * s2 + ny * .2; if (onFloor(x + nx * 8, y + ny * 8) && clearOf(x + nx * 6, y + ny * 6, 12) && Math.hypot(x - PRINT[0], y - (PRINT[1] + PRINT[2]) / 2) > 30 && Math.hypot(x - RX0, y - (RY0 + 50)) > 30) poster(x, y, 32, face, 1.15); }
   }
   // wreaths over the meeting room doors, and garlands with lights round the rooms
   for (const q of ROOMS.filter(q => q.kind !== "solid")) {
