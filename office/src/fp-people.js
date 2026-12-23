@@ -405,22 +405,23 @@ const QUIPS = {};
 const COFFEE_GUY = "Noirrit Chaki", JESTER = "Nakul Madhusudhan";
 // Gana always has something for you to read: from #readings, #plum-book-club and #the-culture-club
 const READER = "Ganapathi Ramanathan", READINGS = [
-  "Read Kitchen Confidential by Anthony Bourdain. 10 on 5. It's about loving the work you do.",
-  "Read Masters of Doom. Non-fiction, about two people building something wild together. Thank me later.",
-  "Read The Will of the Many, then The Strength of the Few. Fiction. Thank me later.",
-  "Read Glorious Exploits by Ferdia Lennon. Thank me later.",
-  "Read Climate Capitalism. It makes the business case for saving the world, not just the moral one.",
-  "Read Isles of the Emberdark by Brandon Sanderson. Read a few of his other books first, though. Banger cover art too.",
-  "Read How Complex Systems Fail. It's short. Saurabh put it on my feed, and it's a banger Sunday night read.",
-  "Read Patrick Collison's list of people doing ambitious things fast. It's on his site, under 'fast'.",
-  "Read There Will Come Soft Rains by Ray Bradbury. One sitting, and it stays with you.",
-  "Read Farnam Street's piece on entropy. Everything falls apart unless someone keeps putting energy in.",
-  "Asher swears by The Anthropocene Reviewed by John Green. Short essays rating ordinary things out of five. Great if your attention span is shot.",
-  "Asher also says read Flowers for Algernon. The 'why did nobody make me read this earlier' kind.",
-  "Alekhya's on the Vorkosigan Saga. Read it in story order, not publication order. She's 15 books in.",
-  "Book club pick a while back was Deeplight by Frances Hardinge. Easy read, great worldbuilding.",
-  "Alekhya recommends the Dresden Files audiobooks. Spike from Buffy narrates them.",
-  "The Secret History by Donna Tartt came up at book club. Unreliable narrators, done brilliantly.",
+  // only what Gana himself has recommended on Slack (#the-culture-club and #readings), in his words where we can
+  "Kitchen Confidential, by Anthony Bourdain. A 10/5 read. It takes you right into the head of a master craftsman.",
+  "Climate Capitalism. It makes the business case for saving the world, not the activist one. Solid read.",
+  "Masters of Doom. Non-fiction, about the two Johns who made Doom. Thank me later.",
+  "The Will of the Many, then The Strength of the Few. Both fiction. Thank me later.",
+  "Glorious Exploits, by Ferdia Lennon. Thank me later.",
+  "Isles of the Emberdark, Brandon Sanderson's latest. Read a few of his others first to catch the references. Banger cover art too.",
+  "There Will Come Soft Rains, by Ray Bradbury. A short story you can read on your lunch break.",
+  "How Complex Systems Fail, at how.complexsystems.fail. A banger Sunday night read. Saurabh put it on my feed.",
+  "Patrick Collison's 'Fast' list: people quickly doing ambitious things together.",
+  "Farnam Street on entropy, at fs.blog/entropy. A great read.",
+  "'Six Months of Managing' on morepablo.com. A banger if you've ever managed people.",
+  "Felix Rieseberg's 'Hunger Beats Tenure'. Advice for junior engineers, and a reminder to myself.",
+  "George Orwell's 'Politics and the English Language'. On writing clearly. Still holds up.",
+  "Colossus's 'Inside Notion' and 'Inside Cursor'. Great reads on company culture.",
+  "'The Decline of Deviance' on Experimental History. Why we need to be a bit weird in a conformist world.",
+  "Harry Frankfurt's 'On Bullshit'. Short, and exactly what it says.",
 ];
 // Nakul tells you a joke every single time
 const JOKES = [
@@ -443,7 +444,11 @@ Object.assign(QUIPS, PERSONA);
 // two lines of their own, picked fresh; now and then one is a tip about the ornaments instead
 function quipsFor(m) {
   const Q = QUIPS[m.name]; if (!Q) return null;
-  if (m.name === READER) { m.book = ((m.book ?? Math.floor(Math.random() * READINGS.length)) + 1) % READINGS.length; return [Q.hi, READINGS[m.book]]; }
+  if (m.name === READER) {
+    // the first chat: an offer, then a first pick; after that, a new pick every time
+    if (m.book == null) { m.book = Math.floor(Math.random() * READINGS.length); return [Q.hi, "Btw, come talk to me whenever you need a book recommendation. I love reading.", "My first pick for you is " + READINGS[m.book]]; }
+    m.book = (m.book + 1) % READINGS.length; return [Q.hi, READINGS[m.book]];
+  }
   if (m.name === JESTER) { m.joke = ((m.joke ?? Math.floor(Math.random() * JOKES.length)) + 1) % JOKES.length; return [Q.hi, JOKES[m.joke]]; }
   // a few people have something they always say first: Lincy's room names, Aashikaa's sparkle tip
   if (Q.first && !m.toldFirst) { m.toldFirst = true; return [Q.hi, Q.first]; }

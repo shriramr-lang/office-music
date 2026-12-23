@@ -488,12 +488,12 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .chip b { font-weight: 400 !important; color: #d6545a; }
 .where { background: #fffbe9; }
 .menu .travel { display: grid; gap: 8px; }
-.menu .travel h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.menu .travel h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .tlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.tlist button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1.2 var(--font-label); text-align: left; cursor: pointer; }
-.tlist button i { width: 9px; height: 9px; flex: none; }
-.tlist button:hover, .tlist button:focus-visible { background: #f3f7fb; outline: none; }
-.tlist button[aria-current="true"] { background: #fffbe9; }
+.tlist button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border: 1px solid var(--edge); background: var(--surface); color: var(--fg); font: 400 13px/1.2 var(--font-label); text-align: left; cursor: pointer; }
+.tlist button i { width: 9px; height: 9px; flex: none; box-shadow: 0 0 0 1px var(--edge); }
+.tlist button:hover, .tlist button:focus-visible { background: var(--accent-soft); outline: none; }
+.tlist button[aria-current="true"] { background: var(--accent-soft); }
 .fade { position: fixed; inset: 0; z-index: 4; background: #f1ede6; pointer-events: none; animation: fadeOut .45s ease-out forwards; }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 .goto { position: relative; }
@@ -540,7 +540,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .dlg .choices > *:focus-visible { outline: 2px solid #5b6ee1; outline-offset: 1px; }
 .dlg .x { position: absolute; top: 8px; right: 10px; width: 26px; height: 26px; border: 0; background: none; cursor: pointer; font: 400 20px/1 var(--font-label); color: #6b6b6e; }
 .menu .links { display: grid; gap: 8px; }
-.menu .links h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.menu .links h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .menu .links div { display: flex; flex-wrap: wrap; gap: 8px; }
 .menu .links a { text-decoration: none; }
 .toasts { position: fixed; left: 50%; top: calc(max(12px, env(safe-area-inset-top, 0px)) + 58px); transform: translateX(-50%); z-index: 8; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
@@ -548,9 +548,9 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 @keyframes toastIn { from { transform: translateY(-8px); opacity: 0; } }
 .zoomer { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 5; }
 .menu .eggs { display: grid; gap: 6px; }
-.menu .eggs h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
-.menu .eggs ol { margin: 0; padding-left: 28px; display: grid; gap: 4px; font-size: 14px; color: #6b6b6e; }
-.menu .eggs li.got { color: #2b2b2d; }
+.menu .eggs h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.menu .eggs ol { margin: 0; padding-left: 28px; display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.menu .eggs li.got { color: var(--fg); }
 .intro .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 15px; }
 .intro .keys kbd { font: 400 12px/1 var(--font-label); padding: 4px 7px; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #3a3a3c; background: #fff; color: #2b2b2d; white-space: nowrap; justify-self: start; }
 @media (max-width: 640px) {
@@ -621,33 +621,33 @@ body.mlook .crosshair { display: block; }
 .menu .top { margin-right: 44px; }
 .menu .menu-logo { height: 24px; margin-bottom: 0; }
 .menu .wordmark { display: flex; align-items: flex-end; gap: 10px; font-size: 34px; }
-.mtabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #3a3a3c; flex: none; }
-.mtabs button { padding: 10px 4px; border: 0; border-left: 1px solid #3a3a3c; background: #fff; color: #2b2b2d; font: 400 13px/1 var(--font-label); cursor: pointer; white-space: nowrap; }
+.mtabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--edge); flex: none; }
+.mtabs button { padding: 10px 4px; border: 0; border-left: 1px solid var(--edge); background: var(--surface); color: var(--fg); font: 400 13px/1 var(--font-label); cursor: pointer; white-space: nowrap; }
 .mtabs button:first-child { border-left: 0; }
-.mtabs button[aria-selected="true"] { background: #2b2b2d; color: #fff; }
+.mtabs button[aria-selected="true"] { background: var(--fg); color: var(--surface); }
 .mtabs button span { opacity: .7; }
 .mpanes { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .mpane { display: grid; gap: 16px; align-content: start; }
 .mpane[hidden] { display: none; }
-.mnote { margin: 0; color: #6b6b6e; font-size: 14px; }
-.menu .foot { flex: none; display: grid; gap: 10px; border-top: 1px dashed #c9c4bc; padding-top: 14px; }
+.mnote { margin: 0; color: var(--muted); font-size: 14px; }
+.menu .foot { flex: none; display: grid; gap: 10px; border-top: 1px dashed var(--edge); padding-top: 14px; }
 .menu .foot .transport { gap: 8px; }
-.mlinks { margin: 0; font-size: 13px; color: #6b6b6e; }
-.mlinks a { color: #2b2b2d; }
-.mlinks .mreset { float: right; border: 0; background: none; padding: 0; color: #6b6b6e; text-decoration: underline; cursor: pointer; font-size: 13px; }
+.mlinks { margin: 0; font-size: 13px; color: var(--muted); }
+.mlinks a { color: var(--fg); }
+.mlinks .mreset { float: right; border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
 .menu .qlog[hidden] { display: none; }
-.menu .qlog li.more { color: #6b6b6e; border-top: 1px dashed #c9c4bc; padding-top: 10px; margin-top: 4px; }
+.menu .qlog li.more { color: var(--muted); border-top: 1px dashed var(--edge); padding-top: 10px; margin-top: 4px; }
 .menu .qlog { display: grid; gap: 8px; }
-.menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.menu .qlog h3 { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .menu .qlog ol, .menu .qlog ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .menu .qlog li { display: grid; gap: 2px; font-size: 14px; }
 .menu .qlog li b { font-weight: 400 !important; }
-.menu .qlog li span { font-size: 13px; color: #6b6b6e; }
-.menu .qlog li.on button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid #3a3a3c; background: #fffbe9; color: #2b2b2d; font: inherit; cursor: pointer; }
-.menu .qlog li.open { color: #6b6b6e; }
+.menu .qlog li span { font-size: 13px; color: var(--muted); }
+.menu .qlog li.on button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--edge); background: var(--accent-soft); color: var(--fg); font: inherit; cursor: pointer; }
+.menu .qlog li.open { color: var(--muted); }
 .menu .qlog li.done b::after { content: " ✓"; color: #2f7f57; }
 .menu .bagl li { display: flex; gap: 8px; align-items: center; }
-.menu .bagl li.none { color: #6b6b6e; font-size: 13px; }
+.menu .bagl li.none { color: var(--muted); font-size: 13px; }
 .joy.run { border-color: #d6545a; background: rgba(238,111,106,.25); }
 @media (max-width: 640px) { .hud .lbl { display: none; } .hud .chip { padding: 0 10px; } .quest { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); max-width: calc(100vw - 160px); padding: 7px 10px; } .quest strong { font-size: 14px; } .quest .qk, .quest small { font-size: 10px; } .quest #questTask { font-size: 13px; line-height: 1.3; } }
 .touch-only { display: none; }
@@ -5283,22 +5283,23 @@ const QUIPS = {};
 const COFFEE_GUY = "Noirrit Chaki", JESTER = "Nakul Madhusudhan";
 // Gana always has something for you to read: from #readings, #plum-book-club and #the-culture-club
 const READER = "Ganapathi Ramanathan", READINGS = [
-  "Read Kitchen Confidential by Anthony Bourdain. 10 on 5. It's about loving the work you do.",
-  "Read Masters of Doom. Non-fiction, about two people building something wild together. Thank me later.",
-  "Read The Will of the Many, then The Strength of the Few. Fiction. Thank me later.",
-  "Read Glorious Exploits by Ferdia Lennon. Thank me later.",
-  "Read Climate Capitalism. It makes the business case for saving the world, not just the moral one.",
-  "Read Isles of the Emberdark by Brandon Sanderson. Read a few of his other books first, though. Banger cover art too.",
-  "Read How Complex Systems Fail. It's short. Saurabh put it on my feed, and it's a banger Sunday night read.",
-  "Read Patrick Collison's list of people doing ambitious things fast. It's on his site, under 'fast'.",
-  "Read There Will Come Soft Rains by Ray Bradbury. One sitting, and it stays with you.",
-  "Read Farnam Street's piece on entropy. Everything falls apart unless someone keeps putting energy in.",
-  "Asher swears by The Anthropocene Reviewed by John Green. Short essays rating ordinary things out of five. Great if your attention span is shot.",
-  "Asher also says read Flowers for Algernon. The 'why did nobody make me read this earlier' kind.",
-  "Alekhya's on the Vorkosigan Saga. Read it in story order, not publication order. She's 15 books in.",
-  "Book club pick a while back was Deeplight by Frances Hardinge. Easy read, great worldbuilding.",
-  "Alekhya recommends the Dresden Files audiobooks. Spike from Buffy narrates them.",
-  "The Secret History by Donna Tartt came up at book club. Unreliable narrators, done brilliantly.",
+  // only what Gana himself has recommended on Slack (#the-culture-club and #readings), in his words where we can
+  "Kitchen Confidential, by Anthony Bourdain. A 10/5 read. It takes you right into the head of a master craftsman.",
+  "Climate Capitalism. It makes the business case for saving the world, not the activist one. Solid read.",
+  "Masters of Doom. Non-fiction, about the two Johns who made Doom. Thank me later.",
+  "The Will of the Many, then The Strength of the Few. Both fiction. Thank me later.",
+  "Glorious Exploits, by Ferdia Lennon. Thank me later.",
+  "Isles of the Emberdark, Brandon Sanderson's latest. Read a few of his others first to catch the references. Banger cover art too.",
+  "There Will Come Soft Rains, by Ray Bradbury. A short story you can read on your lunch break.",
+  "How Complex Systems Fail, at how.complexsystems.fail. A banger Sunday night read. Saurabh put it on my feed.",
+  "Patrick Collison's 'Fast' list: people quickly doing ambitious things together.",
+  "Farnam Street on entropy, at fs.blog/entropy. A great read.",
+  "'Six Months of Managing' on morepablo.com. A banger if you've ever managed people.",
+  "Felix Rieseberg's 'Hunger Beats Tenure'. Advice for junior engineers, and a reminder to myself.",
+  "George Orwell's 'Politics and the English Language'. On writing clearly. Still holds up.",
+  "Colossus's 'Inside Notion' and 'Inside Cursor'. Great reads on company culture.",
+  "'The Decline of Deviance' on Experimental History. Why we need to be a bit weird in a conformist world.",
+  "Harry Frankfurt's 'On Bullshit'. Short, and exactly what it says.",
 ];
 // Nakul tells you a joke every single time
 const JOKES = [
@@ -5321,7 +5322,11 @@ Object.assign(QUIPS, PERSONA);
 // two lines of their own, picked fresh; now and then one is a tip about the ornaments instead
 function quipsFor(m) {
   const Q = QUIPS[m.name]; if (!Q) return null;
-  if (m.name === READER) { m.book = ((m.book ?? Math.floor(Math.random() * READINGS.length)) + 1) % READINGS.length; return [Q.hi, READINGS[m.book]]; }
+  if (m.name === READER) {
+    // the first chat: an offer, then a first pick; after that, a new pick every time
+    if (m.book == null) { m.book = Math.floor(Math.random() * READINGS.length); return [Q.hi, "Btw, come talk to me whenever you need a book recommendation. I love reading.", "My first pick for you is " + READINGS[m.book]]; }
+    m.book = (m.book + 1) % READINGS.length; return [Q.hi, READINGS[m.book]];
+  }
   if (m.name === JESTER) { m.joke = ((m.joke ?? Math.floor(Math.random() * JOKES.length)) + 1) % JOKES.length; return [Q.hi, JOKES[m.joke]]; }
   // a few people have something they always say first: Lincy's room names, Aashikaa's sparkle tip
   if (Q.first && !m.toldFirst) { m.toldFirst = true; return [Q.hi, Q.first]; }
