@@ -451,10 +451,10 @@ function quipsFor(m) {
   }
   if (m.name === JESTER) { m.joke = ((m.joke ?? Math.floor(Math.random() * JOKES.length)) + 1) % JOKES.length; return [Q.hi, JOKES[m.joke]]; }
   // a few people have something they always say first: Lincy's room names, Aashikaa's sparkle tip
-  if (Q.first && !m.toldFirst) { m.toldFirst = true; return [Q.hi, Q.first]; }
+  if (Q.first && !m.toldFirst) { m.toldFirst = true; return [Q.hi, typeof Q.first === "function" ? Q.first() : Q.first]; }
   // Noirrit always has a coffee fact; everyone else, a line of theirs or a tip
-  const tip = m.name !== COFFEE_GUY && Math.random() < .5;
-  return [Q.hi, tip ? GOSSIP[Math.floor(Math.random() * GOSSIP.length)] : Q.pool[Math.floor(Math.random() * Q.pool.length)]];
+  const tip = m.name !== COFFEE_GUY && Math.random() < .5, tips = GOSSIP;
+  return [Q.hi, tip ? tips[Math.floor(Math.random() * tips.length)] : Q.pool[Math.floor(Math.random() * Q.pool.length)]];
 }
 function teammateLines(t, k) {
   if (QUIPS[t.name]) return [QUIPS[t.name].hi, QUIPS[t.name].pool[0]];

@@ -45,6 +45,7 @@ const PERSONA = {
   "Puneet Murthika": { hi: "Hi! I'm Puneet. I manage some of our larger accounts.",
     pool: ["Every client ask gets a plan, not just a reply.", "I check the numbers before they go to any client."] },
   "Prakrut Shah": { hi: "Hi! I'm Prakrut. I manage accounts and help bring new features to our clients.",
+    first: () => matchMedia("(pointer: coarse)").matches ? "Pro tip: push your thumb past the edge of the stick and you'll run. Saves a lot of time round here." : "Pro tip: hold Shift and you'll run. Saves a lot of time round here.",
     pool: ["When a client needs something, I push to get it live fast.", "Our app does most things already. I help people find them."] },
   "Srishti Patil": { hi: "Hi! I'm Srishti. I look after our enterprise clients day to day.",
     pool: ["Adding a family member to a policy should take minutes. I make sure it does.", "Most questions are about what's covered. I love answering those."] },

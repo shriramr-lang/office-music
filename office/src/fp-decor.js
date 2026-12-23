@@ -94,14 +94,20 @@ function buildDecor3() {
   // wreaths over the meeting room doors, and garlands with lights round the rooms
   for (const q of ROOMS.filter(q => q.kind !== "solid")) {
     const d = doorOf(q), zc = (PART_HI + CEIL) / 2, dcx = (d.x0 + d.x1) / 2, dcy = (d.y0 + d.y1) / 2;
-    const at = { N: [dcx, q.y0 - 1, "N"], S: [dcx, q.y1 + 1, "S"], W: [q.x0 - 1, dcy, "W"], E: [q.x1 + 1, dcy, "E"] }[d.side];
-    wreath(at[0], at[1], zc, at[2]);
+    // the wreath hangs beside the room's name over the door, not on top of it; on a short wall there's no room for one
+    const off = Math.max((d.side === "N" || d.side === "S" ? d.x1 - d.x0 : d.y1 - d.y0) / 2, q.name.length * 1.45) + 7;
+    const at = { N: [dcx + off, q.y0 - 1, "N"], S: [dcx + off, q.y1 + 1, "S"], W: [q.x0 - 1, dcy + off, "W"], E: [q.x1 + 1, dcy + off, "E"] }[d.side];
+    const room = d.side === "N" || d.side === "S" ? at[0] < q.x1 - 6 : at[1] < q.y1 - 6;
+    const at2 = { N: [dcx - off, q.y0 - 1], S: [dcx - off, q.y1 + 1], W: [q.x0 - 1, dcy - off], E: [q.x1 + 1, dcy - off] }[d.side];
+    const room2 = d.side === "N" || d.side === "S" ? at2[0] > q.x0 + 6 : at2[1] > q.y0 + 6;
+    if (room) wreath(at[0], at[1], zc, at[2]); else if (room2) wreath(at2[0], at2[1], zc, d.side);
     garland(q, d);
   }
   // baubles hanging from the ceiling over the open floor
   for (let y = 60; y < WY; y += 124) for (let x = 60 + (Math.floor(y / 124) % 2) * 62; x < WX; x += 124) {
     if (!onFloor(x, y) || ROOMS.some(q => x > q.x0 - 6 && x < q.x1 + 6 && y > q.y0 - 6 && y < q.y1 + 6)) continue;
     if (ZONES.some(z => z.labelAt && Math.hypot(z.labelAt[0] - x, z.labelAt[1] - y) < 26)) continue;
+    if (SIGN_SPOTS.some(([sx, sy, rr]) => Math.hypot(sx - x, sy - y) < rr + 4)) continue;
     const z = CEIL - 5 - r() * 4, col = ["#d63a3a", "#e2a23b", "#5b6ee1", "#ffffff", "#2f7f57", "#f6a6c9"][Math.floor(r() * 6)];
     line(LIT, [x, y, CEIL], [x, y, z + 2.4]);
     cyl3(x, y, z + 2, z + 2.9, .7, "#e2a23b", { n: 6 });
@@ -111,9 +117,9 @@ function buildDecor3() {
 }
 // an oval rug in rings
 function rug(x, y, rx, ry, cols) {
-  cyl3(x, y, .14, .4, rx, cols[0], { n: 28, ry: ry / rx });
-  cyl3(x, y, .4, .5, rx * .78, cols[1], { n: 28, ry: ry / rx });
-  cyl3(x, y, .5, .6, rx * .5, cols[2], { n: 28, ry: ry / rx });
+  cyl3(x, y, .14, .6, rx, cols[0], { n: 28, ry: ry / rx });
+  cyl3(x, y, .6, .72, rx * .78, cols[1], { n: 28, ry: ry / rx });
+  cyl3(x, y, .72, .84, rx * .5, cols[2], { n: 28, ry: ry / rx });
 }
 // a floor lamp with a warm shade
 function lamp(x, y) {

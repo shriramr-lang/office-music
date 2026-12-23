@@ -53,7 +53,7 @@ const ornCount = () => ORNAMENTS.filter(o => o.kind !== "star" && QS.orn.has(o.i
 
 /* ---------- What people around the floor say about who's easy to convince ---------- */
 const GOSSIP = [
-  "Btw, talk to Prayat. He's the easiest. He'll just give you his ornament.",
+  matchMedia("(pointer: coarse)").matches ? "Btw, the office is bigger than it looks. Push the stick all the way to run." : "Btw, the office is bigger than it looks. Hold Shift to run.",
   "Btw, talk to Sarthak. Have a proper chat with him first, then ask for his ornament.",
   "Btw, talk to Arun. Ask him a few questions before you ask for anything.",
   "Btw, talk to Shreyas. He'll quiz you on SOEB, so listen when he talks.",

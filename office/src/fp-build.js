@@ -114,35 +114,37 @@ function floorPoly(pts, z, col, B = LIT, down = false) {
   const tris = T3.ShapeUtils.triangulateShape(pts.map(([x, y]) => new T3.Vector2(x, y)), []);
   for (const [a, b, c] of tris) tri(B, [...pts[a], z], [...pts[b], z], [...pts[c], z], col, [0, 0, down ? -1 : 1]);
 }
+/* floor layers stand well apart (carpet 0, team tint .1, tape .18, runner .26, marble .32, runner edge .42, room floor .5),
+   or they shimmer into each other in the distance */
 function buildShell() {
-  for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f3efe7", FLAT, true); }
+  for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL - .06, "#f3efe7", FLAT, true); }   // just under the tops of the walls, so they never show through
   // the wall between the wings, floor to ceiling, with the opening into Collab / deep work left clear
   for (const [a, b] of WING_WALL) box3(a, WING_Y - 1.5, 0, b, WING_Y + 1.5, CEIL, WALL3, { side: "#efece6" });
   // each team's area: a tint of its colour on the carpet, edged with tape
   for (const z of ZONES) {
     const tint = mixHex(CARPET3, z.col, .16), tape = mixHex(CARPET3, z.col, .6);
     for (const [x0, y0, x1, y1] of z.rects) {
-      quad(LIT, [x0, y0, .05], [x1, y0, .05], [x1, y1, .05], [x0, y1, .05], tint, [0, 0, 1]);
-      for (const [a, b, c, d] of [[x0, y0, x1, y0 + .8], [x0, y1 - .8, x1, y1], [x0, y0, x0 + .8, y1], [x1 - .8, y0, x1, y1]]) quad(LIT, [a, b, .08], [c, b, .08], [c, d, .08], [a, d, .08], tape, [0, 0, 1]);
+      quad(LIT, [x0, y0, .1], [x1, y0, .1], [x1, y1, .1], [x0, y1, .1], tint, [0, 0, 1]);
+      for (const [a, b, c, d] of [[x0, y0, x1, y0 + .8], [x0, y1 - .8, x1, y1], [x0, y0, x0 + .8, y1], [x1 - .8, y0, x1, y1]]) quad(LIT, [a, b, .18], [c, b, .18], [c, d, .18], [a, d, .18], tape, [0, 0, 1]);
     }
   }
   // the walkways: a warm runner with a darker border, so the way through the office is easy to read
   for (const [x0, y0, x1, y1] of WALKWAYS) {
-    quad(LIT, [x0, y0, .09], [x1, y0, .09], [x1, y1, .09], [x0, y1, .09], RUNNER3, [0, 0, 1]);
+    quad(LIT, [x0, y0, .26], [x1, y0, .26], [x1, y1, .26], [x0, y1, .26], RUNNER3, [0, 0, 1]);
     const horiz = x1 - x0 > y1 - y0;
-    for (const [a, b, c, d] of horiz ? [[x0, y0, x1, y0 + 1.1], [x0, y1 - 1.1, x1, y1]] : [[x0, y0, x0 + 1.1, y1], [x1 - 1.1, y0, x1, y1]]) quad(LIT, [a, b, .11], [c, b, .11], [c, d, .11], [a, d, .11], RUNNER_EDGE3, [0, 0, 1]);
+    for (const [a, b, c, d] of horiz ? [[x0, y0, x1, y0 + 1.1], [x0, y1 - 1.1, x1, y1]] : [[x0, y0, x0 + 1.1, y1], [x1 - 1.1, y0, x1, y1]]) quad(LIT, [a, b, .42], [c, b, .42], [c, d, .42], [a, d, .42], RUNNER_EDGE3, [0, 0, 1]);
   }
   // marble at reception and in the pantries, with its joints
   for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) {
-    quad(LIT, [x0, y0, .1], [x1, y0, .1], [x1, y1, .1], [x0, y1, .1], MARBLE3, [0, 0, 1]);
-    for (let x = x0 + 16; x < x1; x += 16) line(LIT, [x, y0, .14], [x, y1, .14]);
-    for (let y = y0 + 16; y < y1; y += 16) line(LIT, [x0, y, .14], [x1, y, .14]);
+    quad(LIT, [x0, y0, .32], [x1, y0, .32], [x1, y1, .32], [x0, y1, .32], MARBLE3, [0, 0, 1]);
+    for (let x = x0 + 16; x < x1; x += 16) line(LIT, [x, y0, .36], [x, y1, .36]);
+    for (let y = y0 + 16; y < y1; y += 16) line(LIT, [x0, y, .36], [x1, y, .36]);
   }
-  for (const r of ROOMS) quad(LIT, [r.x0, r.y0, .12], [r.x1, r.y0, .12], [r.x1, r.y1, .12], [r.x0, r.y1, .12], r.kind === "solid" ? "#d6d3cd" : ROOMFLOOR, [0, 0, 1]);
+  for (const r of ROOMS) quad(LIT, [r.x0, r.y0, .5], [r.x1, r.y0, .5], [r.x1, r.y1, .5], [r.x0, r.y1, .5], r.kind === "solid" ? "#d6d3cd" : ROOMFLOOR, [0, 0, 1]);
   // ceiling lights: soft panels in a grid
   for (let y = 30; y < WY; y += 64) for (let x = 30; x < WX; x += 64) {
     if (!onFloor(x - 10, y - 6) || !onFloor(x + 10, y + 6)) continue;
-    quad(FLAT, [x - 9, y - 5, CEIL - .1], [x + 9, y - 5, CEIL - .1], [x + 9, y + 5, CEIL - .1], [x - 9, y + 5, CEIL - .1], "#fffdf6", [0, 0, -1]);
+    quad(FLAT, [x - 9, y - 5, CEIL - .2], [x + 9, y - 5, CEIL - .2], [x + 9, y + 5, CEIL - .2], [x - 9, y + 5, CEIL - .2], "#fffdf6", [0, 0, -1]);
   }
   // the outer walls; windowWall() says which have windows
   for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
@@ -224,13 +226,22 @@ function buildRoom(r) {
   partition("x", r.x0, r.y0, r.y1, d.side === "W" ? [d.y0 + 2, d.y1 - 2] : null);
   partition("x", r.x1, r.y0, r.y1, d.side === "E" ? [d.y0 + 2, d.y1 - 2] : null);
   for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]) post3(x, y);
-  // the room's name by the door, on the outside
-  const t = signTex(r.name, { size: 30, fg: "#2b2b2d", bg: "#ffffff" }), h = 2.6, w = h * signAspect(t);
-  const off = 1.2, zz = 30;
-  if (d.side === "N") panel(t, Math.min(r.x1 - w / 2 - 2, d.x1 + w / 2 + 1), r.y0 - off, zz, w, h, "N");
-  if (d.side === "S") panel(t, Math.min(r.x1 - w / 2 - 2, d.x1 + w / 2 + 1), r.y1 + off, zz, w, h, "S");
-  if (d.side === "W") panel(t, r.x0 - off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "W");
-  if (d.side === "E") panel(t, r.x1 + off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "E");
+  // the way in: a coral frame round the doorway, the room's name on the header right above it, and a mat outside
+  const DOOR = "#ee6f6a", t = signTex(r.name, { size: 30, fg: "#ffffff", bg: "#2b2b2d" }), dw = (d.side === "N" || d.side === "S" ? d.x1 - d.x0 : d.y1 - d.y0);
+  // never wider than the doorway and a little either side, so it can't reach the room's corner posts
+  const sw = Math.min(5.5 * signAspect(t), dw - 2), h = sw / signAspect(t), mz = PART_HI + 3 + 2.75;
+  const ins = .6;   // how far in from the glass line the frame sits
+  if (d.side === "N" || d.side === "S") {
+    const y = d.side === "N" ? r.y0 : r.y1, out = d.side === "N" ? -1 : 1, a = d.x0 + 2, b2 = d.x1 - 2;
+    box3(a - 1.2, y - ins, 0, a + .7, y + ins, PART_HI - 1.5, DOOR); box3(b2 - .7, y - ins, 0, b2 + 1.2, y + ins, PART_HI - 1.5, DOOR); box3(a - 1.2, y - ins, PART_HI - 1.5, b2 + 1.2, y + ins, PART_HI - .05, DOOR);
+    panel(t, (a + b2) / 2, y + out * 1.2, mz, sw, h, d.side);
+    box3(a, out < 0 ? y - 10 : y + 1.5, 0, b2, out < 0 ? y - 1.5 : y + 10, .62, "#c96a4e", { ink: false });
+  } else {
+    const x = d.side === "W" ? r.x0 : r.x1, out = d.side === "W" ? -1 : 1, a = d.y0 + 2, b2 = d.y1 - 2;
+    box3(x - ins, a - 1.2, 0, x + ins, a + .7, PART_HI - 1.5, DOOR); box3(x - ins, b2 - .7, 0, x + ins, b2 + 1.2, PART_HI - 1.5, DOOR); box3(x - ins, a - 1.2, PART_HI - 1.5, x + ins, b2 + 1.2, PART_HI - .05, DOOR);
+    panel(t, x + out * 1.2, (a + b2) / 2, mz, sw, h, d.side);
+    box3(out < 0 ? x - 10 : x + 1.5, a, 0, out < 0 ? x - 1.5 : x + 10, b2, .62, "#c96a4e", { ink: false });
+  }
   // the table and chairs
   for (const T of r.tables || (r.table ? [r.table] : [])) {
   const [x0, y0, x1, y1] = T.box;
@@ -305,9 +316,12 @@ function buildDesk(d) {
 }
 
 /* ---------- Furniture: each kind from the plan built in 3D ---------- */
+const PLANT_SPOTS = [];
 function plant3(x, y, kind, potCol, s = 1) {
+  PLANT_SPOTS.push([x, y, s]);
   cyl3(x, y, 0, 7 * s, 3.2 * s, potCol, { r2: 3.6 * s, n: 12, ink: true });
-  cyl3(x, y, 6.6 * s, 7 * s, 3.4 * s, "#5a3a28", { n: 12 });
+  // the soil sits just proud of the rim and inside it, so no two faces share a plane (that flickers as you move)
+  cyl3(x, y, 6.4 * s, 7 * s + .15, 3.25 * s, "#5a3a28", { n: 12 });
   const r = mulberry(Math.round(x * 13 + y * 7)), z = 7 * s;
   const tall = kind === "snake" || kind === "fiddle" ? 1 : 0;
   const n = kind === "palm" ? 9 : kind === "fern" ? 14 : kind === "agave" ? 10 : kind === "pothos" ? 12 : kind === "snake" ? 7 : 8;
@@ -462,6 +476,17 @@ function buildSigns() {
   }
 }
 
+/* is a hanging sign this wide, centred at x,y, clear of every room, pillar and outside wall? alongX: it spans x */
+const SIGN_SPOTS = [];   // hanging signs, so the baubles keep clear of them
+function spanClear(x, y, w, alongX) {
+  for (let s = -w / 2 - 1.5; s <= w / 2 + 1.51; s += .5) {
+    const px = alongX ? x + s : x, py = alongY(alongX) ? y + s : y;
+    if (!onFloor(px, py)) return false;
+    if (ROOMS.some(r => px > r.x0 - 2.2 && px < r.x1 + 2.2 && py > r.y0 - 2.2 && py < r.y1 + 2.2)) return false;
+  }
+  return true;
+}
+const alongY = alongX => !alongX;
 /* ---------- Signposts where the walkways meet: which way to each part of the office ---------- */
 function wayTex(lines) {
   const size = 40, lh = size * 1.45, pad = 22, meas = document.createElement("canvas").getContext("2d"); meas.font = `400 ${size}px ${FONT}`;
@@ -500,7 +525,14 @@ function buildWaySigns() {
       seen.add(n); lines.push([k, n]); if (lines.length >= 3) break;
     }
     if (!lines.length) continue;
-    const t = wayTex(lines), h = 3.1 * lines.length + 1.4, w = h * signAspect(t), z = CEIL - 9 - h / 2;
+    // as wide as its words, but never wider than the walkway it hangs over (the pillars stand at the edges)
+    const cross = Math.max(...WALKWAYS.filter(([a, b2, c, d2]) => x >= a && x <= c && y >= b2 && y <= d2).map(([a, b2, c, d2]) => dy ? c - a : d2 - b2), 0);
+    let t = wayTex(lines), w = Math.min((3.1 * lines.length + 1.4) * signAspect(t), Math.max(10, cross - 3));
+    // shrink it until nothing (a room's glass and header, a pillar, an outside wall) cuts through it; if that can't be done, leave it out
+    while (w > 10 && !spanClear(x, y, w, !!dy)) w -= 1;
+    if (!spanClear(x, y, w, !!dy)) continue;
+    const h = w / signAspect(t), z = CEIL - 9 - h / 2;
+    SIGN_SPOTS.push([x, y, w / 2 + 6]);
     panel(t, x, y, z, w, h, face);
     const px = dy ? w / 2 - 1 : 0, py = dx ? w / 2 - 1 : 0;
     line(LIT, [x - px, y - py, z + h / 2], [x - px, y - py, CEIL]); line(LIT, [x + px, y + py, z + h / 2], [x + px, y + py, CEIL]);

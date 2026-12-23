@@ -232,7 +232,7 @@ function buildGrid() {
 }
 // the gap in a room's wall, as a rectangle that crosses the wall
 function doorOf(r) {
-  const along = r.door === "N" || r.door === "S", L = along ? r.x1 - r.x0 : r.y1 - r.y0, w = Math.min(12, L - 6);
+  const along = r.door === "N" || r.door === "S", L = along ? r.x1 - r.x0 : r.y1 - r.y0, w = Math.min(18, L - 6);
   // a door at one end sits just in from the corner
   const off = (r.dpos || 0) * Math.max(0, L / 2 - w / 2 - 3);
   const cx = (r.x0 + r.x1) / 2 + (along ? off : 0), cy = (r.y0 + r.y1) / 2 + (along ? 0 : off);

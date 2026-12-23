@@ -524,7 +524,16 @@ mini.addEventListener("click", e => { e.stopPropagation(); bigEl ? closeBigMap()
 /* ---------- Go to: places and leaders, a tap away ---------- */
 $("travel").innerHTML = PLACES.map(([n], i) => `<button type="button" data-i="${i}"><i style="background:${zoneCol(n)}"></i>${n}</button>`).join("");
 $("travel").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b) return; e.stopPropagation(); setMenu(false); travelTo(+b.dataset.i); };
-$("leadList").innerHTML = NPCS.filter(m => m.leader).map(m => `<button type="button" data-n="${NPCS.indexOf(m)}"><i style="background:${zoneCol((LEADERS.find(l => l.name === m.name) || {}).zone)}"></i>${m.name}</button>`).join("");
+// the leaders, each marked with whether you've talked to them and got their ornament
+function syncLeaders() {
+  const ls = NPCS.filter(m => m.leader), met = ls.filter(m => QS.met.has(firstOf(m))).length;
+  $("leadNote").textContent = met ? `You've talked to ${met} of ${ls.length}. Pick anyone to walk over.` : "Pick a leader to walk over to them.";
+  $("leadList").innerHTML = ls.map(m => {
+    const o = ORN_OF(firstOf(m)), got = o && QS.orn.has(o.id), seen = QS.met.has(firstOf(m));
+    return `<button type="button" data-n="${NPCS.indexOf(m)}" class="${seen ? "met" : ""}"><i style="background:${zoneCol((LEADERS.find(l => l.name === m.name) || {}).zone)}"></i><span><span class="ln">${m.name}</span><small>${got ? "Talked · ornament ✓" : seen ? "Talked ✓" : "Not met yet"}</small></span></button>`;
+  }).join("");
+}
+syncLeaders();
 $("leadList").onclick = e => {
   const b = e.target.closest("button[data-n]"); if (!b) return;
   e.stopPropagation(); setMenu(false);
@@ -577,7 +586,7 @@ new MutationObserver(list => { if (document.querySelector(".poplayer > [role=dia
 document.addEventListener("click", e => { if (e.target !== view3 && !e.target.closest("[role=dialog]") && !e.target.closest(".hud, .menu, .dlg, .mini")) closePopups(); });
 
 /* ---------- Menu and the welcome ---------- */
-function setMenu(open, tab) { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); if (open) { keys.clear(); if (tab) menuTab(tab); } }
+function setMenu(open, tab) { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); if (open) { keys.clear(); syncLeaders(); if (tab) menuTab(tab); } }
 // the menu's tabs: one list at a time
 function menuTab(t) {
   document.querySelectorAll(".mtabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
