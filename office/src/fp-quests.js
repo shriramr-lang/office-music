@@ -168,7 +168,9 @@ function acceptQuest(q) {
   QS.track = q.id;
   saveQS(); syncQuests();
   toast(`New quest: ${q.title}`);
+  MAP_NEXT.q = q;
 }
+const MAP_NEXT = { q: null };
 // someone you talked to: count them as met, and move the main quest on once everyone's been met
 function metLeader(m) {
   const f = firstOf(m); if (!f || QS.met.has(f)) return;

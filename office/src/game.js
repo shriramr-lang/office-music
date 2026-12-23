@@ -201,6 +201,10 @@ BOARD_DESKS.forEach(d => {
 // every desk is an item; the person at it is drawn with it
 DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now), !!d.person));
 buildPlants();
+// nothing stands in the walkways
+for (let i = DESKS.length - 1; i >= 0; i--) { const d = DESKS[i], a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); if (onWalkway(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 2)) DESKS.splice(i, 1); }
+for (let i = FURNITURE.length - 1; i >= 0; i--) { const f = FURNITURE[i]; if (f.kind !== "tree" && f.block && onWalkway(...f.block, 2)) FURNITURE.splice(i, 1); }
+for (let i = PILLARS.length - 1; i >= 0; i--) { const [x, y] = PILLARS[i]; if (onWalkway(x - 5, y - 5, x + 5, y + 5, 1)) PILLARS.splice(i, 1); }
 buildGrid();
 // each team's name goes in the most open part of its area, which is also where fast travel puts you
 ZONES.forEach(z => { const avoid = [...DESKS.filter(d => d.zone === z).map(d => [d.x, d.y]), ...PILLARS, ...FURNITURE.map(f => [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2])]; // the label goes on the zone's widest part, centred across it so long names fit

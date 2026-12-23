@@ -261,6 +261,123 @@ function crowdLook(r) {
   const hr = r(); if (hr < .14) look.hat = "santa"; else if (hr < .22) look.hat = "antlers"; else if (hr < .27) { look.hat = "beanie"; look.beanie = pick(["#2f7f57", "#d63a3a", "#5b6ee1"], r); }
   return look;
 }
+// looks for the team, from their Slack photos
+const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairStyle":"short","glasses":{"col":"#141212","shape":""},
+  "top":"#e9e9e6","hair":"#1f1b19","brows":true,"beard":null},
+  "Sarun Ramachandran":{"fem":false,"skin":"#b97f55","hairStyle":"short","beard":"full","top":"#d9c3a5","hair":"#1f1b19","brows":true,"glasses":null},
+  "Gayathri G Nair":{"fem":true,"skin":"#d8a070","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
+  "top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null},
+  "Noirrit Chaki":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
+  "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Sankaralingam Thirunavukkarasu":{"fem":false,"skin":"#a46a3f","hairStyle":"short","beard":"stubble","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Sooraj Singh":{"fem":false,"skin":"#e0a77f","hairStyle":"messy","top":"#f4f4f2","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Sushmitha Naidu":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#cdb79a","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Alekhya Jayakar":{"fem":true,"skin":"#e0a77f","hairStyle":"wavy","top":"#f3eadb","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Rylan Roach":{"fem":false,"skin":"#b97f55","hairStyle":"short","beard":"short","top":"#f4f4f2","hair":"#1f1b19","brows":true,"glasses":null},
+  "Shilpi Mishra":{"fem":true,"skin":"#c68a5c","hairStyle":"pony","glasses":{"col":"#141212","shape":""},
+  "top":"#2c3a66","hair":"#1f1b19","brows":false,"beard":null},
+  "Kajol Bekal":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#8fb3d9","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "D Charan":{"fem":false,"skin":"#c68a5c","hairStyle":"short","top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Birshika Gazmair":{"fem":true,"skin":"#e0a77f","hairStyle":"wavy","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Anwiti Das":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Arnik Jain":{"fem":false,"skin":"#e0a77f","hairStyle":"spiky","beard":"full","glasses":{"col":"#3a8fd6","shape":""},
+  "top":"#7a7a7e","hair":"#1f1b19","brows":true},
+  "Puneet Murthika":{"fem":false,"skin":"#b97f55","hairStyle":"curly","beard":"stubble","glasses":{"col":"#141212","shape":""},
+  "top":"#8fb59a","hair":"#1f1b19","brows":true},
+  "Prakrut Shah":{"fem":false,"skin":"#d8a070","hairStyle":"messy","beard":"stubble","top":"#e8dcc3","hair":"#1f1b19","brows":true,"glasses":null},
+  "Srishti Patil":{"fem":true,"skin":"#eab88c","hair":"#3b2618","hairStyle":"straight","top":"#a9c8e8","brows":false,"beard":null,"glasses":null},
+  "Priyancee":{"fem":true,"skin":"#eab88c","hair":"#3b2618","hairStyle":"straight","top":"#e8b4b8","brows":false,"beard":null,"glasses":null},
+  "Hritika Singh":{"fem":true,"skin":"#d8a070","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
+  "top":"#e07a8a","hair":"#1f1b19","brows":false,"beard":null},
+  "Vaibhav Tamrakar":{"fem":false,"skin":"#d8a070","hairStyle":"short","top":"#5a5f6b","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Lalith Krishna Paragi":{"fem":false,"skin":"#d8a070","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
+  "top":"#d94f3d","hair":"#1f1b19","brows":true,"beard":null},
+  "Sukha Rajanahally":{"fem":true,"skin":"#c68a5c","hairStyle":"straight","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Anushka Dembla":{"fem":true,"skin":"#eab88c","hairStyle":"wavy","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Palak Sharma":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Sthitaprajnya Samal":{"fem":false,"skin":"#c68a5c","hairStyle":"short","beard":"short","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Shubham Pinge":{"fem":false,"skin":"#c68a5c","hairStyle":"short","top":"#2c3a66","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Vidya Varidh":{"fem":false,"skin":"#c68a5c","hairStyle":"bald","beard":"short","top":"#c98a3c","hair":"#1f1b19","brows":true,"glasses":null},
+  "Madhu Kesarkar G":{"fem":true,"skin":"#c68a5c","hairStyle":"pony","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Nakul Madhusudhan":{"fem":false,"skin":"#b97f55","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
+  "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Oshin Sharma":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
+  "top":"#d63a3a","hair":"#1f1b19","brows":false,"beard":null},
+  "Ganapathi Ramanathan":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
+  "top":"#7a7a7e","hair":"#1f1b19","brows":true,"beard":null},
+  "Ashmita Roy":{"fem":true,"skin":"#e0a77f","hair":"#2a1d14","hairStyle":"curlyLong","top":"#2c3a66","brows":false,"beard":null,"glasses":null},
+  "Ruhani":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Tavish Awasthy":{"fem":false,"skin":"#d8a070","hairStyle":"messy","top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Shriram Rajakumar":{"fem":false,"skin":"#d8a070","hairStyle":"short","beard":"full","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Trayi Ramakrishnan":{"fem":true,"skin":"#c68a5c","hairStyle":"curlyLong","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "K Krtin":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","beard":"short","top":"#efe6d3","hair":"#1f1b19","brows":true,"glasses":null},
+  "Akanksha Parijat":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Asmi Jain":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
+  "top":"#e9d3dc","hair":"#1f1b19","brows":false,"beard":null},
+  "Lincy Kurian":{"fem":true,"skin":"#c68a5c","hairStyle":"straight","top":"#efe6d3","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Aashikaa S":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#f0d5dc","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Geetanjali Arun Kumar":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null}};
+/* ---------- The team: real people, sitting near the leader of their team (a few wander about) ---------- */
+const TEAMMATES = [
+  ["Rujul Dixitbhai Bhatt", "Founders' Office & Finance", "Abhishek"],
+  ["Sarun Ramachandran", "Engineering & Design", "Saurabh"],
+  ["Gayathri G Nair", "Engineering & Design", "Saurabh"],
+  ["Noirrit Chaki", "Engineering & Design", "Saurabh"],
+  ["Sankaralingam Thirunavukkarasu", "Engineering & Design", "Saurabh"],
+  ["Sooraj Singh", "Engineering & Design", "Saurabh"],
+  ["Sushmitha Naidu", "Engineering & Design", "Saurabh"],
+  ["Alekhya Jayakar", "Customer Success", "Debankur"],
+  ["Rylan Roach", "Customer Success", "Debankur"],
+  ["Shilpi Mishra", "Customer Success", "Debankur"],
+  ["Kajol Bekal", "Customer Success", "Debankur", true],
+  ["D Charan", "Customer Success", "Debankur", true],
+  ["Birshika Gazmair", "Customer Success", "Debankur", true],
+  ["Anwiti Das", "Account Management", "Avik"],
+  ["Arnik Jain", "Account Management", "Avik"],
+  ["Puneet Murthika", "Account Management", "Avik"],
+  ["Prakrut Shah", "Account Management", "Avik"],
+  ["Srishti Patil", "Account Management", "Avik", true],
+  ["Priyancee", "Account Management", "Avik", true],
+  ["Hritika Singh", "Fresh Sales", "Akshay"],
+  ["Vaibhav Tamrakar", "Fresh Sales", "Akshay"],
+  ["Lalith Krishna Paragi", "Fresh Sales", "Akshay"],
+  ["Sukha Rajanahally", "Fresh Sales", "Akshay"],
+  ["Anushka Dembla", "Rollover Sales", "Chaitaanya"],
+  ["Palak Sharma", "Rollover Sales", "Chaitaanya"],
+  ["Sthitaprajnya Samal", "Rollover Sales", "Chaitaanya"],
+  ["Shubham Pinge", "Plum Personal", "Atul"],
+  ["Vidya Varidh", "Plum Business", "Arun"],
+  ["Madhu Kesarkar G", "Healthcare & Wellness", "Prayat"],
+  ["Nakul Madhusudhan", "Healthcare & Wellness", "Prayat"],
+  ["Oshin Sharma", "Product", "Ashish"],
+  ["Ganapathi Ramanathan", "Marketing", "Shreyas"],
+  ["Ashmita Roy", "Marketing", "Shreyas"],
+  ["Ruhani", "Marketing", "Shreyas"],
+  ["Tavish Awasthy", "Marketing", "Shreyas"],
+  ["Shriram Rajakumar", "Marketing", "Shreyas"],
+  ["Trayi Ramakrishnan", "Marketing", "Shreyas"],
+  ["Asawari Ghatage", "Marketing", "Shreyas"],
+  ["K Krtin", "Marketing", "Shreyas"],
+  ["Rhea Rodrigues", "Marketing", "Shreyas"],
+  ["Akanksha Parijat", "Marketing", "Shreyas"],
+  ["Asmi Jain", "Marketing", "Shreyas"],
+  ["Lincy Kurian", "People Success", "Priya"],
+  ["Aashikaa S", "People Success", "Priya"],
+  ["Geetanjali Arun Kumar", "People Success", "Priya"],
+].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
+// a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
+const TEAM_ZONE = { "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
+  "Fresh Sales": "Sales", "Rollover Sales": "Sales", "Plum Personal": "Plum Personal", "Plum Business": "Plum Business", "Healthcare & Wellness": "Health & Wellness", "Marketing": "Marketing" };
+function teammateLook(t) {
+  const seed = [...t.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const look = crowdLook(mulberry(seed));
+  if (typeof TEAM_LOOKS !== "undefined" && TEAM_LOOKS[t.name]) Object.assign(look, TEAM_LOOKS[t.name]);
+  return look;
+}
+function teammateLines(t, k) {
+  const first = t.name.split(" ")[0], hi = `Hi! I'm ${first}, I'm in ${t.team}${t.lead === "Abhishek" ? ", working with Abhishek" : `. ${t.lead}'s my lead`}.`;
+  return [hi, GOSSIP[k % GOSSIP.length]];
+}
 function addCrowd(x, y, seated, team, r, extra = {}) {
   const m = { name: "Plum team", team, seed: 7000 + CROWD.length * 53, x, y, seated, crowd: true, ...extra };
   m.look = crowdLook(r); m.he = !m.look.fem;
@@ -274,14 +391,40 @@ function addCrowd(x, y, seated, team, r, extra = {}) {
 }
 function buildCrowd() {
   const r = mulberry(2026);
-  // most empty desks have someone at them
+  // the team first: at the free desks nearest their lead
+  TEAMMATES.forEach((t, k) => {
+    if (t.roam || t.name === GREETER_NAME) return;
+    const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
+    // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
+    const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
+    const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd).sort((a, b) => dist(a) - dist(b))[0];
+    // no desk free in their area: they're up and about in it, chatting near the desks
+    const zone = ZONES.find(z => z.name === home);
+    if (zone && (!d || !d.zone || d.zone.name !== home)) {
+      const busy = [...CROWD, ...NPCS].map(m => [m.x, m.y]);
+      let best = null, bd = Infinity;
+      for (const [x0, y0, x1, y1] of zone.rects) for (let y = y0 + 6; y <= y1 - 6; y += 3) for (let x = x0 + 6; x <= x1 - 6; x += 3) {
+        if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4) || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 13)) continue;
+        const dd = Math.hypot(x - lx, y - ly); if (dd < bd) { bd = dd; best = [x, y]; }
+      }
+      if (best) {
+        const m = addCrowd(best[0], best[1], false, t.team, r, { name: t.name, named: true, yaw: Math.atan2(lx - best[0], ly - best[1]) });
+        m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
+        return;
+      }
+    }
+    if (!d) return;
+    const m = d.crowd = addCrowd(d.px, d.py, true, t.team, r, { f: d.f, desk: d, name: t.name, named: true });
+    m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
+  });
+  // the rest of the empty desks: a few more people, so the floor feels busy
   for (const d of DESKS) {
-    if (d.taken || d.board || r() < .3) continue;
+    if (d.taken || d.board || d.crowd || r() < .8) continue;
     d.crowd = addCrowd(d.px, d.py, true, d.zone ? d.zone.name : "Plum", r, { f: d.f, desk: d });
   }
   // meetings going on in about half the rooms
   for (const room of ROOMS) {
-    if (room.kind !== "meet" || !room.chairs || r() < .45) continue;
+    if (room.kind !== "meet" || !room.chairs || r() < .65) continue;
     const cx = (room.x0 + room.x1) / 2, cy = (room.y0 + room.y1) / 2;
     room.chairs.forEach(([x, y, ax], k) => { if (k === 0 || r() < .8) addCrowd(x, y, true, room.name, r, { room, f: ax === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N") }); });
     if (room.chairs.length > 1 && r() < .5) { const x = cx + (room.x1 - room.x0) * .32, y = cy + (room.y1 - room.y0) * .3; addCrowd(x, y, false, room.name, r, { room, yaw: Math.atan2(cx - x, cy - y) }); }
@@ -300,10 +443,17 @@ function buildCrowd() {
   // they wander between the teams' areas, keeping clear of where you start and the fast-travel spots you land on
   const far = (x, y) => Math.hypot(x - ME.x, y - ME.y) > 60 && PLACES.every(p => Math.hypot(x - p[1], y - p[2]) > 40);
   const spots = ZONES.filter(z => z.labelAt).map(z => z.labelAt).filter(([x, y]) => canStand(x, y) && far(x, y));
-  for (let k = 0; k < 12; k++) {
-    const [x, y] = spots[Math.floor(r() * spots.length)];
-    const m = addCrowd(x, y, false, "Plum", r, { walker: true, spots, wait: r() * 4 });
-    m.lines = [r() < .7 ? GOSSIP[(k * 5) % GOSSIP.length] : pick(FIRST_LINES, r)];
+  // whoever welcomes you: waiting a little way down the corridor from reception
+  { const gt = TEAMMATES.find(t => t.name === GREETER_NAME);
+    let at = null; for (const d of [80, 95, 70, 110, 60]) { const x = ME.x + d, y = ME.y; if (canStand(x, y, 4)) { at = [x, y]; break; } }
+    if (gt && at) { const m = addCrowd(at[0], at[1], false, gt.team, r, { walker: true, spots, wait: 1e9, name: gt.name, named: true, greeter: true, yaw: -Math.PI / 2 });
+      m.look = teammateLook(gt); m.he = !m.look.fem; m.lines = teammateLines(gt, 3); } }
+  const roamers = TEAMMATES.filter(t => t.roam);
+  for (let k = 0; k < 10; k++) {
+    const [x, y] = spots[Math.floor(r() * spots.length)], t = roamers[k];
+    const m = addCrowd(x, y, false, t ? t.team : "Plum", r, { walker: true, spots, wait: r() * 4, ...(t ? { name: t.name, named: true } : {}) });
+    if (t) { m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k * 5); }
+    else m.lines = [r() < .7 ? GOSSIP[(k * 5) % GOSSIP.length] : pick(FIRST_LINES, r)];
   }
 }
 // a walker picks somewhere to go, walks there, waits a moment and goes again
@@ -314,7 +464,7 @@ function moveWalkers(dt) {
     if (m.path && m.path.length) {
       const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, dd = Math.hypot(dx, dy), s = 22 * dt;
       if (dd > .01) m.heading = Math.atan2(dx, dy);
-      if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; } }
+      if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; if (m.onArrive) { const f = m.onArrive; m.onArrive = null; f(); } } }
       else { m.x += dx / dd * s; m.y += dy / dd * s; m.moving = true; }
       continue;
     }

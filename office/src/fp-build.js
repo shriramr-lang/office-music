@@ -107,7 +107,7 @@ function signTex(text, o = {}) {
 const signAspect = t => t.image.width / t.image.height;
 
 /* ---------- The floor, ceiling and outer walls ---------- */
-const CARPET3 = "#e4e0d8", MARBLE3 = "#f4ede0", ROOMFLOOR = "#e2e5e6", CONCRETE3 = "#c8c4bc", WALL3 = "#fbfaf7", INK3 = "#3a3a3c";
+const RUNNER3 = "#d9c2a3", RUNNER_EDGE3 = "#9c7b58", CARPET3 = "#e4e0d8", MARBLE3 = "#f4ede0", ROOMFLOOR = "#e2e5e6", CONCRETE3 = "#c8c4bc", WALL3 = "#fbfaf7", INK3 = "#3a3a3c";
 // mix two colours as written (sRGB), t of the way from a to b
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return "#" + [16, 8, 0].map(k => Math.round((A >> k & 255) * (1 - t) + (B >> k & 255) * t).toString(16).padStart(2, "0")).join(""); };
 function floorPoly(pts, z, col, B = LIT, down = false) {
@@ -123,6 +123,12 @@ function buildShell() {
       quad(LIT, [x0, y0, .05], [x1, y0, .05], [x1, y1, .05], [x0, y1, .05], tint, [0, 0, 1]);
       for (const [a, b, c, d] of [[x0, y0, x1, y0 + .8], [x0, y1 - .8, x1, y1], [x0, y0, x0 + .8, y1], [x1 - .8, y0, x1, y1]]) quad(LIT, [a, b, .08], [c, b, .08], [c, d, .08], [a, d, .08], tape, [0, 0, 1]);
     }
+  }
+  // the walkways: a warm runner with a darker border, so the way through the office is easy to read
+  for (const [x0, y0, x1, y1] of WALKWAYS) {
+    quad(LIT, [x0, y0, .09], [x1, y0, .09], [x1, y1, .09], [x0, y1, .09], RUNNER3, [0, 0, 1]);
+    const horiz = x1 - x0 > y1 - y0;
+    for (const [a, b, c, d] of horiz ? [[x0, y0, x1, y0 + 1.1], [x0, y1 - 1.1, x1, y1]] : [[x0, y0, x0 + 1.1, y1], [x1 - 1.1, y0, x1, y1]]) quad(LIT, [a, b, .11], [c, b, .11], [c, d, .11], [a, d, .11], RUNNER_EDGE3, [0, 0, 1]);
   }
   // marble at reception and in the pantries, with its joints
   for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) {
@@ -429,6 +435,51 @@ function buildSigns() {
   }
 }
 
+/* ---------- Signposts where the walkways meet: which way to each part of the office ---------- */
+function wayTex(lines) {
+  const size = 40, lh = size * 1.45, pad = 22, meas = document.createElement("canvas").getContext("2d"); meas.font = `400 ${size}px ${FONT}`;
+  const w = Math.ceil(Math.max(...lines.map(([, t]) => meas.measureText(t).width)) + size * 1.6 + pad * 2), h = Math.ceil(lines.length * lh + pad * 1.2);
+  return canvasTex(w, h, x => {
+    x.fillStyle = "#2b2b2d"; x.fillRect(0, 0, w, h);
+    x.font = `400 ${size}px ${FONT}`; x.textBaseline = "middle";
+    lines.forEach(([k, t], i) => {
+      const y = pad * .6 + lh * (i + .5);
+      // an arrow drawn by hand, pointing the way (0 is straight ahead, then clockwise in eighths)
+      x.save(); x.translate(pad + size * .5, y); x.rotate(k * Math.PI / 4); x.fillStyle = "#ffd27a";
+      x.beginPath(); x.moveTo(0, -size * .45); x.lineTo(size * .36, -size * .05); x.lineTo(size * .12, -size * .05); x.lineTo(size * .12, size * .42); x.lineTo(-size * .12, size * .42); x.lineTo(-size * .12, -size * .05); x.lineTo(-size * .36, -size * .05); x.closePath(); x.fill(); x.restore();
+      x.fillStyle = "#ffffff"; x.fillText(t, pad + size * 1.4, y);
+    });
+  });
+}
+function buildWaySigns() {
+  const places = [...ZONES.filter(z => z.labelAt && !z.small).map(z => [z.name, ...z.labelAt]), ["Reception", (RECEPTION[0] + RECEPTION[2]) / 2, (RECEPTION[1] + RECEPTION[3]) / 2], ["Pantry", (PANTRY[0] + PANTRY[2]) / 2, (PANTRY[1] + PANTRY[3]) / 2]];
+  // where two walkways cross
+  const spots = [];
+  for (let i = 0; i < WALKWAYS.length; i++) for (let j = i + 1; j < WALKWAYS.length; j++) {
+    const [a0, b0, c0, d0] = WALKWAYS[i], [a1, b1, c1, d1] = WALKWAYS[j], x0 = Math.max(a0, a1), x1 = Math.min(c0, c1), y0 = Math.max(b0, b1), y1 = Math.min(d0, d1);
+    if (x1 > x0 - 1 && y1 > y0 - 1) { const x = (x0 + x1) / 2, y = (y0 + y1) / 2; if (!spots.some(p => Math.hypot(p[0] - x, p[1] - y) < 40)) spots.push([x, y]); }
+  }
+  for (const [jx, jy] of spots) for (const [face, dx, dy] of [["S", 0, -1], ["N", 0, 1], ["E", -1, 0], ["W", 1, 0]]) {
+    // the sign hangs just before the crossing, for people walking up to it this way
+    const x = jx - dx * 16, y = jy - dy * 16;
+    if (!onWalkway(x - .5, y - .5, x + .5, y + .5)) continue;
+    // what you'd see looking this way: the nearest few places, each with an arrow relative to you
+    const seen = new Set(), lines = [];
+    for (const [n, px, py] of places.map(p => [...p, Math.hypot(p[1] - x, p[2] - y)]).sort((a, b) => a[3] - b[3])) {
+      if (seen.has(n) || Math.hypot(px - x, py - y) < 30) continue;
+      const vx = px - x, vy = py - y, ahead = vx * dx + vy * dy, right = vx * -dy + vy * dx;
+      const k = (Math.round(Math.atan2(right, ahead) / (Math.PI / 4)) + 8) % 8;
+      if (k === 4) continue;                       // behind you: the sign on the other side says so
+      seen.add(n); lines.push([k, n]); if (lines.length >= 3) break;
+    }
+    if (!lines.length) continue;
+    const t = wayTex(lines), h = 3.1 * lines.length + 1.4, w = h * signAspect(t), z = CEIL - 9 - h / 2;
+    panel(t, x, y, z, w, h, face);
+    const px = dy ? w / 2 - 1 : 0, py = dx ? w / 2 - 1 : 0;
+    line(LIT, [x - px, y - py, z + h / 2], [x - px, y - py, CEIL]); line(LIT, [x + px, y + py, z + h / 2], [x + px, y + py, CEIL]);
+  }
+}
+
 /* ---------- Outside: a winter evening, the city, and snow ---------- */
 let snow = null, bulbs = null;
 function buildOutside() {
@@ -493,6 +544,7 @@ function buildOffice() {
   buildFurniture();
   buildWallThings();
   buildSigns();
+  buildWaySigns();
   buildDecor3();
   buildOutside();
   const lit = finish(LIT, new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }));

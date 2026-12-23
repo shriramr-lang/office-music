@@ -83,6 +83,8 @@ function step(dt) {
   if (ok(nx, ny)) { ME.x = nx; ME.y = ny; }
   else if (ok(nx, ME.y)) ME.x = nx;
   else if (ok(ME.x, ny)) ME.y = ny;
+  // brushing a corner or a column: ease round it instead of stopping dead
+  else if (!ME.path && [.5, -.5, 1, -1].some(da => { const c = Math.cos(da), sn = Math.sin(da), ax = ME.x + (vx * c - vy * sn) * sp * .8, ay = ME.y + (vx * sn + vy * c) * sp * .8; if (!ok(ax, ay)) return false; ME.x = ax; ME.y = ay; return true; })) {}
   else if (ME.path) { ME.path.shift(); if (!ME.path.length) { arrive(); return; } }
   ME.moving = true;
 }
@@ -129,7 +131,32 @@ addEventListener("blur", () => keys.clear());
 const ptrs = new Map();
 let joyId = null;
 const joyEl = $("joy"), joyKnob = joyEl.querySelector("i");
+/* Mouse look: click the view once and the mouse turns your head, like most first-person games.
+   A dot in the middle shows what you're pointing at; click to walk or talk; Esc gives the cursor back. */
+const locked = () => document.pointerLockElement === view3;
+let lockTried = 0, noLock = false;
+// where the page can't lock the mouse (some embeds), clicking works as it always did
+document.addEventListener("pointerlockerror", () => { noLock = true; $("lookHint").hidden = true; });
+function wantLock() {
+  if (noLock || locked() || !view3.requestPointerLock || dlg.open || popupOpen() || !$("intro").hidden || matchMedia("(pointer: coarse)").matches) return false;
+  lockTried = performance.now();
+  try { const r = view3.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) { return false; }
+  return true;
+}
+document.addEventListener("pointerlockchange", () => { document.body.classList.toggle("mlook", locked()); $("lookHint").hidden = locked() || !lockHint(); });
+const lockHint = () => !noLock && !matchMedia("(pointer: coarse)").matches && !!view3.requestPointerLock;
+document.addEventListener("mousemove", e => {
+  if (!locked()) return;
+  const k = .0024;
+  P1.yaw += e.movementX * k; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - e.movementY * k)); P1.turnTo = P1.pitchTo = null;
+});
+// conversations and popups need the cursor back
+function releaseLook() { if (locked()) document.exitPointerLock(); }
 view3.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button === 0) {
+    if (locked()) { tapAt(innerWidth / 2, innerHeight / 2); return; }
+    if (wantLock()) return;
+  }
   try { view3.setPointerCapture(e.pointerId); } catch (err) {}
   const touch = e.pointerType === "touch";
   if (touch && joyId == null && e.clientX < innerWidth * .45 && e.clientY > innerHeight * .4 && !dlg.open) {
@@ -256,7 +283,8 @@ function talkTo(m) {
   { const want = innerWidth < innerHeight ? 24 : 18, dx = ME.x - m.x, dy = ME.y - m.y, d = Math.hypot(dx, dy) || 1;
     for (let k = d; k < want; k += 1) { const x = m.x + dx / d * (k + 1), y = m.y + dy / d * (k + 1); if (!canStand(x, y)) break; ME.x = x; ME.y = y; } }
   lookAt(m.x, m.y, m.seated ? 28 : 34);
-  $("dlg").hidden = false; $("dlgName").textContent = m.leader ? m.name : "Plum team";
+  releaseLook();
+  $("dlg").hidden = false; $("dlgName").textContent = m.leader || m.named ? m.name : "Plum team";
   $("dlgTeam").textContent = m.leader ? m.team : m.team === "Plum" ? "Happy holidays" : m.team;
   drawPortrait(m); renderDlg();
 }
@@ -335,6 +363,8 @@ function closeDlg() {
   if (!dlg.open) return;
   dlg.m.talking = false;
   dlg.open = false; dlg.m = null; dlg.mode = "talk"; $("dlg").hidden = true; $("dlgChoices").hidden = true; $("dlgChoices").innerHTML = "";
+  // a quest you just took on: show where it takes you
+  if (MAP_NEXT.q) { MAP_NEXT.q = null; setTimeout(() => openBigMap(true), 250); }
   P1.pitchTo = -.06;
 }
 $("dlgClose").onclick = e => { e.stopPropagation(); closeDlg(); };
@@ -409,11 +439,8 @@ function drawMini() {
   mctx.fillStyle = "rgba(238,111,106,.22)"; mctx.beginPath(); mctx.moveTo(ME.x, ME.y); mctx.arc(ME.x, ME.y, R, P1.yaw - .6, P1.yaw + .6); mctx.closePath(); mctx.fill();
   mctx.fillStyle = "#ee6f6a"; mctx.strokeStyle = "#ffffff"; mctx.lineWidth = 1.4 / s; mctx.beginPath(); mctx.arc(ME.x, ME.y, 4.2 / s, 0, 7); mctx.fill(); mctx.stroke();
 }
-mini.addEventListener("click", e => {
-  const r = mini.getBoundingClientRect(), { s, ox, oy } = mini._t, px = (e.clientX - r.left) * mini.width / r.width, py = (e.clientY - r.top) * mini.height / r.height;
-  const x = (px - ox) / s, y = (py - oy) / s;
-  if (onFloor(x, y)) walkTo(x, y);
-});
+// tap the small map for the big one
+mini.addEventListener("click", e => { e.stopPropagation(); bigEl ? closeBigMap() : openBigMap(); });
 
 /* ---------- Go to: places and leaders, a tap away ---------- */
 $("travel").innerHTML = PLACES.map(([n], i) => `<button type="button" data-i="${i}"><i style="background:${zoneCol(n)}"></i>${n}</button>`).join("");
@@ -458,10 +485,10 @@ function travelTo(i) {
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 function closePopups() {
   const open = popupOpen();
-  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock(); closeTree();
+  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock(); closeTree(); closeBigMap();
   return open;
 }
-new MutationObserver(list => {
+new MutationObserver(list => { if (document.querySelector(".poplayer > [role=dialog]")) releaseLook();
   for (const rec of list) for (const n of rec.addedNodes) {
     if (!(n instanceof HTMLElement) || n.getAttribute("role") !== "dialog") continue;
     $("poplayer").appendChild(n);
@@ -480,12 +507,14 @@ $("resetBtn").onclick = () => {
   try { localStorage.removeItem("plum-office-eggs"); localStorage.removeItem("plum-office-quests"); } catch (e) {}
   syncEggs(); syncQuests(); toast("Starting over: quests, bag and Easter eggs are reset");
 };
-$("introGo").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
+$("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
 let seen = false;
 try { seen = !!localStorage.getItem("plum-office-seen"); } catch (e) {}
 $("intro").hidden = seen && !new URLSearchParams(location.search).has("welcome");
+$("lookHint").hidden = !$("intro").hidden || !lockHint();
+if ($("intro").hidden) startOnboarding();
 document.querySelectorAll(".logo-src").forEach(i => { i.src = document.querySelector(".byline img").src; });
 syncEggs(); syncQuests();
 $("prompt").addEventListener("click", e => { e.stopPropagation(); const n = nearest(); if (n && !dlg.open) n.use(); });
@@ -507,7 +536,7 @@ function frame(now) {
   showPrompt(nearest());
   const zone = zoneAt(ME.x, ME.y);
   if (zone !== roomNow) { roomNow = zone; $("where").textContent = zone; }
-  drawMini();
+  updateMaps(now); updateOnboard();
   renderer.render(scene3, camera);
   requestAnimationFrame(frame);
 }

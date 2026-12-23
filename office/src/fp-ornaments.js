@@ -191,7 +191,7 @@ function paintTree() {
 let treeEl = null;
 function closeTree() { if (treeEl) { treeEl.remove(); treeEl = null; } }
 function openTree() {
-  closePopups(); closeDlg();
+  closePopups(); closeDlg(); releaseLook();
   treeEl = document.createElement("div"); treeEl.className = "treepop"; treeEl.setAttribute("role", "dialog"); treeEl.setAttribute("aria-label", "The Christmas tree");
   const n = QS.orn.size;
   treeEl.innerHTML = `<div class="th"><span>The Christmas tree</span><b>${n} of ${ORNAMENTS.length}</b><button class="cx" aria-label="Close">×</button></div>

@@ -11,6 +11,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Caveat:wght@400&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
+/* Plum's own fonts, from plumhq.com */
+@font-face { font-family: "GT Alpina"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f3_GT-Alpina-Standard-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Alpina"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f4_GT-Alpina-Standard-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "GT Alpina"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f2_GT-Alpina-Standard-Light-Italic.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "Passenger Sans"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f5_PassengerSans-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Passenger Sans"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f8_PassengerSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Passenger Sans"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f7_PassengerSans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Passenger Sans"; src: url("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/69c3e0fae89abc48c15ca4f6_PassengerSans-Semibold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Passenger Sans"; font-weight: 400; src: local("Passenger Sans"), local("Passenger Sans Regular"), local("PassengerSans-Regular"); }
 @font-face { font-family: "Passenger Sans"; font-weight: 700; src: local("Passenger Sans Bold"), local("PassengerSans-Bold"); }
 /* Layout: one column. Header with transport controls, the axonometric office plan as the hero,
@@ -48,8 +56,8 @@
   --c-cork: #e98a4a;
   --c-coral: #ff6b5e;
 
-  /* one typeface everywhere: Passenger Sans, with Figtree standing in where it isn't available */
-  --font-display: "Passenger Sans", "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Plum's type: GT Alpina for headings (always at -3% letter spacing), Passenger Sans for everything else */
+  --font-display: "GT Alpina", Georgia, "Times New Roman", serif;
   --font-label: "Passenger Sans", "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-body: "Passenger Sans", "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
@@ -140,7 +148,7 @@ body.night .byline span { color: #c9d1ee; }
 .eyebrow .dot.beat { animation: beat .4s steps(3); }
 @keyframes beat { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }
 h1 {
-  font-family: var(--font-display);
+  font-family: var(--font-display); letter-spacing: -.03em;
   font-weight: 700;
   font-size: clamp(40px, 7vw, 64px);
   line-height: 1;
@@ -243,10 +251,10 @@ body.exploring .mark { opacity: 1; animation: markBob 1.6s ease-in-out infinite;
 .intro .brand img { height: 26px; width: auto; display: block; }
 .intro .brand h1 { font-size: 40px; line-height: .95; }
 .intro .ilabel { margin: 0; font: 400 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.intro h2 { margin: -6px 0 0; font: 400 24px/1.15 var(--font-display); text-wrap: balance; }
+.intro h2 { margin: -6px 0 0; font: 400 24px/1.15 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
 .intro p { margin: 0; font-size: 16.5px; line-height: 1.5; }
 .intro .stat { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--edge); background: var(--accent-soft); }
-.intro .stat b { font: 400 40px/1 var(--font-display); color: var(--accent); grid-row: span 2; }
+.intro .stat b { font: 400 40px/1 var(--font-display); letter-spacing: -.03em; color: var(--accent); grid-row: span 2; }
 .intro .stat span { font: 400 12px/1.2 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .intro .stat em { font-style: normal; font-size: 15px; line-height: 1.3; }
 .intro .src { font-size: 12.5px; color: var(--muted); }
@@ -332,7 +340,7 @@ body.panning canvas#office { cursor: grabbing !important; }
   pointer-events: none;
   max-width: 80%;
 }
-.empty b { font-family: var(--font-display); font-size: 20px; display: block; line-height: 1.1; }
+.empty b { font-family: var(--font-display); letter-spacing: -.03em; font-size: 20px; display: block; line-height: 1.1; }
 .empty span { color: var(--muted); font-size: 13px; }
 .tip {
   position: absolute;
@@ -365,7 +373,7 @@ body.panning canvas#office { cursor: grabbing !important; }
 }
 .cover-head { min-width: 0; }
 .cover-label { font-family: var(--font-label); font-size: 11px; text-transform: uppercase; color: var(--muted); }
-.cover-num { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cover-num { font-family: var(--font-display); letter-spacing: -.03em; font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
 .cover-num span { color: var(--muted); font-weight: 500; font-size: 20px; }
 .cover-body { display: grid; gap: 10px; min-width: 0; }
 .bar {
@@ -392,7 +400,7 @@ body.panning canvas#office { cursor: grabbing !important; }
 
 /* Hiring desk */
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
-h2 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 0; }
+h2 { font-family: var(--font-display); letter-spacing: -.03em; font-weight: 700; font-size: 28px; margin: 0; }
 .hint { color: var(--muted); font-size: 14px; margin: 0; }
 .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .role {
@@ -511,7 +519,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .dlg .face { width: 120px; height: 120px; border: 3px solid #2b2b2d; border-radius: 8px; overflow: hidden; background: #fdeaa0; }
 .dlg .face canvas { width: 100%; height: 100%; display: block; }
 .dlg .who { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 2px 0 8px; }
-.dlg .who strong { font: 400 20px/1.1 var(--font-display); font-weight: 400 !important; }
+.dlg .who strong { font: 400 20px/1.1 var(--font-display); letter-spacing: -.03em; font-weight: 400 !important; }
 .dlg .who span { font: 400 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: #d6545a; }
 .dlg p.say { margin: 0; font-size: 17px; line-height: 1.5; min-height: 3em; padding-right: 18px; }
 .dlg .more { position: absolute; right: 18px; bottom: 12px; color: #e86f7d; font-size: 14px; animation: more .7s steps(2) infinite; }
@@ -559,24 +567,48 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .quest[hidden] { display: none; }
 .quest .qk { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
 .quest .qk::before { content: "★ "; color: #e2a23b; }
-.quest strong { font: 400 15px/1.2 var(--font-display); font-weight: 400 !important; }
+.quest strong { font: 400 15px/1.2 var(--font-display); letter-spacing: -.03em; font-weight: 400 !important; }
 .quest #questTask { color: #4a4a4e; }
 .quest .timer { justify-self: start; margin-top: 4px; padding: 2px 7px; background: #2b2b2d; color: #fff; font-variant-numeric: tabular-nums; }
 .quest .timer.late { background: #d6545a; }
 .quest .timer[hidden] { display: none; }
 .dlg .choices > .qopt { color: #9a6a10; }
+.bigmap { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 24px)); height: min(900px, calc(100vh - 24px)); display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px 14px 14px; background: #fbfaf7; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
+.bigmap .bh { display: flex; align-items: center; }
+.bigmap .bh span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.bigmap .cx { margin-left: auto; border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #3a3a3c; }
+.bigmap .bt { display: grid; gap: 2px; padding: 8px 10px; background: #fff3f2; border-left: 3px solid #ee6f6a; }
+.bigmap .bt b { font: 400 18px/1.2 var(--font-display); letter-spacing: -.03em; font-weight: 400; }
+.bigmap .bt em { font-style: normal; font-size: 14px; color: #4a4a4e; }
+.bigmap .bc { flex: 1; min-height: 0; }
+.bigmap canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+.bigmap .bl { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 12px/1 var(--font-label); color: #4a4a4e; }
+.bigmap .bl span { display: inline-flex; align-items: center; gap: 6px; }
+.bigmap .bl i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.bigmap .bl .you { background: #ee6f6a; clip-path: polygon(100% 50%, 0 0, 30% 50%, 0 100%); border-radius: 0; }
+.bigmap .bl .goal { background: #ee6f6a; border: 1px solid #2b2b2d; }
+.bigmap .bl .lead { background: #5b6ee1; }
+.bigmap .bl .star { background: #e2a23b; }
+.bigmap .bl .walk { background: #e8cfa9; border-radius: 2px; width: 18px; }
+.bigmap .acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bigmap .acts small { font-size: 12px; color: #6b6b6e; }
+.crosshair { display: none; position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #2b2b2d; z-index: 4; pointer-events: none; }
+body.mlook .crosshair { display: block; }
+.lookhint { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; padding: 7px 12px; background: rgba(43,43,45,.88); color: #fff; font: 400 13px/1.2 var(--font-label); border-radius: 4px; pointer-events: none; white-space: nowrap; }
+.onb-lit { box-shadow: 0 0 0 3px #ffb547, 0 0 0 7px rgba(255,181,71,.45) !important; animation: onbLit 1s ease-in-out infinite; z-index: 31 !important; }
+@keyframes onbLit { 50% { box-shadow: 0 0 0 3px #ffb547, 0 0 0 12px rgba(255,181,71,0) !important; } }
 .treepop { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 14px 16px 16px; background: #fff; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
 .treepop .th { display: flex; align-items: center; gap: 10px; }
 .treepop .th span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
 .treepop .th b { font: 400 13px/1 var(--font-label); color: #2f7f57; font-weight: 400; }
 .treepop .cx { margin-left: auto; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: #3a3a3c; }
-.treepop h3 { font: 400 26px/1.2 var(--font-display); margin: 10px 0 4px; }
+.treepop h3 { font: 400 26px/1.2 var(--font-display); letter-spacing: -.03em; margin: 10px 0 4px; }
 .treepop .tl { font-size: 14px; line-height: 1.45; color: #4a4a4e; margin: 8px 0 12px; }
 .treepop ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .treepop li { display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 4px; border: 1px dashed #c9c4ba; border-radius: 6px; background: #faf8f3; }
 .treepop li.got { border-style: solid; border-color: #9cc9ad; background: #f1f8f3; }
 .treepop li canvas { width: 48px; height: 48px; flex: none; }
-.treepop li b { display: block; font: 400 14px/1.2 var(--font-display); font-weight: 400; }
+.treepop li b { display: block; font: 400 14px/1.2 var(--font-display); letter-spacing: -.03em; font-weight: 400; }
 .treepop li span { display: block; font-size: 12.5px; line-height: 1.35; color: #5a5a5e; }
 .treepop .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .treepop .btn.ghost { background: #fff; text-decoration: none; color: #2b2b2d; }
@@ -614,7 +646,9 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 </div>
 <button class="quest pk" id="quest" type="button" hidden><span class="qk">Quest</span><strong id="questTitle"></strong><span id="questTask"></span><span class="timer" id="questTimer" hidden></span>
 </button>
-<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map</span></div>
+<div class="crosshair" aria-hidden="true"></div>
+<div class="lookhint" id="lookHint" hidden>Click to look around with your mouse · Esc to get the cursor back</div>
+<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map · tap to open</span></div>
 <div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
 <div class="hint" id="hint" hidden></div>
 <div class="dlg" id="dlg" role="dialog" aria-live="polite" aria-label="Conversation" hidden>
@@ -637,8 +671,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>Your goal: fill the bare Christmas tree at reception. Every leader has an ornament for it, but you'll have to convince them. Some just want a chat, some will test you, and some need a hand first. Ask people around the floor who's easiest. Until you've earned an ornament, it's only a shadow on the tree.</p>
-    <p>There are also 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <p>Fill the bare Christmas tree at reception with ornaments from our leaders, and find the 10 Easter eggs hidden around the floor. Someone from the team will meet you inside and show you around.</p>
     <div class="keys">
       <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
       <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
@@ -680,7 +713,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 <div class="fade" id="fade" hidden></div>
 <div class="poplayer" id="poplayer"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script>
+<script type="text/plain" id="game">
 /* ---------- Plum Office: walk round Plum's real office, meet the team, find the Easter eggs ----------
    The isometric crayon drawing from Office Harmony, on a floor built from the office's floor plan.
    World units: x right along the plan, y down it, z up. iso() projects into a logical frame; the
@@ -2462,22 +2495,22 @@ const SNACK_CSS = `
 .snack { position: absolute; z-index: 4; width: 288px; font-family: var(--font-body); color: #23296b; }
 .snack .lbl { position: relative; background: var(--box-tint); border-radius: 20px; padding: 20px 20px 16px; transform: rotate(-2deg); box-shadow: inset 0 0 0 8px var(--box-tint), inset 0 0 0 9.5px #23296b, 5px 6px 0 rgba(35,41,107,.16); display: grid; gap: 0; }
 .snack .cx { position: absolute; top: 14px; right: 16px; width: 24px; height: 24px; border: 1.5px solid #23296b; border-radius: 50%; background: transparent; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
-.snack .lt { margin: 4px 30px 0 0; font: 400 30px/1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; color: #23296b; text-shadow: 1.5px 1.5px 0 #fff; }
-.snack .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; border-bottom: 1.5px solid #23296b; font: 400 12px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.snack .lt { margin: 4px 30px 0 0; font: 400 30px/1 var(--font-display); letter-spacing: -.03em; text-transform: uppercase; letter-spacing: -.01em; color: #23296b; text-shadow: 1.5px 1.5px 0 #fff; }
+.snack .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; border-bottom: 1.5px solid #23296b; font: 400 12px/1.3 var(--font-display); letter-spacing: -.03em; text-transform: uppercase; letter-spacing: .02em; }
 .snack .row > span:first-child { flex: none; }
 .snack .row > span:last-child { text-align: right; }
 .snack .row.top { border-top: 7px solid #23296b; margin-top: 8px; }
-.snack .sf { margin: 0; padding: 9px 0; border-bottom: 1.5px solid #23296b; font: 400 15.5px/1.32 var(--font-display); }
+.snack .sf { margin: 0; padding: 9px 0; border-bottom: 1.5px solid #23296b; font: 400 15.5px/1.32 var(--font-display); letter-spacing: -.03em; }
 .snack .st, .snack .ss { text-transform: none; letter-spacing: 0; font: 400 12.5px/1.35 var(--font-body); }
 .snack .ss a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .snack .lfoot { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding-top: 10px; }
-.snack .sn { border: 1.5px solid #23296b; border-radius: 999px; background: transparent; color: inherit; padding: 6px 12px; font: 400 12px/1 var(--font-display); text-transform: uppercase; cursor: pointer; }
+.snack .sn { border: 1.5px solid #23296b; border-radius: 999px; background: transparent; color: inherit; padding: 6px 12px; font: 400 12px/1 var(--font-display); letter-spacing: -.03em; text-transform: uppercase; cursor: pointer; }
 .snack .sn:hover, .snack .cx:hover { background: #fff; }
 .snack .bc { display: grid; justify-items: center; gap: 2px; }
 .snack .bc b { display: flex; height: 30px; overflow: hidden; width: 86px; }
 .snack .bc b i { flex: none; height: 100%; background: #23296b; }
 .snack .bc small { font: 400 9px/1 var(--font-label); letter-spacing: .25em; }
-.snack .brand { margin: 8px 0 0; font: 400 16px/1 var(--font-display); }
+.snack .brand { margin: 8px 0 0; font: 400 16px/1 var(--font-display); letter-spacing: -.03em; }
 .snack a:focus-visible, .snack button:focus-visible { outline: 3px solid #d6545a; outline-offset: 2px; }
 `;
 
@@ -2637,7 +2670,7 @@ const SHELF_CSS = `
 .shelfpop .shh { display: flex; align-items: center; }
 .shelfpop .shh span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
 .shelfpop .cx { margin-left: auto; width: 26px; height: 26px; border: 1px solid #3a3a3c; border-radius: 4px; background: #fff; font-size: 16px; line-height: 1; cursor: pointer; color: inherit; }
-.shelfpop .shl { margin: 4px 0 12px; font: 400 18px/1.2 var(--font-display); }
+.shelfpop .shl { margin: 4px 0 12px; font: 400 18px/1.2 var(--font-display); letter-spacing: -.03em; }
 .shelfpop .case { position: relative; background: #fff; border: 1px solid #3a3a3c; border-radius: 3px 3px 0 0; padding: 0 12px; }
 .shelfpop .ctop { height: 12px; margin: 0 -12px; background: linear-gradient(#fff 0 8px, #ececea 8px); border-bottom: 1px solid #3a3a3c; }
 .shelfpop .bay { background: #f6c9cf; border-left: 1px solid #3a3a3c; border-right: 1px solid #3a3a3c; padding: 16px 12px 0; box-shadow: inset 0 10px 12px -8px rgba(58,58,60,.35), inset 8px 0 10px -8px rgba(58,58,60,.25), inset -8px 0 10px -8px rgba(58,58,60,.25); }
@@ -2698,13 +2731,13 @@ const SCR_CSS = `
 .scrpop .hb::first-letter { color: #ee6f6a; }
 .scrpop .cx { margin-left: auto; width: 26px; height: 26px; border: 1px solid #9fe3c8; border-radius: 4px; background: transparent; color: #9fe3c8; font-size: 16px; line-height: 1; cursor: pointer; }
 .scrpop .ecg { display: block; width: 100%; height: 26px; margin: 6px 0 4px; }
-.scrpop h2 { margin: 2px 0 8px; font: 400 30px/1.05 var(--font-display); color: #fff; }
+.scrpop h2 { margin: 2px 0 8px; font: 400 30px/1.05 var(--font-display); letter-spacing: -.03em; color: #fff; }
 .scrpop p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: #d6e6ef; }
 .scrpop .tip2 { color: #9fe3c8; }
 .scrpop .sf { display: grid; gap: 8px; margin-top: 4px; }
 .scrpop .sf span { font-size: 11.5px; line-height: 1.35; color: #9fb0c4; }
 .scrpop .sf a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.scrpop .go { justify-self: start; border: 1px solid #9fe3c8; border-radius: 999px; background: #9fe3c8; color: #2f3b55; padding: 7px 16px; font: 400 14px/1 var(--font-display); cursor: pointer; }
+.scrpop .go { justify-self: start; border: 1px solid #9fe3c8; border-radius: 999px; background: #9fe3c8; color: #2f3b55; padding: 7px 16px; font: 400 14px/1 var(--font-display); letter-spacing: -.03em; cursor: pointer; }
 .scrpop .go:hover { background: #fff; }
 .scrpop .stand { width: 80px; height: 10px; margin: 0 auto; background: #2b2b2e; border-radius: 0 0 4px 4px; }
 .scrpop a:focus-visible, .scrpop button:focus-visible { outline: 3px solid #ee6f6a; outline-offset: 2px; }
@@ -2773,7 +2806,7 @@ const CLK_CSS = `
 .clockpop { position: absolute; z-index: 5; width: 300px; padding: 20px 20px 22px; background: #fff; color: #2b2b2e; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 4px 4px 0 #cfd6e2, 5px 5px 0 #cfd6e2, 5px 5px 0 1px #3a3a3c; font-family: var(--font-body); display: grid; gap: 12px; justify-items: start; }
 .clockpop .face { width: 46px; height: 46px; }
 .clockpop .t { margin: 0 0 -6px; font: 400 13px/1 var(--font-label); color: #6b6b6e; font-variant-numeric: tabular-nums; }
-.clockpop .q { margin: 0; padding-right: 24px; font: 400 21px/1.2 var(--font-display); text-wrap: balance; }
+.clockpop .q { margin: 0; padding-right: 24px; font: 400 21px/1.2 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
 .clockpop .go { display: inline-block; padding: 9px 16px; background: #ee6f6a; color: #fff; text-decoration: none; font: 400 14px/1 var(--font-label); border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #b9494a, 2px 2px 0 #b9494a, 3px 3px 0 #b9494a, 4px 4px 0 #b9494a, 4px 4px 0 1px #3a3a3c; transition: transform .08s, box-shadow .08s; }
 .clockpop .go:hover { background: #f27f7a; }
 .clockpop .go:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #b9494a, 1px 1px 0 1px #3a3a3c; }
@@ -2873,6 +2906,10 @@ const WX = 724, WY = 987;
 const FLOOR = [[490, 35], [990, 35], [990, 640], [965, 640], [965, 857], [797, 857], [797, 717], [490, 717], [490, 857], [387, 857], [387, 550], [437, 550], [437, 440], [450, 440], [450, 415], [387, 415], [387, 300], [490, 300]].map(p => pw(...p));
 const FLOORS = [FLOOR];
 const RECEPTION = prect(387, 302, 450, 395), PANTRY = prect(690, 550, 770, 605), NPANTRY = prect(490, 38, 565, 77), NRECEPTION = prect(490, 215, 547, 300);
+// the main walkways: a clear carpet runner from reception to every part of the floor, kept free of desks and columns
+const WALKWAYS = [[452, 398, 985, 410], [472, 410, 488, 700], [488, 612, 985, 622], [770, 410, 788, 612], [549, 220, 985, 236], [593, 236, 608, 398], [452, 300, 470, 410], [400, 344, 452, 356]]
+  .map(r => { const [a, b, c, d] = prect(...r); return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; });
+const onWalkway = (x0, y0, x1, y1, pad = 0) => WALKWAYS.some(([a, b, c, d]) => x1 > a - pad && x0 < c + pad && y1 > b - pad && y0 < d + pad);
 
 /* Rooms: glass with concrete pillars, a door on one side. kind: meet (table and chairs), booth (a
    phone booth), cabin (a desk), odc (a team room with desks), solid (a closed room you can't enter). */
@@ -3902,6 +3939,10 @@ BOARD_DESKS.forEach(d => {
 // every desk is an item; the person at it is drawn with it
 DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now), !!d.person));
 buildPlants();
+// nothing stands in the walkways
+for (let i = DESKS.length - 1; i >= 0; i--) { const d = DESKS[i], a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); if (onWalkway(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 2)) DESKS.splice(i, 1); }
+for (let i = FURNITURE.length - 1; i >= 0; i--) { const f = FURNITURE[i]; if (f.kind !== "tree" && f.block && onWalkway(...f.block, 2)) FURNITURE.splice(i, 1); }
+for (let i = PILLARS.length - 1; i >= 0; i--) { const [x, y] = PILLARS[i]; if (onWalkway(x - 5, y - 5, x + 5, y + 5, 1)) PILLARS.splice(i, 1); }
 buildGrid();
 // each team's name goes in the most open part of its area, which is also where fast travel puts you
 ZONES.forEach(z => { const avoid = [...DESKS.filter(d => d.zone === z).map(d => [d.x, d.y]), ...PILLARS, ...FURNITURE.map(f => [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2])]; // the label goes on the zone's widest part, centred across it so long names fit
@@ -4023,7 +4064,7 @@ function signTex(text, o = {}) {
 const signAspect = t => t.image.width / t.image.height;
 
 /* ---------- The floor, ceiling and outer walls ---------- */
-const CARPET3 = "#e4e0d8", MARBLE3 = "#f4ede0", ROOMFLOOR = "#e2e5e6", CONCRETE3 = "#c8c4bc", WALL3 = "#fbfaf7", INK3 = "#3a3a3c";
+const RUNNER3 = "#d9c2a3", RUNNER_EDGE3 = "#9c7b58", CARPET3 = "#e4e0d8", MARBLE3 = "#f4ede0", ROOMFLOOR = "#e2e5e6", CONCRETE3 = "#c8c4bc", WALL3 = "#fbfaf7", INK3 = "#3a3a3c";
 // mix two colours as written (sRGB), t of the way from a to b
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return "#" + [16, 8, 0].map(k => Math.round((A >> k & 255) * (1 - t) + (B >> k & 255) * t).toString(16).padStart(2, "0")).join(""); };
 function floorPoly(pts, z, col, B = LIT, down = false) {
@@ -4039,6 +4080,12 @@ function buildShell() {
       quad(LIT, [x0, y0, .05], [x1, y0, .05], [x1, y1, .05], [x0, y1, .05], tint, [0, 0, 1]);
       for (const [a, b, c, d] of [[x0, y0, x1, y0 + .8], [x0, y1 - .8, x1, y1], [x0, y0, x0 + .8, y1], [x1 - .8, y0, x1, y1]]) quad(LIT, [a, b, .08], [c, b, .08], [c, d, .08], [a, d, .08], tape, [0, 0, 1]);
     }
+  }
+  // the walkways: a warm runner with a darker border, so the way through the office is easy to read
+  for (const [x0, y0, x1, y1] of WALKWAYS) {
+    quad(LIT, [x0, y0, .09], [x1, y0, .09], [x1, y1, .09], [x0, y1, .09], RUNNER3, [0, 0, 1]);
+    const horiz = x1 - x0 > y1 - y0;
+    for (const [a, b, c, d] of horiz ? [[x0, y0, x1, y0 + 1.1], [x0, y1 - 1.1, x1, y1]] : [[x0, y0, x0 + 1.1, y1], [x1 - 1.1, y0, x1, y1]]) quad(LIT, [a, b, .11], [c, b, .11], [c, d, .11], [a, d, .11], RUNNER_EDGE3, [0, 0, 1]);
   }
   // marble at reception and in the pantries, with its joints
   for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) {
@@ -4345,6 +4392,51 @@ function buildSigns() {
   }
 }
 
+/* ---------- Signposts where the walkways meet: which way to each part of the office ---------- */
+function wayTex(lines) {
+  const size = 40, lh = size * 1.45, pad = 22, meas = document.createElement("canvas").getContext("2d"); meas.font = `400 ${size}px ${FONT}`;
+  const w = Math.ceil(Math.max(...lines.map(([, t]) => meas.measureText(t).width)) + size * 1.6 + pad * 2), h = Math.ceil(lines.length * lh + pad * 1.2);
+  return canvasTex(w, h, x => {
+    x.fillStyle = "#2b2b2d"; x.fillRect(0, 0, w, h);
+    x.font = `400 ${size}px ${FONT}`; x.textBaseline = "middle";
+    lines.forEach(([k, t], i) => {
+      const y = pad * .6 + lh * (i + .5);
+      // an arrow drawn by hand, pointing the way (0 is straight ahead, then clockwise in eighths)
+      x.save(); x.translate(pad + size * .5, y); x.rotate(k * Math.PI / 4); x.fillStyle = "#ffd27a";
+      x.beginPath(); x.moveTo(0, -size * .45); x.lineTo(size * .36, -size * .05); x.lineTo(size * .12, -size * .05); x.lineTo(size * .12, size * .42); x.lineTo(-size * .12, size * .42); x.lineTo(-size * .12, -size * .05); x.lineTo(-size * .36, -size * .05); x.closePath(); x.fill(); x.restore();
+      x.fillStyle = "#ffffff"; x.fillText(t, pad + size * 1.4, y);
+    });
+  });
+}
+function buildWaySigns() {
+  const places = [...ZONES.filter(z => z.labelAt && !z.small).map(z => [z.name, ...z.labelAt]), ["Reception", (RECEPTION[0] + RECEPTION[2]) / 2, (RECEPTION[1] + RECEPTION[3]) / 2], ["Pantry", (PANTRY[0] + PANTRY[2]) / 2, (PANTRY[1] + PANTRY[3]) / 2]];
+  // where two walkways cross
+  const spots = [];
+  for (let i = 0; i < WALKWAYS.length; i++) for (let j = i + 1; j < WALKWAYS.length; j++) {
+    const [a0, b0, c0, d0] = WALKWAYS[i], [a1, b1, c1, d1] = WALKWAYS[j], x0 = Math.max(a0, a1), x1 = Math.min(c0, c1), y0 = Math.max(b0, b1), y1 = Math.min(d0, d1);
+    if (x1 > x0 - 1 && y1 > y0 - 1) { const x = (x0 + x1) / 2, y = (y0 + y1) / 2; if (!spots.some(p => Math.hypot(p[0] - x, p[1] - y) < 40)) spots.push([x, y]); }
+  }
+  for (const [jx, jy] of spots) for (const [face, dx, dy] of [["S", 0, -1], ["N", 0, 1], ["E", -1, 0], ["W", 1, 0]]) {
+    // the sign hangs just before the crossing, for people walking up to it this way
+    const x = jx - dx * 16, y = jy - dy * 16;
+    if (!onWalkway(x - .5, y - .5, x + .5, y + .5)) continue;
+    // what you'd see looking this way: the nearest few places, each with an arrow relative to you
+    const seen = new Set(), lines = [];
+    for (const [n, px, py] of places.map(p => [...p, Math.hypot(p[1] - x, p[2] - y)]).sort((a, b) => a[3] - b[3])) {
+      if (seen.has(n) || Math.hypot(px - x, py - y) < 30) continue;
+      const vx = px - x, vy = py - y, ahead = vx * dx + vy * dy, right = vx * -dy + vy * dx;
+      const k = (Math.round(Math.atan2(right, ahead) / (Math.PI / 4)) + 8) % 8;
+      if (k === 4) continue;                       // behind you: the sign on the other side says so
+      seen.add(n); lines.push([k, n]); if (lines.length >= 3) break;
+    }
+    if (!lines.length) continue;
+    const t = wayTex(lines), h = 3.1 * lines.length + 1.4, w = h * signAspect(t), z = CEIL - 9 - h / 2;
+    panel(t, x, y, z, w, h, face);
+    const px = dy ? w / 2 - 1 : 0, py = dx ? w / 2 - 1 : 0;
+    line(LIT, [x - px, y - py, z + h / 2], [x - px, y - py, CEIL]); line(LIT, [x + px, y + py, z + h / 2], [x + px, y + py, CEIL]);
+  }
+}
+
 /* ---------- Outside: a winter evening, the city, and snow ---------- */
 let snow = null, bulbs = null;
 function buildOutside() {
@@ -4409,6 +4501,7 @@ function buildOffice() {
   buildFurniture();
   buildWallThings();
   buildSigns();
+  buildWaySigns();
   buildDecor3();
   buildOutside();
   const lit = finish(LIT, new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide }));
@@ -4421,6 +4514,66 @@ function buildOffice() {
   glass.renderOrder = 2;
   buildBulbs();
   return lit;
+}
+
+/* ---------- Your first minutes: someone from People Success walks up and shows you the ropes ----------
+   The first time you start, a teammate who's been waiting down the corridor comes over and explains
+   the game: the bare tree, the leaders' ornaments, how to find people and how to talk to them.
+   As she mentions each part of the screen, it lights up. */
+const GREETER_NAME = "Lincy Kurian";
+let ONB_DONE = false;
+try { ONB_DONE = !!localStorage.getItem("plum-office-onboarded") && !new URLSearchParams(location.search).has("welcome"); } catch (e) {}
+const greeter = () => CROWD.find(m => m.greeter);
+function onbLines() {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  return [
+    ["Hey, you must be new! I'm Lincy, from People Success. Welcome to Plum's office.", null],
+    ["Quick tour. See that Christmas tree at reception? It's completely bare this year.", "tree"],
+    ["Every one of our leaders has an ornament for it, 14 in all. Your job is to talk them into giving you theirs.", "#treeBtn"],
+    ["Some will just hand it over. Some want a proper chat first, some will quiz you on what they told you, and some need a favour. Anyone on the floor will tell you who's easiest.", null],
+    ["To find people, follow the glowing dots on the floor, or open the map in the corner. The red dot is where to go next.", ".mini"],
+    [touch ? "To talk to someone, just tap them. Push the stick all the way to run." : "To talk to someone, walk up and press Space, or click them. Hold Shift to run.", null],
+    ["The menu has your quests, your bag, and a shortcut to any leader or team.", "#menuBtn"],
+    ["Prayat's the easiest one to start with. Off you go, and shout if you need me!", "#quest"],
+  ];
+}
+let onbTries = 0;
+function startOnboarding() {
+  const g = greeter(); if (!g || ONB_DONE) return;
+  // she spots you and comes over; if you've wandered off by the time she gets there, she follows
+  const go = () => {
+    const d = Math.hypot(g.x - ME.x, g.y - ME.y);
+    if (d < 34 || onbTries++ > 6) { if (!dlg.open) welcomeTalk(); else setTimeout(go, 800); return; }
+    const a = Math.atan2(g.y - ME.y, g.x - ME.x), tx = ME.x + Math.cos(a) * 28, ty = ME.y + Math.sin(a) * 28;
+    g.wait = 1e9; g.path = findPath(g.x, g.y, tx, ty); g.onArrive = go;
+    if (!g.path) { g.onArrive = null; welcomeTalk(); }
+  };
+  setTimeout(go, 600);
+}
+function welcomeTalk() {
+  const g = greeter(), L = onbLines();
+  g.onb = L; g.lines = L.map(l => l[0]);
+  talkTo(g); dlg.after = [finishOnboarding];
+}
+function finishOnboarding() {
+  const g = greeter(); ONB_DONE = true;
+  try { localStorage.setItem("plum-office-onboarded", "1"); } catch (e) {}
+  if (g) { g.onb = null; g.lines = ["Found anyone easy yet? Prayat's a good start, and the dots on the floor will take you to whoever's next.", GOSSIP[1]]; g.wait = 4; }
+  QS.track = "main"; saveQS(); syncQuests();
+  setTimeout(() => toast("Follow the glowing dots to your first leader 🎄"), 400);
+}
+// light up whatever she's talking about
+let onbLit = null, onbLine = -1;
+function updateOnboard() {
+  const g = greeter(), on = g && g.onb && dlg.open && dlg.m === g;
+  const i = on ? dlg.i : -1, what = on ? g.onb[i][1] : null;
+  if (i !== onbLine) {
+    onbLine = i;
+    if (what === "tree" && TREE_AT) lookAt(TREE_AT[0], TREE_AT[1], 30);
+    else if (on && i > 0 && g.onb[i - 1][1] === "tree") lookAt(g.x, g.y, 34);
+  }
+  const el = what && what !== "tree" ? document.querySelector(what) : null;
+  if (el !== onbLit) { if (onbLit) onbLit.classList.remove("onb-lit"); if (el) el.classList.add("onb-lit"); onbLit = el; }
 }
 
 /* ---------- People: little 3D figures, built from simple shapes ----------
@@ -4686,6 +4839,123 @@ function crowdLook(r) {
   const hr = r(); if (hr < .14) look.hat = "santa"; else if (hr < .22) look.hat = "antlers"; else if (hr < .27) { look.hat = "beanie"; look.beanie = pick(["#2f7f57", "#d63a3a", "#5b6ee1"], r); }
   return look;
 }
+// looks for the team, from their Slack photos
+const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairStyle":"short","glasses":{"col":"#141212","shape":""},
+  "top":"#e9e9e6","hair":"#1f1b19","brows":true,"beard":null},
+  "Sarun Ramachandran":{"fem":false,"skin":"#b97f55","hairStyle":"short","beard":"full","top":"#d9c3a5","hair":"#1f1b19","brows":true,"glasses":null},
+  "Gayathri G Nair":{"fem":true,"skin":"#d8a070","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
+  "top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null},
+  "Noirrit Chaki":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
+  "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Sankaralingam Thirunavukkarasu":{"fem":false,"skin":"#a46a3f","hairStyle":"short","beard":"stubble","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Sooraj Singh":{"fem":false,"skin":"#e0a77f","hairStyle":"messy","top":"#f4f4f2","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Sushmitha Naidu":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#cdb79a","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Alekhya Jayakar":{"fem":true,"skin":"#e0a77f","hairStyle":"wavy","top":"#f3eadb","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Rylan Roach":{"fem":false,"skin":"#b97f55","hairStyle":"short","beard":"short","top":"#f4f4f2","hair":"#1f1b19","brows":true,"glasses":null},
+  "Shilpi Mishra":{"fem":true,"skin":"#c68a5c","hairStyle":"pony","glasses":{"col":"#141212","shape":""},
+  "top":"#2c3a66","hair":"#1f1b19","brows":false,"beard":null},
+  "Kajol Bekal":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#8fb3d9","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "D Charan":{"fem":false,"skin":"#c68a5c","hairStyle":"short","top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Birshika Gazmair":{"fem":true,"skin":"#e0a77f","hairStyle":"wavy","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Anwiti Das":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Arnik Jain":{"fem":false,"skin":"#e0a77f","hairStyle":"spiky","beard":"full","glasses":{"col":"#3a8fd6","shape":""},
+  "top":"#7a7a7e","hair":"#1f1b19","brows":true},
+  "Puneet Murthika":{"fem":false,"skin":"#b97f55","hairStyle":"curly","beard":"stubble","glasses":{"col":"#141212","shape":""},
+  "top":"#8fb59a","hair":"#1f1b19","brows":true},
+  "Prakrut Shah":{"fem":false,"skin":"#d8a070","hairStyle":"messy","beard":"stubble","top":"#e8dcc3","hair":"#1f1b19","brows":true,"glasses":null},
+  "Srishti Patil":{"fem":true,"skin":"#eab88c","hair":"#3b2618","hairStyle":"straight","top":"#a9c8e8","brows":false,"beard":null,"glasses":null},
+  "Priyancee":{"fem":true,"skin":"#eab88c","hair":"#3b2618","hairStyle":"straight","top":"#e8b4b8","brows":false,"beard":null,"glasses":null},
+  "Hritika Singh":{"fem":true,"skin":"#d8a070","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
+  "top":"#e07a8a","hair":"#1f1b19","brows":false,"beard":null},
+  "Vaibhav Tamrakar":{"fem":false,"skin":"#d8a070","hairStyle":"short","top":"#5a5f6b","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Lalith Krishna Paragi":{"fem":false,"skin":"#d8a070","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
+  "top":"#d94f3d","hair":"#1f1b19","brows":true,"beard":null},
+  "Sukha Rajanahally":{"fem":true,"skin":"#c68a5c","hairStyle":"straight","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Anushka Dembla":{"fem":true,"skin":"#eab88c","hairStyle":"wavy","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Palak Sharma":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Sthitaprajnya Samal":{"fem":false,"skin":"#c68a5c","hairStyle":"short","beard":"short","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Shubham Pinge":{"fem":false,"skin":"#c68a5c","hairStyle":"short","top":"#2c3a66","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Vidya Varidh":{"fem":false,"skin":"#c68a5c","hairStyle":"bald","beard":"short","top":"#c98a3c","hair":"#1f1b19","brows":true,"glasses":null},
+  "Madhu Kesarkar G":{"fem":true,"skin":"#c68a5c","hairStyle":"pony","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Nakul Madhusudhan":{"fem":false,"skin":"#b97f55","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
+  "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Oshin Sharma":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
+  "top":"#d63a3a","hair":"#1f1b19","brows":false,"beard":null},
+  "Ganapathi Ramanathan":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
+  "top":"#7a7a7e","hair":"#1f1b19","brows":true,"beard":null},
+  "Ashmita Roy":{"fem":true,"skin":"#e0a77f","hair":"#2a1d14","hairStyle":"curlyLong","top":"#2c3a66","brows":false,"beard":null,"glasses":null},
+  "Ruhani":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Tavish Awasthy":{"fem":false,"skin":"#d8a070","hairStyle":"messy","top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null,"glasses":null},
+  "Shriram Rajakumar":{"fem":false,"skin":"#d8a070","hairStyle":"short","beard":"full","top":"#2b2b2e","hair":"#1f1b19","brows":true,"glasses":null},
+  "Trayi Ramakrishnan":{"fem":true,"skin":"#c68a5c","hairStyle":"curlyLong","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "K Krtin":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","beard":"short","top":"#efe6d3","hair":"#1f1b19","brows":true,"glasses":null},
+  "Akanksha Parijat":{"fem":true,"skin":"#eab88c","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Asmi Jain":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
+  "top":"#e9d3dc","hair":"#1f1b19","brows":false,"beard":null},
+  "Lincy Kurian":{"fem":true,"skin":"#c68a5c","hairStyle":"straight","top":"#efe6d3","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Aashikaa S":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#f0d5dc","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Geetanjali Arun Kumar":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null}};
+/* ---------- The team: real people, sitting near the leader of their team (a few wander about) ---------- */
+const TEAMMATES = [
+  ["Rujul Dixitbhai Bhatt", "Founders' Office & Finance", "Abhishek"],
+  ["Sarun Ramachandran", "Engineering & Design", "Saurabh"],
+  ["Gayathri G Nair", "Engineering & Design", "Saurabh"],
+  ["Noirrit Chaki", "Engineering & Design", "Saurabh"],
+  ["Sankaralingam Thirunavukkarasu", "Engineering & Design", "Saurabh"],
+  ["Sooraj Singh", "Engineering & Design", "Saurabh"],
+  ["Sushmitha Naidu", "Engineering & Design", "Saurabh"],
+  ["Alekhya Jayakar", "Customer Success", "Debankur"],
+  ["Rylan Roach", "Customer Success", "Debankur"],
+  ["Shilpi Mishra", "Customer Success", "Debankur"],
+  ["Kajol Bekal", "Customer Success", "Debankur", true],
+  ["D Charan", "Customer Success", "Debankur", true],
+  ["Birshika Gazmair", "Customer Success", "Debankur", true],
+  ["Anwiti Das", "Account Management", "Avik"],
+  ["Arnik Jain", "Account Management", "Avik"],
+  ["Puneet Murthika", "Account Management", "Avik"],
+  ["Prakrut Shah", "Account Management", "Avik"],
+  ["Srishti Patil", "Account Management", "Avik", true],
+  ["Priyancee", "Account Management", "Avik", true],
+  ["Hritika Singh", "Fresh Sales", "Akshay"],
+  ["Vaibhav Tamrakar", "Fresh Sales", "Akshay"],
+  ["Lalith Krishna Paragi", "Fresh Sales", "Akshay"],
+  ["Sukha Rajanahally", "Fresh Sales", "Akshay"],
+  ["Anushka Dembla", "Rollover Sales", "Chaitaanya"],
+  ["Palak Sharma", "Rollover Sales", "Chaitaanya"],
+  ["Sthitaprajnya Samal", "Rollover Sales", "Chaitaanya"],
+  ["Shubham Pinge", "Plum Personal", "Atul"],
+  ["Vidya Varidh", "Plum Business", "Arun"],
+  ["Madhu Kesarkar G", "Healthcare & Wellness", "Prayat"],
+  ["Nakul Madhusudhan", "Healthcare & Wellness", "Prayat"],
+  ["Oshin Sharma", "Product", "Ashish"],
+  ["Ganapathi Ramanathan", "Marketing", "Shreyas"],
+  ["Ashmita Roy", "Marketing", "Shreyas"],
+  ["Ruhani", "Marketing", "Shreyas"],
+  ["Tavish Awasthy", "Marketing", "Shreyas"],
+  ["Shriram Rajakumar", "Marketing", "Shreyas"],
+  ["Trayi Ramakrishnan", "Marketing", "Shreyas"],
+  ["Asawari Ghatage", "Marketing", "Shreyas"],
+  ["K Krtin", "Marketing", "Shreyas"],
+  ["Rhea Rodrigues", "Marketing", "Shreyas"],
+  ["Akanksha Parijat", "Marketing", "Shreyas"],
+  ["Asmi Jain", "Marketing", "Shreyas"],
+  ["Lincy Kurian", "People Success", "Priya"],
+  ["Aashikaa S", "People Success", "Priya"],
+  ["Geetanjali Arun Kumar", "People Success", "Priya"],
+].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
+// a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
+const TEAM_ZONE = { "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
+  "Fresh Sales": "Sales", "Rollover Sales": "Sales", "Plum Personal": "Plum Personal", "Plum Business": "Plum Business", "Healthcare & Wellness": "Health & Wellness", "Marketing": "Marketing" };
+function teammateLook(t) {
+  const seed = [...t.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const look = crowdLook(mulberry(seed));
+  if (typeof TEAM_LOOKS !== "undefined" && TEAM_LOOKS[t.name]) Object.assign(look, TEAM_LOOKS[t.name]);
+  return look;
+}
+function teammateLines(t, k) {
+  const first = t.name.split(" ")[0], hi = `Hi! I'm ${first}, I'm in ${t.team}${t.lead === "Abhishek" ? ", working with Abhishek" : `. ${t.lead}'s my lead`}.`;
+  return [hi, GOSSIP[k % GOSSIP.length]];
+}
 function addCrowd(x, y, seated, team, r, extra = {}) {
   const m = { name: "Plum team", team, seed: 7000 + CROWD.length * 53, x, y, seated, crowd: true, ...extra };
   m.look = crowdLook(r); m.he = !m.look.fem;
@@ -4699,14 +4969,40 @@ function addCrowd(x, y, seated, team, r, extra = {}) {
 }
 function buildCrowd() {
   const r = mulberry(2026);
-  // most empty desks have someone at them
+  // the team first: at the free desks nearest their lead
+  TEAMMATES.forEach((t, k) => {
+    if (t.roam || t.name === GREETER_NAME) return;
+    const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
+    // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
+    const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
+    const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd).sort((a, b) => dist(a) - dist(b))[0];
+    // no desk free in their area: they're up and about in it, chatting near the desks
+    const zone = ZONES.find(z => z.name === home);
+    if (zone && (!d || !d.zone || d.zone.name !== home)) {
+      const busy = [...CROWD, ...NPCS].map(m => [m.x, m.y]);
+      let best = null, bd = Infinity;
+      for (const [x0, y0, x1, y1] of zone.rects) for (let y = y0 + 6; y <= y1 - 6; y += 3) for (let x = x0 + 6; x <= x1 - 6; x += 3) {
+        if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4) || busy.some(([bx, by]) => Math.hypot(bx - x, by - y) < 13)) continue;
+        const dd = Math.hypot(x - lx, y - ly); if (dd < bd) { bd = dd; best = [x, y]; }
+      }
+      if (best) {
+        const m = addCrowd(best[0], best[1], false, t.team, r, { name: t.name, named: true, yaw: Math.atan2(lx - best[0], ly - best[1]) });
+        m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
+        return;
+      }
+    }
+    if (!d) return;
+    const m = d.crowd = addCrowd(d.px, d.py, true, t.team, r, { f: d.f, desk: d, name: t.name, named: true });
+    m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
+  });
+  // the rest of the empty desks: a few more people, so the floor feels busy
   for (const d of DESKS) {
-    if (d.taken || d.board || r() < .3) continue;
+    if (d.taken || d.board || d.crowd || r() < .8) continue;
     d.crowd = addCrowd(d.px, d.py, true, d.zone ? d.zone.name : "Plum", r, { f: d.f, desk: d });
   }
   // meetings going on in about half the rooms
   for (const room of ROOMS) {
-    if (room.kind !== "meet" || !room.chairs || r() < .45) continue;
+    if (room.kind !== "meet" || !room.chairs || r() < .65) continue;
     const cx = (room.x0 + room.x1) / 2, cy = (room.y0 + room.y1) / 2;
     room.chairs.forEach(([x, y, ax], k) => { if (k === 0 || r() < .8) addCrowd(x, y, true, room.name, r, { room, f: ax === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N") }); });
     if (room.chairs.length > 1 && r() < .5) { const x = cx + (room.x1 - room.x0) * .32, y = cy + (room.y1 - room.y0) * .3; addCrowd(x, y, false, room.name, r, { room, yaw: Math.atan2(cx - x, cy - y) }); }
@@ -4725,10 +5021,17 @@ function buildCrowd() {
   // they wander between the teams' areas, keeping clear of where you start and the fast-travel spots you land on
   const far = (x, y) => Math.hypot(x - ME.x, y - ME.y) > 60 && PLACES.every(p => Math.hypot(x - p[1], y - p[2]) > 40);
   const spots = ZONES.filter(z => z.labelAt).map(z => z.labelAt).filter(([x, y]) => canStand(x, y) && far(x, y));
-  for (let k = 0; k < 12; k++) {
-    const [x, y] = spots[Math.floor(r() * spots.length)];
-    const m = addCrowd(x, y, false, "Plum", r, { walker: true, spots, wait: r() * 4 });
-    m.lines = [r() < .7 ? GOSSIP[(k * 5) % GOSSIP.length] : pick(FIRST_LINES, r)];
+  // whoever welcomes you: waiting a little way down the corridor from reception
+  { const gt = TEAMMATES.find(t => t.name === GREETER_NAME);
+    let at = null; for (const d of [80, 95, 70, 110, 60]) { const x = ME.x + d, y = ME.y; if (canStand(x, y, 4)) { at = [x, y]; break; } }
+    if (gt && at) { const m = addCrowd(at[0], at[1], false, gt.team, r, { walker: true, spots, wait: 1e9, name: gt.name, named: true, greeter: true, yaw: -Math.PI / 2 });
+      m.look = teammateLook(gt); m.he = !m.look.fem; m.lines = teammateLines(gt, 3); } }
+  const roamers = TEAMMATES.filter(t => t.roam);
+  for (let k = 0; k < 10; k++) {
+    const [x, y] = spots[Math.floor(r() * spots.length)], t = roamers[k];
+    const m = addCrowd(x, y, false, t ? t.team : "Plum", r, { walker: true, spots, wait: r() * 4, ...(t ? { name: t.name, named: true } : {}) });
+    if (t) { m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k * 5); }
+    else m.lines = [r() < .7 ? GOSSIP[(k * 5) % GOSSIP.length] : pick(FIRST_LINES, r)];
   }
 }
 // a walker picks somewhere to go, walks there, waits a moment and goes again
@@ -4739,7 +5042,7 @@ function moveWalkers(dt) {
     if (m.path && m.path.length) {
       const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, dd = Math.hypot(dx, dy), s = 22 * dt;
       if (dd > .01) m.heading = Math.atan2(dx, dy);
-      if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; } }
+      if (dd <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.path = null; m.wait = 2 + Math.random() * 5; if (m.onArrive) { const f = m.onArrive; m.onArrive = null; f(); } } }
       else { m.x += dx / dd * s; m.y += dy / dd * s; m.moving = true; }
       continue;
     }
@@ -4964,7 +5267,9 @@ function acceptQuest(q) {
   QS.track = q.id;
   saveQS(); syncQuests();
   toast(`New quest: ${q.title}`);
+  MAP_NEXT.q = q;
 }
+const MAP_NEXT = { q: null };
 // someone you talked to: count them as met, and move the main quest on once everyone's been met
 function metLeader(m) {
   const f = firstOf(m); if (!f || QS.met.has(f)) return;
@@ -5247,7 +5552,7 @@ function paintTree() {
 let treeEl = null;
 function closeTree() { if (treeEl) { treeEl.remove(); treeEl = null; } }
 function openTree() {
-  closePopups(); closeDlg();
+  closePopups(); closeDlg(); releaseLook();
   treeEl = document.createElement("div"); treeEl.className = "treepop"; treeEl.setAttribute("role", "dialog"); treeEl.setAttribute("aria-label", "The Christmas tree");
   const n = QS.orn.size;
   treeEl.innerHTML = `<div class="th"><span>The Christmas tree</span><b>${n} of ${ORNAMENTS.length}</b><button class="cx" aria-label="Close">×</button></div>
@@ -5466,6 +5771,160 @@ function garland(q, d) {
   run(q.x1, q.y0, q.x1, q.y1, o, 0, d.side === "E" ? [d.y0 - q.y0, d.y1 - q.y0] : null);
 }
 
+/* ---------- Finding your way: the route to your goal, on the maps and on the floor ----------
+   Whatever your quest wants next, the way there is worked out every moment: a dashed line on the
+   small map and the big map, and a trail of glowing dots on the carpet in front of you. */
+const ROUTE = { pts: null, at: 0, key: "" };
+function updateRoute(now) {
+  const g = questGoal();
+  if (!g) { ROUTE.pts = null; return; }
+  const key = `${Math.round(g.x)},${Math.round(g.y)}`;
+  if (key === ROUTE.key && now - ROUTE.at < 450) return;
+  ROUTE.key = key; ROUTE.at = now;
+  // stop a little short of a person, where you'd stand to talk
+  let tx = g.x, ty = g.y;
+  if (g.m) { const d = Math.hypot(ME.x - g.x, ME.y - g.y) || 1; tx = g.x + (ME.x - g.x) / d * 14; ty = g.y + (ME.y - g.y) / d * 14; }
+  const p = Math.hypot(ME.x - g.x, ME.y - g.y) < 30 ? null : findPath(ME.x, ME.y, tx, ty);
+  ROUTE.pts = p && p.length ? [[ME.x, ME.y], ...p] : null;
+}
+// points every so often along the route, starting where you are
+function routeDots(every, max) {
+  const out = [], P = ROUTE.pts; if (!P) return out;
+  let carry = every * .6;
+  for (let i = 1; i < P.length && out.length < max; i++) {
+    const [ax, ay] = P[i - 1], [bx, by] = P[i], L = Math.hypot(bx - ax, by - ay);
+    let d = carry; while (d < L && out.length < max) { out.push([ax + (bx - ax) * d / L, ay + (by - ay) * d / L]); d += every; }
+    carry = d - L;
+  }
+  return out;
+}
+
+/* ---------- The trail on the floor ---------- */
+const TRAIL_N = 40;
+const TRAIL = (() => {
+  const tex = canvasTex(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,214,120,.95)"); g.addColorStop(1, "rgba(255,170,60,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+  const geo = new T3.BufferGeometry(); geo.setAttribute("position", new T3.Float32BufferAttribute(new Float32Array(TRAIL_N * 3), 3));
+  const pts = new T3.Points(geo, new T3.PointsMaterial({ map: tex, size: 4.6, transparent: true, depthWrite: false, sizeAttenuation: true, toneMapped: false }));
+  pts.frustumCulled = false; pts.renderOrder = 3; scene3.add(pts); return pts;
+})();
+function updateTrail(now) {
+  const dots = dlg.open ? [] : routeDots(9, TRAIL_N), pos = TRAIL.geometry.attributes.position, t = now / 1000;
+  for (let i = 0; i < TRAIL_N; i++) {
+    const p = dots[i];
+    // a gentle wave runs along the trail, away from you, so it reads as "this way"
+    if (p) pos.setXYZ(i, p[0], .9 + Math.max(0, Math.sin(t * 5 - i * .6)) * .9, p[1]); else pos.setXYZ(i, 0, -50, 0);
+  }
+  pos.needsUpdate = true;
+  TRAIL.geometry.setDrawRange(0, dots.length);
+}
+
+/* ---------- Drawing a map: shared by the small map and the big one ---------- */
+function paintFloorPlan(c, s, big) {
+  c.fillStyle = "#ffffff"; c.strokeStyle = "#3a3a3c"; c.lineWidth = 1.8 / s;
+  for (const f of FLOORS) { c.beginPath(); f.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); c.stroke(); }
+  for (const z of ZONES) { c.fillStyle = hexA(z.col, big ? .22 : .35); for (const [x0, y0, x1, y1] of z.rects) c.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  c.fillStyle = "#f3dfbf"; for (const [x0, y0, x1, y1] of [RECEPTION, PANTRY, NPANTRY, NRECEPTION]) c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  // the walkways, so the way through reads at a glance
+  c.fillStyle = "#e8cfa9"; for (const [x0, y0, x1, y1] of WALKWAYS) c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (const r of ROOMS) { c.fillStyle = r.kind === "solid" ? "#d6d3cd" : "#eef0f1"; c.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
+  c.strokeStyle = "#6b6b6e"; c.lineWidth = 1 / s; for (const r of ROOMS) c.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+  if (!big) return;
+  // names: rooms small and grey, areas larger in their colour
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = `400 ${11 / s}px ${FONT}`; c.fillStyle = "#6b6b6e";
+  for (const r of ROOMS) if (r.kind !== "booth" && r.x1 - r.x0 > 30) c.fillText(r.name, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
+  c.font = `500 ${15 / s}px ${FONT}`;
+  for (const z of ZONES) if (z.labelAt && !z.small) { c.fillStyle = mixHex(z.col, "#000000", .35); c.fillText(z.name, z.labelAt[0], z.labelAt[1] - 14); }
+  c.fillStyle = "#8a5a2b";
+  for (const [n, [x0, y0, x1, y1]] of [["Reception", RECEPTION], ["Pantry", PANTRY]]) c.fillText(n, (x0 + x1) / 2, (y0 + y1) / 2);
+}
+function paintRoute(c, s, big, now) {
+  const P = ROUTE.pts, g = questGoal();
+  if (P) {
+    c.save(); c.strokeStyle = "#ee6f6a"; c.lineWidth = (big ? 4 : 2.6) / s; c.lineCap = c.lineJoin = "round";
+    c.setLineDash([(big ? 7 : 5) / s, (big ? 6 : 4) / s]); c.lineDashOffset = -now / 60 / s;
+    c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.restore();
+  }
+  if (g) {
+    const pulse = (now / 900) % 1, r0 = (big ? 7 : 5) / s;
+    c.strokeStyle = `rgba(238,111,106,${1 - pulse})`; c.lineWidth = 2 / s; c.beginPath(); c.arc(g.x, g.y, r0 + pulse * 14 / s, 0, 7); c.stroke();
+    c.fillStyle = "#ee6f6a"; c.strokeStyle = "#2b2b2d"; c.lineWidth = 1.4 / s; c.beginPath(); c.arc(g.x, g.y, r0, 0, 7); c.fill(); c.stroke();
+  }
+}
+function paintYou(c, s, big) {
+  const R = big ? 40 : 60;
+  c.fillStyle = "rgba(238,111,106,.22)"; c.beginPath(); c.moveTo(ME.x, ME.y); c.arc(ME.x, ME.y, R, P1.yaw - .6, P1.yaw + .6); c.closePath(); c.fill();
+  // you're an arrow, pointing the way you face
+  const r = (big ? 8 : 5.5) / s;
+  c.save(); c.translate(ME.x, ME.y); c.rotate(P1.yaw);
+  c.fillStyle = "#ee6f6a"; c.strokeStyle = "#ffffff"; c.lineWidth = 1.6 / s;
+  c.beginPath(); c.moveTo(r * 1.3, 0); c.lineTo(-r * .8, r * .85); c.lineTo(-r * .35, 0); c.lineTo(-r * .8, -r * .85); c.closePath(); c.fill(); c.stroke(); c.restore();
+}
+
+/* ---------- The big map ---------- */
+let bigEl = null;
+function closeBigMap() { if (bigEl) { bigEl.remove(); bigEl = null; } }
+function openBigMap(why) {
+  closePopups(); closeDlg(); releaseLook();
+  const q = trackedQuest(), task = q && curStep(q) ? taskText(q) : "";
+  bigEl = document.createElement("div"); bigEl.className = "bigmap"; bigEl.setAttribute("role", "dialog"); bigEl.setAttribute("aria-label", "Map of the office");
+  bigEl.innerHTML = `<div class="bh"><span>${why ? "New quest" : "Map"}</span><button class="cx" aria-label="Close map">×</button></div>
+    ${q ? `<div class="bt"><b>${q.title}</b><em>${task}</em></div>` : ""}
+    <div class="bc"><canvas></canvas></div>
+    <div class="bl"><span><i class="you"></i>You</span><span><i class="goal"></i>Where to go next</span><span><i class="lead"></i>A leader</span><span><i class="star"></i>Has an errand</span><span><i class="walk"></i>Walkway</span></div>
+    <div class="acts"><button type="button" class="btn" id="bigGo">${why ? "Show me the way" : "Back to the office"}</button><small>Tap anywhere on the map to walk there.</small></div>`;
+  $("poplayer").appendChild(bigEl);
+  bigEl.querySelector(".cx").onclick = closeBigMap;
+  bigEl.querySelector("#bigGo").onclick = closeBigMap;
+  bigEl.addEventListener("click", e => e.stopPropagation());
+  const cv = bigEl.querySelector("canvas");
+  cv.addEventListener("click", e => {
+    const r = cv.getBoundingClientRect(), t = cv._t; if (!t) return;
+    const x = ((e.clientX - r.left) * cv.width / r.width - t.ox) / t.s, y = ((e.clientY - r.top) * cv.height / r.height - t.oy) / t.s;
+    if (onFloor(x, y)) { closeBigMap(); walkTo(x, y); }
+  });
+  drawBigMap(performance.now());
+}
+function drawBigMap(now) {
+  if (!bigEl) return;
+  const cv = bigEl.querySelector("canvas"), box = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = Math.round(box.width * dpr), H = Math.round(box.height * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext("2d"), s = Math.min(W / WX, H / WY) * .97, ox = (W - WX * s) / 2, oy = (H - WY * s) / 2;
+  cv._t = { s, ox, oy };
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+  c.setTransform(s, 0, 0, s, ox, oy);
+  paintFloorPlan(c, s / dpr, true);
+  // the leaders, by name
+  c.textAlign = "center"; c.textBaseline = "top"; c.font = `500 ${12 * dpr / s}px ${FONT}`;
+  for (const m of NPCS) {
+    const errand = offerFrom(m), r = (errand ? 5 : 4) * dpr / s;
+    c.fillStyle = errand ? "#e2a23b" : "#5b6ee1"; c.strokeStyle = "#ffffff"; c.lineWidth = 1.4 * dpr / s;
+    c.beginPath(); c.arc(m.x, m.y, r, 0, 7); c.fill(); c.stroke();
+    const l = LEADERS.find(l => l.name === m.name);
+    c.fillStyle = "#2b2b2d"; c.fillText((l && l.nick) || m.name.split(" ")[0], m.x, m.y + r + 1.5 * dpr / s);
+  }
+  if (TREE_AT) { c.font = `400 ${16 * dpr / s}px ${FONT}`; c.textBaseline = "middle"; c.fillText("🎄", TREE_AT[0], TREE_AT[1]); }
+  paintRoute(c, s / dpr, true, now);
+  paintYou(c, s / dpr, true);
+}
+
+/* ---------- The small map in the corner ---------- */
+let miniBase2 = null;
+function drawMini2(now) {
+  const w = mini.width, h = mini.height, s = Math.min(w / WX, h / WY) * .94, ox = (w - WX * s) / 2, oy = (h - WY * s) / 2;
+  if (!miniBase2) {
+    miniBase2 = document.createElement("canvas"); miniBase2.width = w; miniBase2.height = h;
+    const b = miniBase2.getContext("2d"); b.setTransform(s, 0, 0, s, ox, oy); paintFloorPlan(b, s, false);
+  }
+  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.drawImage(miniBase2, 0, 0);
+  mctx.setTransform(s, 0, 0, s, ox, oy); mini._t = { s, ox, oy };
+  for (const m of NPCS) { const e = offerFrom(m); mctx.fillStyle = e ? "#e2a23b" : "#5b6ee1"; mctx.beginPath(); mctx.arc(m.x, m.y, (e ? 3.8 : 2.8) / s, 0, 7); mctx.fill(); }
+  paintRoute(mctx, s, false, now);
+  paintYou(mctx, s, false);
+}
+function updateMaps(now) { updateRoute(now); updateTrail(now); drawMini2(now); drawBigMap(now); }
+
 /* ---------- Playing: walk and look about, talk to people, find the Easter eggs ---------- */
 const UTM = "utm_source=plum_office&utm_medium=game&utm_campaign=holiday_office";
 const withUtm = u => u + (u.includes("?") ? "&" : "?") + UTM;
@@ -5551,6 +6010,8 @@ function step(dt) {
   if (ok(nx, ny)) { ME.x = nx; ME.y = ny; }
   else if (ok(nx, ME.y)) ME.x = nx;
   else if (ok(ME.x, ny)) ME.y = ny;
+  // brushing a corner or a column: ease round it instead of stopping dead
+  else if (!ME.path && [.5, -.5, 1, -1].some(da => { const c = Math.cos(da), sn = Math.sin(da), ax = ME.x + (vx * c - vy * sn) * sp * .8, ay = ME.y + (vx * sn + vy * c) * sp * .8; if (!ok(ax, ay)) return false; ME.x = ax; ME.y = ay; return true; })) {}
   else if (ME.path) { ME.path.shift(); if (!ME.path.length) { arrive(); return; } }
   ME.moving = true;
 }
@@ -5597,7 +6058,32 @@ addEventListener("blur", () => keys.clear());
 const ptrs = new Map();
 let joyId = null;
 const joyEl = $("joy"), joyKnob = joyEl.querySelector("i");
+/* Mouse look: click the view once and the mouse turns your head, like most first-person games.
+   A dot in the middle shows what you're pointing at; click to walk or talk; Esc gives the cursor back. */
+const locked = () => document.pointerLockElement === view3;
+let lockTried = 0, noLock = false;
+// where the page can't lock the mouse (some embeds), clicking works as it always did
+document.addEventListener("pointerlockerror", () => { noLock = true; $("lookHint").hidden = true; });
+function wantLock() {
+  if (noLock || locked() || !view3.requestPointerLock || dlg.open || popupOpen() || !$("intro").hidden || matchMedia("(pointer: coarse)").matches) return false;
+  lockTried = performance.now();
+  try { const r = view3.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) { return false; }
+  return true;
+}
+document.addEventListener("pointerlockchange", () => { document.body.classList.toggle("mlook", locked()); $("lookHint").hidden = locked() || !lockHint(); });
+const lockHint = () => !noLock && !matchMedia("(pointer: coarse)").matches && !!view3.requestPointerLock;
+document.addEventListener("mousemove", e => {
+  if (!locked()) return;
+  const k = .0024;
+  P1.yaw += e.movementX * k; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - e.movementY * k)); P1.turnTo = P1.pitchTo = null;
+});
+// conversations and popups need the cursor back
+function releaseLook() { if (locked()) document.exitPointerLock(); }
 view3.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button === 0) {
+    if (locked()) { tapAt(innerWidth / 2, innerHeight / 2); return; }
+    if (wantLock()) return;
+  }
   try { view3.setPointerCapture(e.pointerId); } catch (err) {}
   const touch = e.pointerType === "touch";
   if (touch && joyId == null && e.clientX < innerWidth * .45 && e.clientY > innerHeight * .4 && !dlg.open) {
@@ -5724,7 +6210,8 @@ function talkTo(m) {
   { const want = innerWidth < innerHeight ? 24 : 18, dx = ME.x - m.x, dy = ME.y - m.y, d = Math.hypot(dx, dy) || 1;
     for (let k = d; k < want; k += 1) { const x = m.x + dx / d * (k + 1), y = m.y + dy / d * (k + 1); if (!canStand(x, y)) break; ME.x = x; ME.y = y; } }
   lookAt(m.x, m.y, m.seated ? 28 : 34);
-  $("dlg").hidden = false; $("dlgName").textContent = m.leader ? m.name : "Plum team";
+  releaseLook();
+  $("dlg").hidden = false; $("dlgName").textContent = m.leader || m.named ? m.name : "Plum team";
   $("dlgTeam").textContent = m.leader ? m.team : m.team === "Plum" ? "Happy holidays" : m.team;
   drawPortrait(m); renderDlg();
 }
@@ -5803,6 +6290,8 @@ function closeDlg() {
   if (!dlg.open) return;
   dlg.m.talking = false;
   dlg.open = false; dlg.m = null; dlg.mode = "talk"; $("dlg").hidden = true; $("dlgChoices").hidden = true; $("dlgChoices").innerHTML = "";
+  // a quest you just took on: show where it takes you
+  if (MAP_NEXT.q) { MAP_NEXT.q = null; setTimeout(() => openBigMap(true), 250); }
   P1.pitchTo = -.06;
 }
 $("dlgClose").onclick = e => { e.stopPropagation(); closeDlg(); };
@@ -5877,11 +6366,8 @@ function drawMini() {
   mctx.fillStyle = "rgba(238,111,106,.22)"; mctx.beginPath(); mctx.moveTo(ME.x, ME.y); mctx.arc(ME.x, ME.y, R, P1.yaw - .6, P1.yaw + .6); mctx.closePath(); mctx.fill();
   mctx.fillStyle = "#ee6f6a"; mctx.strokeStyle = "#ffffff"; mctx.lineWidth = 1.4 / s; mctx.beginPath(); mctx.arc(ME.x, ME.y, 4.2 / s, 0, 7); mctx.fill(); mctx.stroke();
 }
-mini.addEventListener("click", e => {
-  const r = mini.getBoundingClientRect(), { s, ox, oy } = mini._t, px = (e.clientX - r.left) * mini.width / r.width, py = (e.clientY - r.top) * mini.height / r.height;
-  const x = (px - ox) / s, y = (py - oy) / s;
-  if (onFloor(x, y)) walkTo(x, y);
-});
+// tap the small map for the big one
+mini.addEventListener("click", e => { e.stopPropagation(); bigEl ? closeBigMap() : openBigMap(); });
 
 /* ---------- Go to: places and leaders, a tap away ---------- */
 $("travel").innerHTML = PLACES.map(([n], i) => `<button type="button" data-i="${i}"><i style="background:${zoneCol(n)}"></i>${n}</button>`).join("");
@@ -5926,10 +6412,10 @@ function travelTo(i) {
 /* ---------- Popups from the old office: moved to the popup layer and centred ---------- */
 function closePopups() {
   const open = popupOpen();
-  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock(); closeTree();
+  closeSnack(); closeCal(); closeWB(); closeShelf(); closeScreen(); closeAlbum(); closeClock(); closeTree(); closeBigMap();
   return open;
 }
-new MutationObserver(list => {
+new MutationObserver(list => { if (document.querySelector(".poplayer > [role=dialog]")) releaseLook();
   for (const rec of list) for (const n of rec.addedNodes) {
     if (!(n instanceof HTMLElement) || n.getAttribute("role") !== "dialog") continue;
     $("poplayer").appendChild(n);
@@ -5948,12 +6434,14 @@ $("resetBtn").onclick = () => {
   try { localStorage.removeItem("plum-office-eggs"); localStorage.removeItem("plum-office-quests"); } catch (e) {}
   syncEggs(); syncQuests(); toast("Starting over: quests, bag and Easter eggs are reset");
 };
-$("introGo").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
+$("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
 let seen = false;
 try { seen = !!localStorage.getItem("plum-office-seen"); } catch (e) {}
 $("intro").hidden = seen && !new URLSearchParams(location.search).has("welcome");
+$("lookHint").hidden = !$("intro").hidden || !lockHint();
+if ($("intro").hidden) startOnboarding();
 document.querySelectorAll(".logo-src").forEach(i => { i.src = document.querySelector(".byline img").src; });
 syncEggs(); syncQuests();
 $("prompt").addEventListener("click", e => { e.stopPropagation(); const n = nearest(); if (n && !dlg.open) n.use(); });
@@ -5975,7 +6463,7 @@ function frame(now) {
   showPrompt(nearest());
   const zone = zoneAt(ME.x, ME.y);
   if (zone !== roomNow) { roomNow = zone; $("where").textContent = zone; }
-  drawMini();
+  updateMaps(now); updateOnboard();
   renderer.render(scene3, camera);
   requestAnimationFrame(frame);
 }
@@ -5983,6 +6471,16 @@ function frame(now) {
 P1.yaw = 0;
 requestAnimationFrame(frame);
 
+</script>
+<script>
+// start once Plum's fonts are in (or after a couple of seconds), so the signs and portraits are drawn in them
+(() => {
+  const go = () => { if (go.done) return; go.done = true; const s = document.createElement("script"); s.textContent = document.getElementById("game").textContent; document.body.appendChild(s); };
+  const f = document.fonts;
+  if (!f || !f.load) return go();
+  Promise.all(['400 16px "Passenger Sans"', '500 16px "Passenger Sans"', '400 16px "GT Alpina"'].map(x => f.load(x).catch(() => {}))).then(go);
+  setTimeout(go, 2500);
+})();
 </script>
 </body>
 </html>

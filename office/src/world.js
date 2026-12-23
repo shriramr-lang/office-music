@@ -12,6 +12,10 @@ const WX = 724, WY = 987;
 const FLOOR = [[490, 35], [990, 35], [990, 640], [965, 640], [965, 857], [797, 857], [797, 717], [490, 717], [490, 857], [387, 857], [387, 550], [437, 550], [437, 440], [450, 440], [450, 415], [387, 415], [387, 300], [490, 300]].map(p => pw(...p));
 const FLOORS = [FLOOR];
 const RECEPTION = prect(387, 302, 450, 395), PANTRY = prect(690, 550, 770, 605), NPANTRY = prect(490, 38, 565, 77), NRECEPTION = prect(490, 215, 547, 300);
+// the main walkways: a clear carpet runner from reception to every part of the floor, kept free of desks and columns
+const WALKWAYS = [[452, 398, 985, 410], [472, 410, 488, 700], [488, 612, 985, 622], [770, 410, 788, 612], [549, 220, 985, 236], [593, 236, 608, 398], [452, 300, 470, 410], [400, 344, 452, 356]]
+  .map(r => { const [a, b, c, d] = prect(...r); return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; });
+const onWalkway = (x0, y0, x1, y1, pad = 0) => WALKWAYS.some(([a, b, c, d]) => x1 > a - pad && x0 < c + pad && y1 > b - pad && y0 < d + pad);
 
 /* Rooms: glass with concrete pillars, a door on one side. kind: meet (table and chairs), booth (a
    phone booth), cabin (a desk), odc (a team room with desks), solid (a closed room you can't enter). */

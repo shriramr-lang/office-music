@@ -66,7 +66,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .dlg .face { width: 120px; height: 120px; border: 3px solid #2b2b2d; border-radius: 8px; overflow: hidden; background: #fdeaa0; }
 .dlg .face canvas { width: 100%; height: 100%; display: block; }
 .dlg .who { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 2px 0 8px; }
-.dlg .who strong { font: 400 20px/1.1 var(--font-display); font-weight: 400 !important; }
+.dlg .who strong { font: 400 20px/1.1 var(--font-display); letter-spacing: -.03em; font-weight: 400 !important; }
 .dlg .who span { font: 400 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: #d6545a; }
 .dlg p.say { margin: 0; font-size: 17px; line-height: 1.5; min-height: 3em; padding-right: 18px; }
 .dlg .more { position: absolute; right: 18px; bottom: 12px; color: #e86f7d; font-size: 14px; animation: more .7s steps(2) infinite; }
@@ -114,24 +114,48 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .quest[hidden] { display: none; }
 .quest .qk { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
 .quest .qk::before { content: "★ "; color: #e2a23b; }
-.quest strong { font: 400 15px/1.2 var(--font-display); font-weight: 400 !important; }
+.quest strong { font: 400 15px/1.2 var(--font-display); letter-spacing: -.03em; font-weight: 400 !important; }
 .quest #questTask { color: #4a4a4e; }
 .quest .timer { justify-self: start; margin-top: 4px; padding: 2px 7px; background: #2b2b2d; color: #fff; font-variant-numeric: tabular-nums; }
 .quest .timer.late { background: #d6545a; }
 .quest .timer[hidden] { display: none; }
 .dlg .choices > .qopt { color: #9a6a10; }
+.bigmap { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 24px)); height: min(900px, calc(100vh - 24px)); display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px 14px 14px; background: #fbfaf7; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
+.bigmap .bh { display: flex; align-items: center; }
+.bigmap .bh span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
+.bigmap .cx { margin-left: auto; border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #3a3a3c; }
+.bigmap .bt { display: grid; gap: 2px; padding: 8px 10px; background: #fff3f2; border-left: 3px solid #ee6f6a; }
+.bigmap .bt b { font: 400 18px/1.2 var(--font-display); letter-spacing: -.03em; font-weight: 400; }
+.bigmap .bt em { font-style: normal; font-size: 14px; color: #4a4a4e; }
+.bigmap .bc { flex: 1; min-height: 0; }
+.bigmap canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+.bigmap .bl { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 12px/1 var(--font-label); color: #4a4a4e; }
+.bigmap .bl span { display: inline-flex; align-items: center; gap: 6px; }
+.bigmap .bl i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.bigmap .bl .you { background: #ee6f6a; clip-path: polygon(100% 50%, 0 0, 30% 50%, 0 100%); border-radius: 0; }
+.bigmap .bl .goal { background: #ee6f6a; border: 1px solid #2b2b2d; }
+.bigmap .bl .lead { background: #5b6ee1; }
+.bigmap .bl .star { background: #e2a23b; }
+.bigmap .bl .walk { background: #e8cfa9; border-radius: 2px; width: 18px; }
+.bigmap .acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bigmap .acts small { font-size: 12px; color: #6b6b6e; }
+.crosshair { display: none; position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #2b2b2d; z-index: 4; pointer-events: none; }
+body.mlook .crosshair { display: block; }
+.lookhint { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; padding: 7px 12px; background: rgba(43,43,45,.88); color: #fff; font: 400 13px/1.2 var(--font-label); border-radius: 4px; pointer-events: none; white-space: nowrap; }
+.onb-lit { box-shadow: 0 0 0 3px #ffb547, 0 0 0 7px rgba(255,181,71,.45) !important; animation: onbLit 1s ease-in-out infinite; z-index: 31 !important; }
+@keyframes onbLit { 50% { box-shadow: 0 0 0 3px #ffb547, 0 0 0 12px rgba(255,181,71,0) !important; } }
 .treepop { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 14px 16px 16px; background: #fff; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
 .treepop .th { display: flex; align-items: center; gap: 10px; }
 .treepop .th span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }
 .treepop .th b { font: 400 13px/1 var(--font-label); color: #2f7f57; font-weight: 400; }
 .treepop .cx { margin-left: auto; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: #3a3a3c; }
-.treepop h3 { font: 400 26px/1.2 var(--font-display); margin: 10px 0 4px; }
+.treepop h3 { font: 400 26px/1.2 var(--font-display); letter-spacing: -.03em; margin: 10px 0 4px; }
 .treepop .tl { font-size: 14px; line-height: 1.45; color: #4a4a4e; margin: 8px 0 12px; }
 .treepop ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .treepop li { display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 4px; border: 1px dashed #c9c4ba; border-radius: 6px; background: #faf8f3; }
 .treepop li.got { border-style: solid; border-color: #9cc9ad; background: #f1f8f3; }
 .treepop li canvas { width: 48px; height: 48px; flex: none; }
-.treepop li b { display: block; font: 400 14px/1.2 var(--font-display); font-weight: 400; }
+.treepop li b { display: block; font: 400 14px/1.2 var(--font-display); letter-spacing: -.03em; font-weight: 400; }
 .treepop li span { display: block; font-size: 12.5px; line-height: 1.35; color: #5a5a5e; }
 .treepop .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .treepop .btn.ghost { background: #fff; text-decoration: none; color: #2b2b2d; }
@@ -169,7 +193,9 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 </div>
 <button class="quest pk" id="quest" type="button" hidden><span class="qk">Quest</span><strong id="questTitle"></strong><span id="questTask"></span><span class="timer" id="questTimer" hidden></span>
 </button>
-<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map</span></div>
+<div class="crosshair" aria-hidden="true"></div>
+<div class="lookhint" id="lookHint" hidden>Click to look around with your mouse · Esc to get the cursor back</div>
+<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map · tap to open</span></div>
 <div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
 <div class="hint" id="hint" hidden></div>
 <div class="dlg" id="dlg" role="dialog" aria-live="polite" aria-label="Conversation" hidden>
@@ -192,8 +218,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
     <p class="ilabel">Holiday edition</p>
     <h2>Come and see where we work</h2>
     <p>This is our office, built from our floor plan. Walk around and meet our leaders: they'll tell you what their teams do and how, and you can ask them anything.</p>
-    <p>Your goal: fill the bare Christmas tree at reception. Every leader has an ornament for it, but you'll have to convince them. Some just want a chat, some will test you, and some need a hand first. Ask people around the floor who's easiest. Until you've earned an ornament, it's only a shadow on the tree.</p>
-    <p>There are also 10 Easter eggs hidden around the floor, bits and pieces of things we've made. Can you find them all?</p>
+    <p>Fill the bare Christmas tree at reception with ornaments from our leaders, and find the 10 Easter eggs hidden around the floor. Someone from the team will meet you inside and show you around.</p>
     <div class="keys">
       <span class="key-only"><kbd>WASD or arrow keys</kbd><span>Walk (A and D step sideways, left and right arrows turn). Hold Shift to run</span>
       <kbd>Drag</kbd><span>Look around, or click the floor to walk there</span>
@@ -235,8 +260,18 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 <div class="fade" id="fade" hidden></div>
 <div class="poplayer" id="poplayer"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script>
+<script type="text/plain" id="game">
 /*SCRIPT*/
+</script>
+<script>
+// start once Plum's fonts are in (or after a couple of seconds), so the signs and portraits are drawn in them
+(() => {
+  const go = () => { if (go.done) return; go.done = true; const s = document.createElement("script"); s.textContent = document.getElementById("game").textContent; document.body.appendChild(s); };
+  const f = document.fonts;
+  if (!f || !f.load) return go();
+  Promise.all(['400 16px "Passenger Sans"', '500 16px "Passenger Sans"', '400 16px "GT Alpina"'].map(x => f.load(x).catch(() => {}))).then(go);
+  setTimeout(go, 2500);
+})();
 </script>
 </body>
 </html>
