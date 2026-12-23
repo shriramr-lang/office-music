@@ -710,6 +710,7 @@ function openNote(k) {
   const n = NOTES[k], board = cv.parentElement;
   clkEl = document.createElement("div"); clkEl.className = "clockpop"; clkEl.setAttribute("role", "dialog"); clkEl.setAttribute("aria-label", n.label);
   clkEl.innerHTML = `<button class="cx" aria-label="Close">×</button>
+    ${k === "nazar" ? `<img src="${NAZAR_IMG}" alt="" style="display:block;width:104px;margin:2px auto 10px">` : ""}
     <p class="t">${n.t}</p>
     <p class="q">${n.q}</p>
     <p class="p">${n.p}</p>
