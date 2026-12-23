@@ -5095,30 +5095,17 @@ function addCrowd(x, y, seated, team, r, extra = {}) {
 function buildCrowd() {
   const r = mulberry(2026);
   // the team first: at the free desks nearest their lead
+  const away = [];
   TEAMMATES.forEach((t, k) => {
     if (t.roam || t.name === GREETER_NAME) return;
+    // about one in six is away from their desk: in the pantry, in a meeting or walking about
+    if (k % 6 === 5) { away.push([t, k]); return; }
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
     const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
     const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd && !d.tight).sort((a, b) => dist(a) - dist(b))[0];
-    // no desk free in their area: they're up and about in it, chatting near the desks
-    const zone = ZONES.find(z => z.name === home);
-    if (zone && (!d || !d.zone || d.zone.name !== home)) {
-      const busy = [...CROWD, ...NPCS].map(m => [m.x, m.y]);
-      // the roomiest spot in their area: as far from everyone else as it gets, then nearer their lead
-      let best = null, bd = -Infinity;
-      for (const [x0, y0, x1, y1] of zone.rects) for (let y = y0 + 6; y <= y1 - 6; y += 3) for (let x = x0 + 6; x <= x1 - 6; x += 3) {
-        if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4)) continue;
-        const room = Math.min(30, ...busy.map(([bx, by]) => Math.hypot(bx - x, by - y)));
-        if (room < 22 || NPCS.some(l => Math.hypot(l.x - x, l.y - y) < 32)) continue;
-        const sc = room * 3 - Math.hypot(x - lx, y - ly) * .1; if (sc > bd) { bd = sc; best = [x, y]; }
-      }
-      if (best) {
-        const m = addCrowd(best[0], best[1], false, t.team, r, { name: t.name, named: true, yaw: Math.atan2(lx - best[0], ly - best[1]) });
-        m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
-        return;
-      }
-    }
+    // no desk free in their own bay: they're off somewhere else for now (walking about, in the pantry, in a meeting)
+    if (ZONES.some(z => z.name === home) && (!d || !d.zone || d.zone.name !== home)) { away.push([t, k]); return; }
     if (!d) return;
     const m = d.crowd = addCrowd(d.px, d.py, true, t.team, r, { f: d.f, desk: d, name: t.name, named: true });
     m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k);
@@ -5133,6 +5120,33 @@ function buildCrowd() {
     let at = null; for (const [px, py] of [[479, 400], [483, 403], [470, 400], [460, 402]]) { const [x, y] = pw(px, py); if (canStand(x, y, 4)) { at = [x, y]; break; } }
     if (gt && at) { const m = addCrowd(at[0], at[1], false, gt.team, r, { walker: true, spots, wait: 1e9, name: gt.name, named: true, greeter: true, yaw: -Math.PI / 2 });
       m.look = teammateLook(gt); m.he = !m.look.fem; m.lines = teammateLines(gt, 3); } }
+  // the ones without a desk: in turn, one walks about, one sits in a meeting, one has a coffee in the pantry
+  const named = (t, k) => ({ name: t.name, named: true });
+  const dress = (m, t, k) => { m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); return m; };
+  const meetings = ROOMS.filter(o => o.kind === "meet" && o.chairs && o.chairs.length >= 2 && !o.seats.startsWith("18P"));
+  const usedChair = new Set(), stools = FURNITURE.filter(f => f.kind === "stool" && [PANTRY, NPANTRY].some(([a, b, c, d]) => f.x0 > a - 2 && f.x1 < c + 2 && f.y0 > b - 2 && f.y1 < d + 2));
+  let room = 0, inRoom = 0, stool = 0;
+  away.forEach(([t, k], j) => {
+    const way = j % 3;
+    if (way === 1) {
+      // two to a room, spread over the meeting rooms
+      while (room < meetings.length) {
+        const o = meetings[room], cx = (o.x0 + o.x1) / 2, cy = (o.y0 + o.y1) / 2, ch = o.chairs.find((c, i) => !usedChair.has(o.name + i));
+        if (!ch || inRoom >= 2) { room++; inRoom = 0; continue; }
+        usedChair.add(o.name + o.chairs.indexOf(ch)); inRoom++;
+        const [x, y, f] = ch, face = f === "x" ? (x < cx ? "E" : "W") : f === "y" ? (y < cy ? "S" : "N") : f;
+        return dress(addCrowd(x, y, true, t.team, r, { room: o, f: face, ...named(t) }), t, k);
+      }
+    }
+    if (way === 2 && stool < stools.length) {
+      const f = stools[stool++], x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2;
+      const tbl = FURNITURE.filter(o => o.kind === "ovaltable" || o.kind === "hightable").sort((a, b) => Math.hypot((a.x0 + a.x1) / 2 - x, (a.y0 + a.y1) / 2 - y) - Math.hypot((b.x0 + b.x1) / 2 - x, (b.y0 + b.y1) / 2 - y))[0];
+      const face = tbl && y < (tbl.y0 + tbl.y1) / 2 ? "S" : "N";
+      return dress(addCrowd(x, y, true, t.team, r, { f: face, ...named(t) }), t, k);
+    }
+    const [x, y] = spots[Math.floor(r() * spots.length)];
+    dress(addCrowd(x, y, false, t.team, r, { walker: true, spots, wait: r() * 4, ...named(t) }), t, k);
+  });
   const roamers = TEAMMATES.filter(t => t.roam);
   // only the team: no strangers
   for (let k = 0; k < roamers.length; k++) {
