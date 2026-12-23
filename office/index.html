@@ -4870,8 +4870,8 @@ const PERSONA = {
     pool: ["Every tool we pay for should earn its seat. I check that it does.", "Ornaments are free, which is my favourite price."] },
   "Sarun Ramachandran": { hi: "Hi! I'm Sarun. I lead design: our landing pages, the app, and how it all feels.",
     pool: ["When something's confusing, we get in a room and fix it together.", "Good design is mostly saying no to the extra button.", "Our logo is friendly and lowercase, so people assume we sell lip balm. Honestly, fair."] },
-  "Gayathri G Nair": { hi: "Hi! I'm Gayathri, but everyone calls me G3. I make our visuals and product videos.",
-    pool: ["Picking the background music takes longer than making the video. Every time.", "If you see a camera set up at reception, that's probably me.", "People still ask me if we sell face wash. We don't. We're the health insurance Plum."] },
+  "Gayathri G Nair": { hi: "Hi! I'm Gayathri, but everyone calls me G3. I make the illustrations in our app.",
+    pool: ["If you've smiled at a little drawing in the Plum app, that was probably mine.", "An empty screen in an app shouldn't feel empty. That's where an illustration comes in.", "People still ask me if we sell face wash. We don't. We're the health insurance Plum."] },
   "Noirrit Chaki": { hi: "Hi! I'm Noirrit. I build our claims flows. And I'm usually right here by the coffee.",
     pool: [
       "Did you know coffee beans aren't beans? They're seeds, from a cherry.",
@@ -4945,6 +4945,14 @@ const PERSONA = {
     pool: ["We bring the checkups to the office, so nobody has to take a day off.", "Early slots, big queues. Worth it."] },
   "Nakul Madhusudhan": { hi: "Hi! I'm Nakul. I'm in Health & Wellness, setting up health checkups for whole companies. Want a joke? Too late.",
     pool: ["Nobody wants the 7 AM slot. I respect the 7 AM people.", "Drink water. Take the stairs. Book your annual checkup. Okay, Health & Wellness duty done.", "Your blood pressure looks great from here. I'm not a doctor, but I sit near the doctors."] },
+  "Prasun Jain": { hi: "Hi! I'm Prasun. I'm in Product now. I used to be in Marketing.",
+    first: "I wrote a children's book for Plum. It's called ESOP's Fables, and it won a Blue Elephant.",
+    pool: [
+      "ESOP's Fables. ESOP with an E. Yes, the pun was the first thing I wrote.",
+      "Marketing taught me how to tell a story. Product is where I get to build one.",
+      "A children's book from an insurance company sounds odd. Then it won a Blue Elephant.",
+      "If you liked the book, I'm in Product now. Come and tell me anyway.",
+    ] },
   "Oshin Sharma": { hi: "Hi! I'm Oshin. I write the messages that help members use their benefits.",
     pool: ["If people don't know about a benefit, they don't use it. So I tell them.", "Every email gets checked on mobile and web. Every link, too."] },
   "Ganapathi Ramanathan": { hi: "Hi! I'm Gana. I write Data Labs with Saurabh, edit Humanise, and do a lot of our brand work, mostly where data meets storytelling.",
@@ -4959,8 +4967,16 @@ const PERSONA = {
     pool: ["Website not updated? It's probably the cache. Give it a minute.", "I taught the whole team to update the site themselves."] },
   "Trayi Ramakrishnan": { hi: "Hi! I'm Trayi. I'm in Marketing, working on content.",
     pool: ["Short and clear beats long and clever.", "Have fun out there!"] },
-  "K Krtin": { hi: "Hi! I'm Krtin. I'm in Marketing, working on growth and LinkedIn. I also built this office.",
-    pool: ["If something here looks off, tell me. I'll fix it.", "Everything you see here is our real floor plan."] },
+  "K Krtin": { hi: "Hi! I'm Krtin. I'm in Marketing and I run our LinkedIn. I also built this office you're walking around in.",
+    first: "Fun fact: I built this whole office. Found a bug, or got an idea? Find me on LinkedIn. With a name like K Krtin, I'm not hard to find.",
+    pool: [
+      "Everything you see here is our real floor plan. Yes, even the two receptions.",
+      "If something here looks off, tell me on LinkedIn. Search K Krtin. There's only one of me.",
+      "Got a suggestion for this office? A new Easter egg, someone missing, a desk in the wrong place? Message me on LinkedIn.",
+      "Most of what I do is LinkedIn. If you follow Plum there, you've probably read something I posted.",
+      "My name has one vowel. It makes me very easy to find on LinkedIn, and very hard to spell on a call.",
+      "Found all the Easter eggs? Tell me on LinkedIn. I want to know which one took you longest.",
+    ] },
   "Rhea Rodrigues": { hi: "Hi! I'm Rhea. I run our ads.",
     pool: ["If you saw a Plum ad today, that was my team.", "Good ad copy comes before good design."] },
   "Akanksha Parijat": { hi: "Hi! I'm Akanksha. I'm a marketer who codes.",
@@ -5304,6 +5320,7 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "Madhu Kesarkar G":{"fem":true,"skin":"#c68a5c","hairStyle":"pony","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
   "Nakul Madhusudhan":{"fem":false,"skin":"#b97f55","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
   "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Prasun Jain":{"fem":false,"skin":"#c98e64","hairStyle":"short","beard":"short","top":"#4a2c22","hair":"#1f1b19","brows":true,"glasses":{"col":"#6b6b6b","shape":"round"}},
   "Oshin Sharma":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
   "top":"#d63a3a","hair":"#1f1b19","brows":false,"beard":null},
   "Ganapathi Ramanathan":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
@@ -5359,6 +5376,7 @@ const TEAMMATES = [
   ["Madhu Kesarkar G", "Healthcare & Wellness", "Prayat"],
   ["Nakul Madhusudhan", "Healthcare & Wellness", "Prayat"],
   ["Oshin Sharma", "Product", "Ashish"],
+  ["Prasun Jain", "Product", "Ashish"],
   ["Ganapathi Ramanathan", "Marketing", "Shreyas"],
   ["Ashmita Roy", "Marketing", "Shreyas"],
   ["Ruhani", "Marketing", "Shreyas"],
@@ -5448,11 +5466,14 @@ const EGG_HINTS = {
   album: "Psst. There's a Humanise picture up on a wall. Go and take a closer look.",
   clock: "Psst. Go and check the time on the pantry clock. Trust me.",
   snack: "Psst. Read the snack boxes in the pantry. Every one has a story.",
+  parcel: "Psst. There's a parcel at reception that isn't for us. Go and read the label.",
+  nazar: "Psst. Someone in Plum Business has a nazar battu on their desk. Go and say hi to it.",
 };
 function eggHint() {
   const left = EGGS.filter(e => !FOUND.has(e.id)); if (!left.length) return null;
   const e = left[Math.floor(Math.random() * left.length)];
   if (EGG_HINTS[e.id]) return EGG_HINTS[e.id];
+  if (!e.id.startsWith("board")) return null;
   const k = +e.id.slice(5), who = BITS[k % BITS.length].who;
   return `Psst. ${who}'s away for the holidays and left a note on the desk. Look for the sparkle.`;
 }
