@@ -226,8 +226,8 @@ function buildRoom(r) {
   partition("x", r.x0, r.y0, r.y1, d.side === "W" ? [d.y0 + 2, d.y1 - 2] : null);
   partition("x", r.x1, r.y0, r.y1, d.side === "E" ? [d.y0 + 2, d.y1 - 2] : null);
   for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]) post3(x, y);
-  // the way in: a coral frame round the doorway, the room's name on the header right above it, and a mat outside
-  const DOOR = "#ee6f6a", t = signTex(r.name, { size: 30, fg: "#ffffff", bg: "#2b2b2d" }), dw = (d.side === "N" || d.side === "S" ? d.x1 - d.x0 : d.y1 - d.y0);
+  // the way in: a frame round the doorway in the same black as the glass walls, the room's name on the header right above it, and a mat outside
+  const DOOR = "#2b2b2e", t = signTex(r.name, { size: 30, fg: "#ffffff", bg: "#2b2b2d" }), dw = (d.side === "N" || d.side === "S" ? d.x1 - d.x0 : d.y1 - d.y0);
   // never wider than the doorway and a little either side, so it can't reach the room's corner posts
   const sw = Math.min(5.5 * signAspect(t), dw - 2), h = sw / signAspect(t), mz = PART_HI + 3 + 2.75;
   const ins = .6;   // how far in from the glass line the frame sits

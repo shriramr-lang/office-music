@@ -11,7 +11,8 @@ function onbLines() {
   return [
     ["Hey, welcome! I'm Lincy. Our Christmas tree is bare this year.", "tree"],
     ["Every leader has an ornament for it. Get all 14.", "#treeBtn"],
-    [touch ? "Tap anyone to chat. The map shows where everyone sits." : "Walk up to anyone and press Space to chat. The map shows where everyone sits.", ".mini"],
+    [touch ? "Tap anyone to chat. Push the stick all the way to run. The map shows where everyone sits." : "Walk up to anyone and press Space to chat. Hold Shift to run. The map shows where everyone sits.", ".mini"],
+    ["See something sparkle? That's an Easter egg. There are ten, and desks are a good place to start.", '.chip[title="Easter eggs found"]'],
     ["Prayat's the easiest. Start there!", "#quest"],
   ];
 }

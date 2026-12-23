@@ -454,7 +454,25 @@ function quipsFor(m) {
   if (Q.first && !m.toldFirst) { m.toldFirst = true; return [Q.hi, typeof Q.first === "function" ? Q.first() : Q.first]; }
   // Noirrit always has a coffee fact; everyone else, a line of theirs or a tip
   const tip = m.name !== COFFEE_GUY && Math.random() < .5, tips = GOSSIP;
+  // half the tips point you at an Easter egg you haven't found yet
+  if (tip && Math.random() < .5) { const h = eggHint(); if (h) return [Q.hi, h]; }
   return [Q.hi, tip ? tips[Math.floor(Math.random() * tips.length)] : Q.pool[Math.floor(Math.random() * Q.pool.length)]];
+}
+// a nudge towards one of the Easter eggs still to find
+const EGG_HINTS = {
+  screen: "Psst. Have you watched Plum TV yet? Look for the screen.",
+  whiteboard: "Psst. Someone left notes all over a whiteboard. Go and have a read.",
+  shelf: "Psst. Go and browse the bookshelf. It has more on it than books.",
+  album: "Psst. There's a Humanise picture up on a wall. Go and take a closer look.",
+  clock: "Psst. Go and check the time on the pantry clock. Trust me.",
+  snack: "Psst. Read the snack boxes in the pantry. Every one has a story.",
+};
+function eggHint() {
+  const left = EGGS.filter(e => !FOUND.has(e.id)); if (!left.length) return null;
+  const e = left[Math.floor(Math.random() * left.length)];
+  if (EGG_HINTS[e.id]) return EGG_HINTS[e.id];
+  const k = +e.id.slice(5), who = BITS[k % BITS.length].who;
+  return `Psst. ${who}'s away for the holidays and left a note on the desk. Look for the sparkle.`;
 }
 function teammateLines(t, k) {
   if (QUIPS[t.name]) return [QUIPS[t.name].hi, QUIPS[t.name].pool[0]];
