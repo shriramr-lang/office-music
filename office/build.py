@@ -11,4 +11,5 @@ for f in (src.parent / "fonts").glob("*.woff2"):
     css = css.replace("https://cdn.prod.website-files.com/63413ad4dec8a91fe53f4fb0/" + f.name, "data:font/woff2;base64," + base64.b64encode(f.read_bytes()).decode())
 page = shell.replace("/*STYLE*/", css).replace("/*LOGO*/", (src / "logo.txt").read_text().strip()).replace("/*SCRIPT*/", script)
 (Path(__file__).parent / "index.html").write_text(page)
+(Path(__file__).parent / "webflow-app" / "src" / "game.html").write_text(page)  # what plumhq.com/office serves
 print(f"office/index.html: {len(page) // 1024} KB")
