@@ -4,7 +4,7 @@
    None of this is a quote yet: each leader should read theirs before it goes live.
    say: what they tell you when you walk up. ask: [question, answer or [answer lines]]. */
 const LEADERS = [
-  { name: "Abhishek Poddar", cta: ["About Plum", "https://www.plumhq.com/about"], title: "Co-founder and CEO", room: "Manager cabin", he: true,
+  { name: "Abhishek Poddar", cta: ["About Plum", "https://www.plumhq.com/about"], title: "Co-founder and CEO", room: "Cashew", he: true,
     say: [
       "Hi, come in. I'm Abhishek. Saurabh and I started Plum.",
       "Before we built anything, we spent 2019 talking to HR heads. About a hundred of them.",

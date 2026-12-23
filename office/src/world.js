@@ -31,7 +31,7 @@ const onWalkway = (x0, y0, x1, y1, pad = 0) => WALKWAYS.some(([a, b, c, d]) => x
    1 right or bottom end, 0 the middle). kind: meet, booth, cabin, odc, lounge, or solid (closed). */
 const ROOMS = [
   ["Server room", "Server room", 559, 131, 600, 164, "E", 0, "solid"],
-  ["Manager cabin", "Manager cabin", 559, 165, 609, 196, "E", 0, "cabin"],
+  ["Cashew", "Manager cabin", 559, 165, 609, 196, "E", 0, "cabin"],
   ["Olive", "4P meeting room", 559, 197, 609, 232, "E", 0, "meet"],
   ["Acorn", "4P meeting room", 609, 250, 648, 302, "N", -1, "meet"],
   ["Shaft", "Shaft", 648, 250, 662, 302, "", 0, "solid"],
@@ -50,7 +50,7 @@ const ROOMS = [
   ["Sesame C", "Phone booth", 549, 412, 575, 451, "N", 0, "booth"],
   ["Store room", "Store room", 576, 412, 600, 451, "", 0, "solid"],
   ["Blueberry", "4P meeting room", 601, 413, 672, 459, "E", 1, "meet"],
-  ["10P ODC 02", "10P ODC", 495, 452, 599, 504, "W", 1, "odc"],
+  ["Finance bay", "10P ODC", 495, 452, 599, 504, "W", 1, "odc"],
   ["11P ODC 01", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
   ["Pumpkin", "18P board room", 601, 461, 672, 606, "E", 1, "meet"],
   ["Flax A", "Standing booth", 442, 460, 475, 486, "E", 0, "booth"],
