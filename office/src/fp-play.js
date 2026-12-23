@@ -271,8 +271,16 @@ function pickAt(cx, cy) {
     const h = ray.intersectObject(p.hit, false)[0];
     if (h && h.distance < bd) { bd = h.distance; best = { kind: "person", m: p.m, d: h.distance }; }
   }
-  for (const e of EGGS) { const h = ray.intersectObject(e.hit, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = { kind: "egg", e }; } }
   const w = ray.intersectObject(STATIC, false)[0];
+  // Easter eggs: a generous ball round each one and its sparkle, so you don't have to hit the thing
+  // exactly, and the desk or shelf it sits on doesn't get in the way
+  for (const e of EGGS) {
+    const [x, y, z] = e.pos; _eggSph.center.set(x, z + e.h * .35, y); _eggSph.radius = Math.max(9, e.h * .9, e.size * 1.6);
+    const hit = ray.ray.intersectSphere(_eggSph, _tp); if (!hit) continue;
+    // standing right up close you can be inside the ball: count that as touching it
+    const d = Math.max(.5, _eggSph.center.distanceTo(ray.ray.origin) - _eggSph.radius);
+    if ((d < bd || (best && best.kind === "person" && d < bd + 20)) && (!w || d < w.distance + 14)) { bd = d; best = { kind: "egg", e }; }
+  }
   // things you can use (the coffee machine, the copier, reception): a generous ball round each, since
   // the thing itself is part of the room's geometry
   for (const t of TARGETS) {
@@ -286,7 +294,7 @@ function pickAt(cx, cy) {
   if (w && w.distance < bd - 1) return w.point.y < .6 ? { kind: "floor", x: w.point.x, y: w.point.z } : null;
   return best;
 }
-const _sph = new T3.Sphere(new T3.Vector3(), 13), _tp = new T3.Vector3();
+const _sph = new T3.Sphere(new T3.Vector3(), 13), _eggSph = new T3.Sphere(new T3.Vector3(), 10), _tp = new T3.Vector3();
 let marker = null;
 function tapAt(cx, cy) {
   if (!$("intro").hidden) return;

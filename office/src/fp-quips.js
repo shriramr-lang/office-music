@@ -101,7 +101,8 @@ const PERSONA = {
   "Shriram Rajakumar": { hi: "Hi! I'm Shriram. I design our brand and look after the website.",
     pool: ["Website not updated? It's probably the cache. Give it a minute.", "I taught the whole team to update the site themselves."] },
   "Trayi Ramakrishnan": { hi: "Hi! I'm Trayi. I'm in Marketing, working on content.",
-    pool: ["Short and clear beats long and clever.", "Have fun out there!"] },
+    first: "You'll hear SOEB a lot round here. It stands for the Standard of Employee Benefits: our report on what good employee benefits in India should look like.",
+    pool: ["Short and clear beats long and clever.", "SOEB is short for the Standard of Employee Benefits. There's a copy of SOEB 2026 in the library, in the deep work space.", "Have fun out there!"] },
   "K Krtin": { hi: "Hi! I'm Krtin. I'm in Marketing and I run our LinkedIn. I also built this office you're walking around in.",
     first: "Fun fact: I built this whole office. Found a bug, or got an idea? Find me on LinkedIn. With a name like K Krtin, I'm not hard to find.",
     pool: [
