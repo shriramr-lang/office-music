@@ -396,11 +396,49 @@ function teammateLook(t) {
 }
 // a few people have their own patter; each chat with them picks a fresh couple of lines
 const QUIPS = {};
-const COFFEE_GUY = "Noirrit Chaki";
+const COFFEE_GUY = "Noirrit Chaki", JESTER = "Nakul Madhusudhan";
+// Gana always has something for you to read: from #readings, #plum-book-club and #the-culture-club
+const READER = "Ganapathi Ramanathan", READINGS = [
+  "Read Kitchen Confidential by Anthony Bourdain. 10 on 5. It's about loving the work you do.",
+  "Read Masters of Doom. Non-fiction, about two people building something wild together. Thank me later.",
+  "Read The Will of the Many, then The Strength of the Few. Fiction. Thank me later.",
+  "Read Glorious Exploits by Ferdia Lennon. Thank me later.",
+  "Read Climate Capitalism. It makes the business case for saving the world, not just the moral one.",
+  "Read Isles of the Emberdark by Brandon Sanderson. Read a few of his other books first, though. Banger cover art too.",
+  "Read How Complex Systems Fail. It's short. Saurabh put it on my feed, and it's a banger Sunday night read.",
+  "Read Patrick Collison's list of people doing ambitious things fast. It's on his site, under 'fast'.",
+  "Read There Will Come Soft Rains by Ray Bradbury. One sitting, and it stays with you.",
+  "Read Farnam Street's piece on entropy. Everything falls apart unless someone keeps putting energy in.",
+  "Asher swears by The Anthropocene Reviewed by John Green. Short essays rating ordinary things out of five. Great if your attention span is shot.",
+  "Asher also says read Flowers for Algernon. The 'why did nobody make me read this earlier' kind.",
+  "Alekhya's on the Vorkosigan Saga. Read it in story order, not publication order. She's 15 books in.",
+  "Book club pick a while back was Deeplight by Frances Hardinge. Easy read, great worldbuilding.",
+  "Alekhya recommends the Dresden Files audiobooks. Spike from Buffy narrates them.",
+  "The Secret History by Donna Tartt came up at book club. Unreliable narrators, done brilliantly.",
+];
+// Nakul tells you a joke every single time
+const JOKES = [
+  "Why did the doctor carry a red pen? In case she needed to draw blood.",
+  "I told my team I'd stop making health jokes. They said I was in denial. Medically, that's a river.",
+  "What do you call a fish wearing a bowtie? Sofishticated. Fully covered under our dental plan, by the way. Kidding.",
+  "Why don't skeletons skip their health checkup? They've got nobody to go with.",
+  "I tried to catch some fog this morning. I mist.",
+  "My doctor told me to watch my drinking. So now I drink in front of a mirror. It's just water. Hydration matters.",
+  "Why did the scarecrow get promoted? He was outstanding in his field.",
+  "I'm reading a book about anti-gravity. Impossible to put down.",
+  "What did the stethoscope say to the doctor? Stop listening to everyone's problems but mine.",
+  "Why was the calendar so popular? It had a lot of dates. Unlike our 7 AM checkup slots.",
+  "Why did the cookie go to the doctor? It was feeling crummy.",
+  "I asked the gym instructor if he could teach me to do the splits. He said, how flexible are you? I said, I can't make Tuesdays.",
+  "What's the best thing about Switzerland? Not sure, but the flag is a big plus.",
+  "Why did the employee bring a ladder to work? Heard the benefits were on another level.",
+];
 Object.assign(QUIPS, PERSONA);
 // two lines of their own, picked fresh; now and then one is a tip about the ornaments instead
 function quipsFor(m) {
   const Q = QUIPS[m.name]; if (!Q) return null;
+  if (m.name === READER) { m.book = ((m.book ?? Math.floor(Math.random() * READINGS.length)) + 1) % READINGS.length; return [Q.hi, READINGS[m.book]]; }
+  if (m.name === JESTER) { m.joke = ((m.joke ?? Math.floor(Math.random() * JOKES.length)) + 1) % JOKES.length; return [Q.hi, JOKES[m.joke]]; }
   // Noirrit always has a coffee fact; everyone else, a line of theirs or a tip
   const tip = m.name !== COFFEE_GUY && Math.random() < .5;
   return [Q.hi, tip ? GOSSIP[Math.floor(Math.random() * GOSSIP.length)] : Q.pool[Math.floor(Math.random() * Q.pool.length)]];
@@ -425,11 +463,12 @@ function buildCrowd() {
   const r = mulberry(2026);
   // the team first: at the free desks nearest their lead
   const away = [];
-  TEAMMATES.forEach((t, k) => {
+  // Nakul goes first so he always gets a desk in his own bay
+  TEAMMATES.map((t, k) => [t, k]).sort((a, b) => (b[0].name === JESTER) - (a[0].name === JESTER)).forEach(([t, k]) => {
     if (t.roam || t.name === GREETER_NAME) return;
     if (t.name === COFFEE_GUY) return;
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
-    if (k % 6 === 5) { away.push([t, k]); return; }
+    if (k % 6 === 5 && t.name !== JESTER) { away.push([t, k]); return; }
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
     const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
