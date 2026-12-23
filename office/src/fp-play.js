@@ -3,11 +3,23 @@ const UTM = "utm_source=plum_office&utm_medium=game&utm_campaign=holiday_office"
 const withUtm = u => u + (u.includes("?") ? "&" : "?") + UTM;
 const zoneCol = n => (ZONES.find(z => z.name === n) || {}).col || "#b07a4a";
 
+// a team's spot for fast travel: on the walkway beside its biggest bay, looking into it
+function teamSpot(name) {
+  const area = z => z.rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
+  const z = ZONES.filter(z => z.name === name).sort((a, b) => area(b) - area(a))[0];
+  const bx = [Math.min(...z.rects.map(r => r[0])), Math.min(...z.rects.map(r => r[1])), Math.max(...z.rects.map(r => r[2])), Math.max(...z.rects.map(r => r[3]))];
+  const c = [(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2];
+  let best = null, bd = Infinity;
+  for (const [a, b, cc, d] of WALKWAYS) for (let y = b + 4; y <= d - 4; y += 3) for (let x = a + 4; x <= cc - 4; x += 3) {
+    if (!canStand(x, y, 4)) continue; const dd = Math.hypot(x - c[0], y - c[1]); if (dd < bd) { bd = dd; best = [x, y]; }
+  }
+  return best ? [name, best[0], best[1], c] : [name, ...z.labelAt];
+}
 // places you can jump to from the menu
 const PLACES = [
   ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["Pumpkin, the board room", BOARDROOM.x0 + 40, BOARDROOM.y0 + 7],
-  ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => [z.name, ...z.labelAt]),
-  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.name === "HR cabin"))],
+  ...[...new Set(ZONES.filter(z => !z.small).map(z => z.name))].map(teamSpot),
+  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["Fig, the HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.seats === "HR cabin"))],
 ];
 
 /* ---------- Everyone into the 3D office ---------- */
@@ -234,7 +246,7 @@ const TARGETS = [
 // how far you can talk to someone from: across a desk or two, as long as nothing's in the way
 const TALK_NEAR = 60, TALK_FAR = 110;
 // what blocks your view at eye height: solid rooms, columns and the outside walls (glass doesn't)
-const OCCLUDE = [...ROOMS.filter(r => r.kind === "solid").map(r => [r.x0, r.y0, r.x1, r.y1]), ...PILLARS.map(([x, y]) => [x - 4.5, y - 4.5, x + 4.5, y + 4.5])];
+const OCCLUDE = [...WING_WALL.map(([a, b]) => [a, WING_Y - 1.5, b, WING_Y + 1.5]), ...ROOMS.filter(r => r.kind === "solid").map(r => [r.x0, r.y0, r.x1, r.y1]), ...PILLARS.map(([x, y]) => [x - 4.5, y - 4.5, x + 4.5, y + 4.5])];
 function canSee(t) {
   const [x, y] = t.pos(), d = Math.hypot(x - ME.x, y - ME.y), n = Math.ceil(d / 3);
   for (let i = 1; i < n; i++) {
@@ -476,9 +488,9 @@ function faceOpen() {
   P1.yaw = best; P1.pitch = -.06; P1.turnTo = P1.pitchTo = null;
 }
 function travelTo(i) {
-  const [, x, y] = PLACES[i];
+  const [, x, y, look] = PLACES[i];
   jumpTo(x, y);
-  faceOpen();
+  if (look) { P1.yaw = angTo(...look); P1.pitch = -.06; P1.turnTo = P1.pitchTo = null; } else faceOpen();
   [...$("travel").children].forEach((c, k) => c.setAttribute("aria-current", String(k === i)));
 }
 
@@ -540,6 +552,6 @@ function frame(now) {
   renderer.render(scene3, camera);
   requestAnimationFrame(frame);
 }
-// you start at reception, looking down the main corridor into the office
-P1.yaw = 0;
+// you start at reception, looking down to the long passage and into the office
+P1.yaw = Math.atan2(pw(0, 402)[1] - ME.y, pw(480, 0)[0] - ME.x);
 requestAnimationFrame(frame);

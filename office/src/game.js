@@ -1,9 +1,9 @@
 /* ---------- The team: who you'll meet, and where ----------
    Each person sits in their team's area from the layout. Who's in which team is a guess for now, and
    the dialogue is placeholder text: each person says hello, what their team does, and how. */
-const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
+const DESK_NEAR = (px, py, team) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken && !d.tight && (!team || d.team === team)) { bd = dd; best = d; } } return best; };
 const BOARDROOM = ROOMS.find(r => r.seats === "18P board room"), TENP = ROOMS.find(r => r.seats === "10P meeting room");
-const COPIER_AT = pw(447, 576);
+const COPIER_AT = pw(443.5, 440);   // in the copier nook, open to the left spine
 // the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [
   { name: "Krtin", team: "Engineering, Product & Design", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
@@ -84,7 +84,7 @@ const NPCS = PEOPLE.map((p, i) => {
     m.stand = [r.x1 - 7, cy];
     m.act = "explain";
   } else if (p.desk || p.pod) {
-    const d = DESK_NEAR(...(p.desk || p.pod)); d.taken = true; d.person = m; m.desk = d;
+    const d = DESK_NEAR(...(p.desk || p.pod), p.zone); d.taken = true; d.person = m; m.desk = d;
     m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
     // stand beside their chair, a little back, where you can see them
     m.standOpts = [d.L(-22, -20), d.L(22, -20), d.L(0, -36)]; m.stand = d.L(0, -36);
@@ -111,7 +111,7 @@ function clockFor(m, now) {
 }
 
 /* ---------- You: you come in at reception ---------- */
-const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 52, y: RY0 + 78, f: "W", path: null, moving: false };
+const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: pw(440, 336)[0], y: pw(440, 336)[1], f: "W", path: null, moving: false };
 ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a", pattern: "dots", trim: "#ffffff", pants: "#2c3a66", pantsDots: false, shoes: "#2b2b2e", hat: "santa" };
 
 /* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
@@ -134,7 +134,7 @@ const EGGS = [
     box: () => floorRect(PX0w + 30, PY0w, PX0w + 58, PY0w + 6, 30) },
 ];
 // four empty desks have someone's out-of-office board pinned up
-const BOARD_DESKS = [[715, 185], [745, 350], [900, 830], [425, 760]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
+const BOARD_DESKS = [[846, 104], [741, 347], [905, 846], [432, 710]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
 BOARD_DESKS.forEach((d, k) => EGGS.push({ id: "board" + k, name: `${BITS[k % BITS.length].who}'s desk`, hint: "Read the note on the desk", stand: d.L(0, -22), open: () => openCal(k),
   box: () => [iso(...d.L(-6, 6.3, 26)), iso(...d.L(6, 6.3, 26)), iso(...d.L(6, 6.3, 16)), iso(...d.L(-6, 6.3, 16))] }));
 let FOUND = new Set();
@@ -201,7 +201,6 @@ BOARD_DESKS.forEach(d => {
 DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now), !!d.person));
 buildPlants();
 // nothing stands in the walkways
-for (let i = DESKS.length - 1; i >= 0; i--) { const d = DESKS[i], a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); if (onWalkway(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 2)) DESKS.splice(i, 1); }
 for (let i = FURNITURE.length - 1; i >= 0; i--) { const f = FURNITURE[i]; if (f.kind !== "tree" && f.block && onWalkway(...f.block, 2)) FURNITURE.splice(i, 1); }
 for (let i = PILLARS.length - 1; i >= 0; i--) { const [x, y] = PILLARS[i]; if (onWalkway(x - 5, y - 5, x + 5, y + 5, 1)) PILLARS.splice(i, 1); }
 buildGrid();

@@ -21,7 +21,7 @@ const LEADERS = [
       ["How do you think about building the team?", ["Talent is our biggest moat. We look for people who can both think and build, and then we get out of their way.", "Our first ESOP buyback paid ₹15 crore to 199 people who've helped build Plum. When people build something, they should share in it."]],
       ["Who should I meet next?", "Debankur. If you want to see the promise actually being kept, that's where it happens."],
     ] },
-  { name: "Saurabh Arora", cta: ["See what we've shipped", "https://www.plumhq.com/releases"], title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
+  { name: "Saurabh Arora", cta: ["See what we've shipped", "https://www.plumhq.com/releases"], title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [880, 760], he: true,
     say: [
       "Hey, I'm Saurabh. I co-founded Plum and look after technology.",
       "The simplest way to describe my job: insurance is full of steps nobody should have to do. Forms, follow-ups, someone retyping a hospital bill into another system. We try to make those steps disappear.",
@@ -39,7 +39,7 @@ const LEADERS = [
       ["Is AI really writing your code?", ["Over 90% of it. Product managers ship features themselves now.", "We handle five times the claims we did two years ago with the same team."]],
       ["Is my health data safe with you?", "We're audited for ISO 27001 every year and SOC 2 Type II every six months, and we follow GDPR. Health data is the last thing you get casual about."],
     ] },
-  { name: "Debankur Biswas", cta: ["How support works", "https://www.plumhq.com/support"], title: "COO", zone: "CS", pod: [828, 470], he: true,
+  { name: "Debankur Biswas", cta: ["How support works", "https://www.plumhq.com/support"], title: "COO", zone: "CS", pod: [702, 103], he: true,
     say: [
       "Hi, I'm Debankur. I run operations, which at Plum means everything that happens after a company signs up.",
       "Most people deal with their insurance twice: when they join a company, and when something goes wrong. We're there for both, but it's the second one we're built around.",
@@ -56,7 +56,7 @@ const LEADERS = [
       ["What's an endorsement?", "Every time someone joins or leaves a company, or has a baby, or gets married, the policy has to change. Endorsements keeps the list of who's covered right. Nobody notices it until it's wrong."],
       ["What happens on day one?", "Employees enrol in three clicks and get their health IDs straight away. A new hire's telehealth and checkups switch on the day they join."],
     ] },
-  { name: "Avik Bhandari", cta: ["Read customer stories", "https://www.plumhq.com/case-study"], title: "Chief Customer Officer", zone: "Account managers", pod: [955, 535], he: true,
+  { name: "Avik Bhandari", cta: ["Read customer stories", "https://www.plumhq.com/case-study"], title: "Chief Customer Officer", zone: "Account managers", pod: [835, 457], he: true,
     say: [
       "Hi, I'm Avik. My team looks after companies once they're on Plum.",
       "Group health insurance renews every year. So every year, every customer decides again whether to stay.",
@@ -72,7 +72,7 @@ const LEADERS = [
       ["Who do I call when something goes wrong?", "Your account manager. Every customer has a standing contact on my team. A real person who knows your company, not a ticket number."],
       ["Do customers stay?", "As of early 2025, 95% of our enterprise customers renewed. Every one of those was a choice they didn't have to make."],
     ] },
-  { name: "Akshay Golechha", cta: ["Book a demo", "https://www.plumhq.com/book-a-demo"], nick: "AG", title: "Chief Business Officer", zone: "Sales", pod: [935, 185], he: true,
+  { name: "Akshay Golechha", cta: ["Book a demo", "https://www.plumhq.com/book-a-demo"], nick: "AG", title: "Chief Business Officer", zone: "Sales", pod: [946, 175], he: true,
     say: [
       "Hi, I'm Akshay. Everyone here calls me AG.",
       "My team works with companies buying health insurance for their people for the first time.",
@@ -89,7 +89,7 @@ const LEADERS = [
       ["Do companies still need a salesperson?", "Some don't. Since this autumn, a company can confirm its benefits, upload documents and pay inside the dashboard. We're there when they want a person."],
       ["How are you different from CP?", "My team talks to companies buying cover for the first time. CP's team talks to companies that already have a policy. Different conversation, same goal."],
     ] },
-  { name: "Chaitaanya Pravin", cta: ["Get a quote", "https://www.plumhq.com/get-quote"], nick: "CP", title: "VP, Rollover Sales", zone: "Sales", pod: [715, 185], he: true,
+  { name: "Chaitaanya Pravin", cta: ["Get a quote", "https://www.plumhq.com/get-quote"], nick: "CP", title: "VP, Rollover Sales", zone: "Sales", pod: [743, 190], he: true,
     say: [
       "Hi, I'm Chaitaanya. Please call me CP, everyone does.",
       "My team works with companies that already have group health insurance and wonder if it could be better.",
@@ -105,7 +105,7 @@ const LEADERS = [
       ["When should a company start looking?", "A couple of months before renewal. Benchmarking, getting quotes from insurers and onboarding everyone all take time, and nobody makes a good decision in the last week."],
       ["Does switching hurt employees?", "It shouldn't. Cover carries on, and we onboard everyone so they know how to use it from the first day."],
     ] },
-  { name: "Sarthak Sinha", cta: ["Plum for enterprises", "https://www.plumhq.com/enterprise-solution"], title: "Senior Director, Enterprise Sales", zone: "Sales", pod: [935, 247], he: true,
+  { name: "Sarthak Sinha", cta: ["Plum for enterprises", "https://www.plumhq.com/enterprise-solution"], title: "Senior Director, Enterprise Sales", zone: "Sales", pod: [934, 262], he: true,
     say: [
       "Hi, I'm Sarthak. I work with our largest customers: big employers, and global companies with teams in India.",
       "Here's how I think about benefits. You can cancel an offsite in a tight year. You can't tell people that next year their parents won't be covered.",
@@ -120,7 +120,7 @@ const LEADERS = [
       ["How do you prove you're secure?", "ISO 27001 and SOC 2 Type II audits. That's usually the first thing an enterprise security team asks for, and it should be."],
       ["What's FlexCare?", "Flexible benefits. Instead of one fixed plan for everyone, people pick what fits their life. Its renewals start four months ahead, because there's more to get right."],
     ] },
-  { name: "Atul Mishra", cta: ["Explore Plum Personal", "https://www.plumhq.com/personal"], title: "SVP, Personal Insurance", zone: "Plum Personal", pod: [520, 595], he: true,
+  { name: "Atul Mishra", cta: ["Explore Plum Personal", "https://www.plumhq.com/personal"], title: "SVP, Personal Insurance", zone: "Plum Personal", pod: [546, 603], he: true,
     say: [
       "Hi, I'm Atul. I run Plum Personal.",
       "Here's the thing about the health cover you get at work: it belongs to the job, not to you. Change jobs, take a break, start something of your own, and it stays behind.",
@@ -137,7 +137,7 @@ const LEADERS = [
       ["What does term life do?", "It pays your family if something happens to you. Anyone from 18 to 65 can buy it. It's the least exciting thing you'll ever buy, and one of the kindest."],
       ["What's Lifetime Access?", "When you change jobs, your healthcare and personal insurance with Plum come with you."],
     ] },
-  { name: "Arun Veetil", cta: ["Explore business insurance", "https://www.plumhq.com/business"], title: "Director, Business Insurance", zone: "Plum Business", pod: [815, 265], he: true,
+  { name: "Arun Veetil", cta: ["Explore business insurance", "https://www.plumhq.com/business"], title: "Director, Business Insurance", zone: "Plum Business", pod: [906, 347], he: true,
     say: [
       "Hi, I'm Arun. I run Plum Business.",
       "Most of Plum looks after a company's people. My team looks after the company itself.",
@@ -153,7 +153,7 @@ const LEADERS = [
       ["What does cyber cover do?", "It pays for what follows a breach: working out what happened, legal advice, telling affected customers, and claims from the people affected. For most companies today, it's not a question of if."],
       ["When should a startup buy?", "Before it needs to. Usually around a funding round or the first big enterprise contract, which is when someone starts asking anyway."],
     ] },
-  { name: "Aditya Bagarka", cta: ["Partner with us", "https://www.plumhq.com/partner-with-us"], title: "Chief Commercial Officer", zone: "Insurance Partnerships", pod: [935, 436], he: true,
+  { name: "Aditya Bagarka", cta: ["Partner with us", "https://www.plumhq.com/partner-with-us"], title: "Chief Commercial Officer", zone: "Insurance Partnerships", pod: [916, 447], he: true,
     say: [
       "Hi, I'm Aditya. Can I tell you something most people don't know about Plum?",
       "Plum isn't the insurance company. Your policy comes from an insurer. Plum is a licensed broker, and we work with a lot of India's insurers.",
@@ -169,7 +169,7 @@ const LEADERS = [
       ["Do you just resell policies?", "No. We build products with insurers too, rather than only picking from what's already on the shelf."],
       ["How do you design benefits for a company?", "With a simple framework: Prioritise, Prevent, Personalise. What matters most to these people, what can we stop before it becomes a claim, and what can be shaped around them."],
     ] },
-  { name: "Prayat Shah", cta: ["Explore Plum Care", "https://www.plumhq.com/plum-care"], title: "VP, Healthcare & Wellness", zone: "Health & Wellness", pod: [790, 662], he: true,
+  { name: "Prayat Shah", cta: ["Explore Plum Care", "https://www.plumhq.com/plum-care"], title: "VP, Healthcare & Wellness", zone: "Health & Wellness", pod: [917, 658], he: true,
     say: [
       "Hi, I'm Prayat. I look after healthcare and wellness.",
       "Insurance pays out once you're already sick. My team works on everything before that.",
@@ -186,7 +186,7 @@ const LEADERS = [
       ["What's the health risk assessment?", "It looks at seven areas, from sleep to heart health, and puts one goal and your next step on your home screen. Most people don't think about their health until something's off. This tries to get there first."],
       ["What if it's an emergency?", "One tap in the app books an ambulance through Red Health, and you get a confirmation call straight away."],
     ] },
-  { name: "Ashish Khandelwal", cta: ["See the HR dashboard", "https://www.plumhq.com/admin-experience"], title: "VP, Product", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
+  { name: "Ashish Khandelwal", cta: ["See the HR dashboard", "https://www.plumhq.com/admin-experience"], title: "VP, Product", zone: "Engineering, Product & Design", pod: [930, 806], he: true,
     say: [
       "Hi, I'm Ashish. I lead product.",
       "At a lot of companies, a product manager writes a spec and hands it to engineering. Here, product managers build and ship features themselves, with AI doing much of the coding.",
@@ -201,7 +201,7 @@ const LEADERS = [
       ["Who do you build for?", "Two people at once: the employee using their benefits, and the HR person running them. A feature that's easy for one and painful for the other isn't finished."],
       ["What did you ship this year?", "Eleven updates across the app and the HR dashboard this autumn. Reimbursements paid in minutes, claims that fill themselves in from a discharge summary, therapist matching, and companies setting up their cover without a call."],
     ] },
-  { name: "Shreyas Achar", cta: ["Read SOEB 2026", "https://www.plumhq.com/standard-of-employee-benefits"], title: "CMO", zone: "Marketing", pod: [935, 670], he: true,
+  { name: "Shreyas Achar", cta: ["Read SOEB 2026", "https://www.plumhq.com/standard-of-employee-benefits"], title: "CMO", zone: "Marketing", pod: [938, 582], he: true,
     say: [
       "Hi, I'm Shreyas. I run marketing.",
       "Insurance is a hard thing to market. Nobody wakes up wanting to read about it.",
@@ -217,7 +217,7 @@ const LEADERS = [
       ["What's SOEB?", "The Standard of Employee Benefits. It asks a simple question: what should good employee benefits in India actually look like? Go find the copy in the library."],
       ["What's Humanise?", ["Humanising Workplaces. We bring HR leaders into a room to talk about the human side of work.", "We run it end to end. There's a picture from Humanise hanging at reception."]],
     ] },
-  { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "HR cabin", he: false,
+  { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "Fig", he: false,
     say: [
       "Hi, welcome. I'm Priya. I lead People Success, which is what we call HR here.",
       "If I had to describe the culture here in one word, it'd be care.",

@@ -175,7 +175,15 @@ function addRoom(r) {
   addItem(r.x0 + r.y1 - .4, r.x0, r.y1, r.x0, r.y1, HB, () => post(r.x0, r.y1, HB));
   // a table and chairs inside, sized to the room
   const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
-  if (r.kind === "booth" || Math.min(w, dd) < 34) {
+  if (r.kind === "odc") {
+    r.tables = []; r.chairs = [];
+    for (const top of [true, false]) {
+      const y0 = top ? r.y0 + 3 : r.y1 - 13, y1 = y0 + 10, x0 = r.x0 + 14, x1 = r.x1 - 6;
+      const t = { box: [x0, y0, x1, y1], top: "#ffffff" }; r.tables.push(t);
+      for (const k of [.3, .7]) r.chairs.push([x0 + (x1 - x0) * k + (top ? 0 : 8), top ? y1 + 6 : y0 - 6, top ? "N" : "S", "#3a3a3c"]);
+    }
+    r.table = r.tables[0];
+  } else if (r.kind === "booth" || Math.min(w, dd) < 34) {
     // a booth: a small round table and one chair
     r.table = { box: [cx - 4, cy - 4, cx + 4, cy + 4], round: true, top: "#ffffff" };
     addItem(cx + cy, cx - 5, cy - 5, cx + 5, cy + 5, 16, () => { ellipseFloor(g, cx, cy, 2.5, 0, null); seg(g, iso(cx, cy, 0), iso(cx, cy, 15), INK_LINE, .7); ellipseFloor(g, cx, cy, 4.5, 15, "#ffffff"); });
@@ -184,7 +192,7 @@ function addRoom(r) {
     addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
     // a table sized to the room's seats (2P, 4P ... 18P), with a chair or two a side rather than a crowd
-    const cap = +(r.seats.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = cap >= 18 ? 3 : cap >= 8 ? 2 : 1;
+    const cap = +(r.seats.match(/(\d+)P/) || [0, 0])[1] || 4, chairs = r.kind === "cabin" ? 2 : cap >= 18 ? 8 : Math.max(2, Math.round(cap / 2)), perSide = Math.ceil(chairs / 2);
     const along = w >= dd, len = perSide * 13 + 6, dep = 12;
     const tw = Math.min(w - 16, along ? len : dep), td = Math.min(dd - 16, along ? dep : len), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
@@ -201,6 +209,8 @@ function addRoom(r) {
       const u = (along ? x0 : y0) + gap * (k + .5);
       const pts = along ? [[u, y0 - 5, "y"], [u, y0 + td + 5, "y"]] : [[x0 - 5, u, "x"], [x0 + tw + 5, u, "x"]];
       // a cabin has its own chair behind the desk and one for a visitor
+      // an odd count leaves the last place on the far side empty
+      if (r.kind !== "cabin" && chairs % 2 && k === perSide - 1) pts.pop();
       (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => r.chairs.push([x, y, f, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral]));
       (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral, f)));
     }
@@ -379,11 +389,11 @@ function buildNorth() {
 function buildDecor() {
   for (const [x, y] of PILLARS) addItem(x + y + 4, x - 5, y - 5, x + 5, y + 5, WH, () => pillar(x, y));
   // beanbags in the collab corners
-  [[930, 340, "#e0483e"], [955, 370, PAL.cobalt], [860, 150, PAL.yellow], [865, 185, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); FK = { kind: "beanbag", col }; furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
+  [[955, 325, "#e0483e"], [972, 366, PAL.cobalt], [874, 166, PAL.yellow], [888, 198, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); FK = { kind: "beanbag", col }; furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
 }
 // plants dotted round, all in the agave style
 function buildPlants() {
-  const spots = [[470, 330, "palm"], [586, 402, "snake"], [884, 300, "fern"], [982, 410, "agave"], [876, 612, "snake"], [682, 612, "palm"], [478, 708, "fern"], [958, 712, "agave"], [570, 102, "snake"], [850, 228, "pothos"], [552, 225, "fiddle"], [980, 100, "palm"]];
+  const spots = [[400, 302, "palm"], [482, 300, "snake"], [984, 300, "fern"], [982, 398, "agave"], [980, 614, "snake"], [460, 620, "palm"], [398, 845, "fern"], [966, 848, "agave"], [902, 80, "snake"], [984, 236, "pothos"], [620, 240, "fiddle"], [984, 80, "palm"]];
   spots.forEach(([a, b, kind], i) => { const [x, y] = pw(a, b); if (!canPlace(x, y)) return; FK = { kind: "plant", plant: kind, pot: ["#ffffff", PAL.mint, PAL.coralLight, PAL.yellow, PAL.sky][i % 5] }; furn(x - 4, y - 4, x + 4, y + 4, 26, () => plant(g, x, y, 0, 1, kind, ["white", "mint", "pink", "yellow", "sky"][i % 5])); });
 }
-const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 26);
+const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 20) && !DESK_RUNS.some(R => x > R.x0 - 6 && x < R.x1 + 6 && y > R.y0 - 6 && y < R.y1 + 6) && !onWalkway(x - 5, y - 5, x + 5, y + 5);

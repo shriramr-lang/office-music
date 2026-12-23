@@ -2893,91 +2893,173 @@ document.body.insertAdjacentHTML("beforeend", `<style>${CAL_CSS}${WALL_CSS}${BOA
 *, *::before, *::after { font-weight: 400 !important; }
 .menu .brand h1, .menu .brand h1 em, .intro .brand h1, .intro .brand h1 em { font-weight: 700 !important; }</style>`);
 
-/* ---------- The world: Plum's office, from the February 2026 layout ----------
-   Everything is placed in the layout's own page coordinates and scaled by PS. The office is the north
-   wing (pantry, cabins, Rollover and Fresh BDR desks) above the main floor (reception, the meeting-room
-   block, the board room, the pantry and each team's area). Desks are suggested, not counted: a few
-   pods per team, enough to read as that team's area. x runs right along the plan, y down it, z up. */
-const PS = 1.2, PX0 = 387, PY0 = 35;
+/* ---------- The world: Plum's office, from the April 2026 layout ----------
+   Everything is placed in the layout's own page coordinates and scaled by PS. The north wing (CS, Sales,
+   the cabins) sits above the main floor, behind a wall along y = 302 with one opening into Collab / deep
+   work. Desks are long straight runs as on the plan; only a few chairs are drawn on each. x runs right
+   along the plan, y down it, z up. */
+const PS = 1.2, PX0 = 393, PY0 = 75;
 const pw = (x, y) => [(x - PX0) * PS, (y - PY0) * PS];
 const prect = (x0, y0, x1, y1) => { const [a, b] = pw(x0, y0), [c, d] = pw(x1, y1); return [a, b, c, d]; };
-const WX = 724, WY = 987;
+const WX = 716, WY = 933;
 
-// the floor: one outline, the north wing on top of the main floor, the core (lifts, stairs, AHU) cut out
-const FLOOR = [[490, 35], [990, 35], [990, 640], [965, 640], [965, 857], [797, 857], [797, 717], [490, 717], [490, 857], [387, 857], [387, 550], [437, 550], [437, 440], [450, 440], [450, 415], [387, 415], [387, 300], [490, 300]].map(p => pw(...p));
+const FLOOR = [[558, 75], [989, 75], [989, 622], [971, 622], [971, 852], [805, 852], [805, 793], [840, 793], [840, 715], [494, 715], [494, 849], [393, 849], [393, 546], [442, 546], [442, 432], [454, 432], [454, 411], [393, 411], [393, 294], [488, 294], [488, 302], [558, 302]].map(p => pw(...p));
 const FLOORS = [FLOOR];
-const RECEPTION = prect(387, 302, 450, 395), PANTRY = prect(690, 550, 770, 605), NPANTRY = prect(490, 38, 565, 77), NRECEPTION = prect(490, 215, 547, 300);
-// the main walkways: a clear carpet runner from reception to every part of the floor, kept free of desks and columns
-const WALKWAYS = [[452, 398, 985, 410], [472, 410, 488, 700], [488, 612, 985, 622], [770, 410, 788, 612], [549, 220, 985, 236], [593, 236, 608, 398], [452, 300, 470, 410], [400, 344, 452, 356]]
-  .map(r => { const [a, b, c, d] = prect(...r); return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; });
+
+/* Open areas: no glass walls. open: the sides you walk in from. */
+const AREAS = [
+  ["North pantry", 558, 78, 624, 111, "pantry"], ["North reception", 559, 233, 609, 302, "reception"], ["North collab", 860, 146, 901, 213, "collab"],
+  ["Main reception", 395, 296, 488, 374, "reception"], ["Copier nook", 442, 432, 475, 459, "nook"], ["Main pantry", 694, 548, 776, 602, "pantry"],
+  ["Collab / deep work", 912, 302, 988, 392, "collab"], ["Lounge collab", 395, 615, 469, 635, "collab"],
+].map(([name, a, b, c, d, kind]) => ({ name, kind, rect: prect(a, b, c, d) }));
+const areaRect = n => AREAS.find(a => a.name === n).rect;
+const RECEPTION = areaRect("Main reception"), PANTRY = areaRect("Main pantry"), NPANTRY = areaRect("North pantry"), NRECEPTION = areaRect("North reception");
+
+// the main walkways, kept clear of desks, columns and furniture
+const WALKWAYS = [[455, 392, 985, 412], [475, 392, 494, 850], [673, 412, 692, 695], [776, 412, 797, 618], [873, 412, 893, 618], [673, 602, 984, 619],
+  [609, 234, 915, 250], [609, 112, 623, 250], [609, 130, 988, 138], [577, 338, 596, 392], [841, 697, 858, 838], [841, 697, 970, 715],
+  [902, 186, 916, 302], [839, 621, 860, 697], [922, 282, 937, 394], [902, 280, 944, 302], [470, 374, 487, 394], [494, 697, 841, 715]]
+  .map(r => prect(...r));
 const onWalkway = (x0, y0, x1, y1, pad = 0) => WALKWAYS.some(([a, b, c, d]) => x1 > a - pad && x0 < c + pad && y1 > b - pad && y0 < d + pad);
 
-/* Rooms: glass with concrete pillars, a door on one side. kind: meet (table and chairs), booth (a
-   phone booth), cabin (a desk), odc (a team room with desks), solid (a closed room you can't enter). */
+/* Rooms: glass with concrete pillars and a door. door: side, then where along it (-1 left or top end,
+   1 right or bottom end, 0 the middle). kind: meet, booth, cabin, odc, lounge, or solid (closed). */
 const ROOMS = [
-  // north wing
-  ["Server room", 490, 100, 547, 140, "E", "solid"], ["Manager cabin", 490, 140, 547, 175, "E", "cabin"], ["4P meeting room", 490, 175, 547, 215, "E", "meet"],
-  ["4P meeting room", 549, 240, 592, 298, "N", "meet"], ["6P meeting room", 610, 240, 662, 298, "N", "meet"], ["10P meeting room", 662, 240, 745, 298, "N", "meet"],
-  ["4P meeting room", 857, 40, 900, 88, "S", "meet"], ["HR cabin", 900, 40, 985, 88, "S", "cabin"],
-  // main floor, by reception
-  ["2P meeting room", 387, 395, 450, 415, "N", "meet"], ["6P meeting room", 488, 305, 540, 355, "E", "meet"], ["2P meeting room", 488, 355, 540, 395, "E", "meet"],
-  // the meeting-room block below the long passage
-  ["Phone booth", 490, 412, 517, 445, "S", "booth"], ["Phone booth", 517, 412, 543, 445, "S", "booth"], ["Phone booth", 543, 412, 570, 445, "S", "booth"],
-  ["Store room", 570, 412, 600, 445, "S", "solid"], ["4P meeting room", 600, 412, 652, 455, "S", "meet"],
-  ["10P ODC 02", 490, 448, 597, 500, "W", "odc"], ["11P ODC 01", 490, 500, 597, 555, "W", "odc"],
-  ["18P board room", 600, 460, 667, 610, "E", "meet"],
-  ["Standing booth", 667, 412, 700, 445, "S", "booth"], ["4P meeting room", 700, 412, 765, 450, "S", "meet"],
-  ["2P meeting room", 667, 455, 715, 500, "W", "meet"], ["2P meeting room", 715, 455, 767, 500, "E", "meet"], ["8P meeting room", 667, 500, 767, 548, "E", "meet"],
-  // the column of standing booths and the meeting room on the left
-  ["Standing booth", 437, 445, 470, 474, "E", "booth"], ["Standing booth", 437, 474, 470, 503, "E", "booth"], ["Standing booth", 437, 503, 470, 532, "E", "booth"], ["Standing booth", 437, 532, 470, 561, "E", "booth"],
-  ["4P meeting room", 387, 552, 437, 600, "E", "meet"],
-  // engineering's booths
-  ["Standing booth", 797, 720, 830, 752, "E", "booth"], ["Standing booth", 797, 752, 830, 784, "E", "booth"],
-].map(([name, a, b, c, d, door, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, seats: name, x0, y0, x1, y1, door, kind }; });
-// what everyone at Plum actually calls each room, from the meeting spaces map (the cabins and ODCs keep their names)
-[[2, "Olive"], [3, "Acorn"], [4, "Papaya"], [5, "Watermelon"], [6, "Berry"], [8, "Avocado"], [9, "Almond"], [10, "Walnut"],
- [11, "Sesame A"], [12, "Sesame B"], [13, "Sesame C"], [15, "Blueberry"], [18, "Pumpkin"], [19, "Sesame D"], [20, "Orange"],
- [21, "Spinach"], [22, "Kale"], [23, "Jackfruit"], [24, "Flax A"], [25, "Flax B"], [26, "Flax C"], [27, "Flax D"], [28, "Broccoli"],
- [29, "Sesame E"], [30, "Sesame F"]].forEach(([i, nm]) => { ROOMS[i].name = nm; });
+  ["Server room", "Server room", 559, 131, 600, 164, "E", 0, "solid"],
+  ["Manager cabin", "Manager cabin", 559, 165, 609, 196, "E", 0, "cabin"],
+  ["Olive", "4P meeting room", 559, 197, 609, 232, "E", 0, "meet"],
+  ["Acorn", "4P meeting room", 609, 250, 648, 302, "N", -1, "meet"],
+  ["Shaft", "Shaft", 648, 250, 662, 302, "", 0, "solid"],
+  ["Papaya", "6P meeting room", 663, 250, 708, 302, "N", -1, "meet"],
+  ["Watermelon", "10P meeting room", 708, 250, 782, 302, "N", 1, "meet"],
+  ["Berry", "4P meeting room", 876, 82, 914, 123, "S", -1, "meet"],
+  ["Fig", "HR cabin", 914, 82, 967, 123, "S", -1, "cabin"],
+  ["Avocado", "2P meeting room", 395, 375, 454, 410, "E", 0, "meet"],
+  ["Almond", "6P meeting room", 489, 302, 543, 353, "W", 1, "meet"],
+  ["Walnut", "2P meeting room", 489, 354, 543, 391, "W", -1, "meet"],
+  ["Recliner area", "Recliner area", 544, 302, 596, 338, "S", 1, "lounge"],
+  ["Standing booth", "Standing booth", 544, 338, 576, 365, "E", 0, "booth"],
+  ["Standing booth", "Standing booth", 544, 366, 576, 391, "E", 0, "booth"],
+  ["Sesame A", "Phone booth", 495, 412, 522, 451, "N", 0, "booth"],
+  ["Sesame B", "Phone booth", 522, 412, 548, 451, "N", 0, "booth"],
+  ["Sesame C", "Phone booth", 549, 412, 575, 451, "N", 0, "booth"],
+  ["Store room", "Store room", 576, 412, 600, 451, "", 0, "solid"],
+  ["Blueberry", "4P meeting room", 601, 413, 672, 459, "E", 1, "meet"],
+  ["10P ODC 02", "10P ODC", 495, 452, 599, 504, "W", 1, "odc"],
+  ["11P ODC 01", "11P ODC", 495, 504, 599, 557, "W", -1, "odc"],
+  ["Pumpkin", "18P board room", 601, 461, 672, 606, "E", 1, "meet"],
+  ["Flax A", "Standing booth", 442, 460, 475, 486, "E", 0, "booth"],
+  ["Flax B", "Standing booth", 442, 487, 475, 513, "E", 0, "booth"],
+  ["Flax C", "Standing booth", 442, 514, 475, 540, "E", 0, "booth"],
+  ["Flax D", "Standing booth", 442, 540, 475, 567, "E", 0, "booth"],
+  ["Standing booth", "Standing booth", 442, 567, 475, 594, "E", 0, "booth"],
+  ["Broccoli", "4P meeting room", 395, 547, 443, 594, "S", -1, "meet"],
+  ["Sesame D", "Standing booth", 694, 413, 724, 442, "W", 0, "booth"],
+  ["Orange", "4P meeting room", 725, 413, 775, 462, "N", 1, "meet"],
+  ["Spinach", "2P meeting room", 694, 444, 724, 495, "W", -1, "meet"],
+  ["Kale", "2P meeting room", 725, 464, 775, 495, "E", 1, "meet"],
+  ["Jackfruit", "8P meeting room", 694, 495, 775, 547, "E", -1, "meet"],
+  ["Sesame E", "Phone booth", 617, 607, 643, 635, "W", 0, "booth"],
+  ["Sesame F", "Phone booth", 644, 607, 672, 635, "E", 0, "booth"],
+].map(([name, seats, a, b, c, d, door, dpos, kind], i) => { const [x0, y0, x1, y1] = prect(a, b, c, d); return { n: i + 1, name, seats, x0, y0, x1, y1, door, dpos, kind }; });
 
-// each team's area, coloured as on the layout, with a few pods of desks to suggest it
-const ZONES = [
-  { name: "CS", col: "#e8457d", rects: [[560, 40, 845, 95]], pods: [[620, 66], [720, 66], [800, 66]] },
-  { name: "Sales", col: "#6b4fe0", rects: [[600, 105, 770, 215]], pods: [[640, 140], [715, 185]] },
-  { name: "Plum Business", col: "#3fb950", rects: [[755, 232, 875, 298]], pods: [[815, 265]] },
-  { name: "Sales", col: "#6b4fe0", rects: [[885, 100, 988, 210], [775, 105, 835, 215]], pods: [[935, 125], [935, 185]] },
-  { name: "Collab", col: "#c7b04a", rects: [[838, 105, 884, 200]], pods: [], collab: true },
-  { name: "Sales", col: "#6b4fe0", rects: [[895, 226, 988, 268]], pods: [[935, 247]] },
-  { name: "Abhishek & Jose", col: "#3fb950", rects: [[938, 270, 988, 298]], pods: [], small: true },
-  { name: "CS", col: "#e8457d", rects: [[592, 305, 893, 395], [790, 415, 868, 600]], pods: [[650, 350], [745, 350], [840, 350], [828, 470], [828, 555]] },
-  { name: "Collab / deep work", col: "#9aa0a6", rects: [[895, 305, 988, 395]], pods: [], collab: true },
-  { name: "Insurance Partnerships", col: "#3fb950", rects: [[885, 418, 985, 452]], pods: [[935, 436]] },
-  { name: "Account managers", col: "#2ea043", rects: [[885, 455, 985, 563]], pods: [[915, 485], [955, 535]] },
-  { name: "Marketing", col: "#2b2b2e", rects: [[885, 565, 985, 600], [905, 640, 962, 700]], pods: [[935, 582], [935, 670]] },
-  { name: "Plum Personal", col: "#d22b2b", rects: [[490, 560, 597, 700]], pods: [[520, 595], [565, 660]] },
-  { name: "Account managers", col: "#2ea043", rects: [[389, 617, 462, 855]], pods: [[425, 670], [425, 760], [425, 830]] },
-  { name: "Health & Wellness", col: "#2bb7da", rects: [[755, 625, 902, 700]], pods: [[790, 662], [865, 662]] },
-  { name: "Engineering, Product & Design", col: "#f29b17", rects: [[685, 625, 750, 700], [840, 717, 962, 855]], pods: [[717, 662], [900, 760], [900, 830]] },
-].map(z => ({ ...z, rects: z.rects.map(r => prect(...r)) }));
-// big concrete columns, where the layout has them
-const PILLARS = [[600, 80], [782, 80], [961, 78], [600, 253], [782, 253], [961, 255], [600, 452], [775, 444], [957, 446], [412, 630], [594, 630], [776, 630], [412, 811], [955, 810]].map(p => pw(...p));
-// a pillar that lands inside a room is left out, so it never stands in the middle of a table
-for (let i = PILLARS.length - 1; i >= 0; i--) { const p = PILLARS[i]; if (ROOMS.some(o => p[0] > o.x0 + 1 && p[0] < o.x1 - 1 && p[1] > o.y0 + 1 && p[1] < o.y1 - 1)) PILLARS.splice(i, 1); }
+// the wall between the two wings, along y = 302, with the opening into Collab / deep work left clear
+const WING_WALL = [[558, 912], [944, 989]].map(([a, b]) => [pw(a, 302)[0], pw(b, 302)[0]]), WING_Y = pw(0, 302)[1];
+const WING_GAP = [pw(912, 0)[0], pw(944, 0)[0]];
 
-// desks: pods of four, two each side of a low divider
-const DESKS = [];
-ZONES.forEach((z, zi) => z.pods.slice(0, z.name === "CS" || z.name === "Engineering, Product & Design" ? 3 : 2).forEach(([a, b], pi) => {
-  let [cx, cy] = pw(a, b);
-  // keep pods clear of the columns: slide along the row, away from the column
-  for (const [px, py] of PILLARS) if (Math.abs(px - cx) < 40 && Math.abs(py - cy) < 22) cx = px + (cx >= px ? 40 : -40);
-  for (const [u, f, back] of [[0, "S", true], [0, "N", false]]) {
-    const y = f === "S" ? cy - 7 : cy + 7;
-    DESKS.push({ x: cx + u, y, f, w: 27, bar: zi, i: pi, back, zone: z, L: deskSpace(cx + u, y, f) });
+// big concrete columns: only in the north wing on the April plan
+const PILLARS = [[655, 114], [655, 265], [812, 114], [812, 265], [969, 114], [969, 265]].map(p => pw(...p));
+
+/* Desk runs, as on the plan. dir NS: long north to south, people on the E and W sides; EW: long east to
+   west, people on N and S. sides: which side each team sits on (a pair splits that side down its length).
+   n: desks along each side. c: chairs drawn on each side. */
+const TEAMK = { CS: "CS", SA: "Sales", AM: "Account managers", PB: "Plum Business", IP: "Insurance Partnerships", MK: "Marketing", PP: "Plum Personal", HW: "Health & Wellness", EPD: "Engineering, Product & Design", FO: "Founders' Office", PSIT: "PS + IT" };
+const DESK_RUNS = [
+  [[624, 78, 633, 129], { E: "CS" }, 3, 1], [[655, 78, 672, 129], { E: "CS", W: "CS" }, 3, 1], [[694, 78, 711, 129], { E: "CS", W: "CS" }, 3, 1],
+  [[733, 78, 750, 129], { E: "CS", W: "CS" }, 3, 1], [[772, 78, 789, 129], { E: "CS", W: "CS" }, 3, 1], [[811, 78, 828, 129], { E: "CS", W: "CS" }, 3, 1],
+  [[850, 78, 859, 129], { W: "SA" }, 3, 1],
+  [[626, 147, 635, 233], { E: "CS" }, 5, 1], [[656, 147, 674, 233], { E: "CS", W: "CS" }, 5, 1], [[695, 147, 713, 233], { W: "CS", E: "SA" }, 5, 1],
+  [[734, 147, 752, 233], { E: "SA", W: "SA" }, 5, 1], [[773, 147, 791, 233], { E: "SA", W: "SA" }, 5, 1], [[812, 147, 830, 233], { E: "SA", W: "SA" }, 5, 1],
+  [[849, 150, 857, 215], { W: "SA" }, 4, 1],
+  [[782, 250, 791, 302], { E: "SA" }, 3, 1], [[813, 250, 830, 302], { E: "SA", W: "SA" }, 3, 1], [[852, 250, 869, 302], { E: "SA", W: "SA" }, 3, 1], [[891, 250, 900, 302], { W: "SA" }, 3, 1],
+  [[903, 139, 988, 148], { N: "SA" }, 5, 1], [[904, 166, 988, 184], { N: "SA", S: "SA" }, 5, 1], [[919, 208, 987, 226], { N: "SA", S: "FO" }, 4, 1],
+  [[917, 254, 951, 271], { N: "SA", S: "SA" }, 2, 1], [[950, 293, 985, 302], { N: "FO" }, 2, 1],
+  [[597, 302, 607, 392], { E: "AM" }, 6, 2], [[632, 302, 652, 392], { E: "AM", W: "AM" }, 6, 2], [[676, 302, 696, 392], { E: "AM", W: "AM" }, 6, 2],
+  [[721, 302, 741, 392], { E: "AM", W: "AM" }, 6, 2], [[766, 302, 786, 392], { E: "AM", W: "AM" }, 6, 2], [[811, 302, 831, 392], { E: "AM", W: "AM" }, 6, 2],
+  [[856, 302, 876, 392], { W: "AM", E: ["PB", "AM"] }, 6, 2], [[901, 302, 911, 392], { W: "PB" }, 6, 2],
+  [[798, 412, 873, 422], { S: "AM" }, 5, 1], [[798, 447, 873, 467], { N: "AM", S: "AM" }, 5, 1], [[798, 492, 873, 512], { N: "AM", S: "AM" }, 5, 1], [[798, 537, 873, 557], { N: "AM", S: "AM" }, 5, 1],
+  [[893, 437, 939, 457], { N: "IP", S: "IP" }, 3, 1], [[893, 482, 984, 502], { N: "IP", S: "AM" }, 6, 2], [[893, 527, 984, 547], { N: "AM", S: "MK" }, 6, 2], [[893, 572, 984, 592], { N: "MK", S: "MK" }, 6, 2],
+  [[495, 559, 599, 569], { S: "PSIT" }, 7, 2], [[494, 594, 599, 613], { N: "PP", S: "PP" }, 7, 2], [[494, 639, 599, 658], { N: "PP", S: "PP" }, 7, 2], [[494, 683, 599, 693], { N: "PP" }, 7, 2],
+  [[601, 636, 610, 696], { E: "PP" }, 4, 1],
+  [[636, 636, 656, 696], { E: "EPD", W: "EPD" }, 4, 1], [[692, 621, 702, 696], { E: "EPD" }, 5, 1], [[728, 621, 747, 696], { E: "EPD", W: "EPD" }, 5, 1],
+  [[772, 636, 792, 696], { E: "EPD", W: "EPD" }, 4, 1], [[817, 621, 837, 696], { E: "EPD", W: "EPD" }, 5, 1], [[862, 621, 882, 696], { W: "EPD", E: "HW" }, 5, 1],
+  [[907, 621, 927, 696], { E: "HW", W: "HW" }, 5, 1], [[958, 636, 968, 696], { W: "HW" }, 4, 1],
+  [[859, 716, 963, 726], { S: "EPD" }, 7, 2], [[859, 751, 963, 770], { N: "EPD", S: "EPD" }, 7, 2], [[859, 796, 948, 816], { N: "EPD", S: "EPD" }, 6, 2], [[859, 841, 963, 851], { N: "EPD" }, 7, 2],
+  [[805, 797, 835, 807], { S: "EPD" }, 2, 1], [[805, 841, 849, 851], { N: "EPD" }, 3, 1],
+  [[395, 655, 469, 675], { N: "CS", S: "CS" }, 5, 1], [[395, 700, 469, 719], { N: "CS", S: "CS" }, 5, 1], [[395, 746, 469, 766], { N: "CS", S: "CS" }, 5, 1],
+  [[395, 791, 469, 801], { N: "CS" }, 5, 1], [[395, 836, 469, 846], { N: "CS" }, 5, 1],
+].map(([r, sides, n, c], i) => {
+  const [x0, y0, x1, y1] = prect(...r), ns = (r[3] - r[1]) > (r[2] - r[0]);
+  for (const k in sides) sides[k] = [].concat(sides[k]).map(t => TEAMK[t]);
+  return { i, x0, y0, x1, y1, dir: ns ? "NS" : "EW", sides, n, c };
+});
+const TEAM_COL = { "CS": "#e8457d", "Sales": "#6b4fe0", "Account managers": "#2ea043", "Plum Business": "#d22b2b", "Insurance Partnerships": "#f0643c", "Marketing": "#2b2b2e",
+  "Plum Personal": "#a3262e", "Health & Wellness": "#2bb7da", "Engineering, Product & Design": "#f29b17", "Founders' Office": "#3fb950", "PS + IT": "#b8860b", "Collab": "#c7b04a", "Collab / deep work": "#9aa0a6" };
+
+/* Each team's areas: the half of a run they sit at and the strip where their chairs go. Strips close to
+   each other make one bay, with one tint and one sign. */
+const CHAIR_GAP = 12;
+const runSide = (R, side, a = 0, b = 1) => {
+  const ns = R.dir === "NS", mid = ns ? (R.x0 + R.x1) / 2 : (R.y0 + R.y1) / 2, double = Object.keys(R.sides).length > 1;
+  const L0 = ns ? R.y0 : R.x0, L1 = ns ? R.y1 : R.x1, s0 = L0 + (L1 - L0) * a, s1 = L0 + (L1 - L0) * b;
+  if (side === "E") return [double ? mid : R.x0, s0, R.x1 + CHAIR_GAP, s1];
+  if (side === "W") return [R.x0 - CHAIR_GAP, s0, double ? mid : R.x1, s1];
+  if (side === "S") return [s0, double ? mid : R.y0, s1, R.y1 + CHAIR_GAP];
+  return [s0, R.y0 - CHAIR_GAP, s1, double ? mid : R.y1];
+};
+const ZONES = [];
+{
+  const strips = [];
+  for (const R of DESK_RUNS) for (const [side, teams] of Object.entries(R.sides)) teams.forEach((t, k) => strips.push({ t, r: runSide(R, side, k / teams.length, (k + 1) / teams.length) }));
+  const near = (a, b, g) => a[0] < b[2] + g && b[0] < a[2] + g && a[1] < b[3] + g && b[1] < a[3] + g;
+  for (const t of new Set(strips.map(s => s.t))) {
+    const mine = strips.filter(s => s.t === t).map(s => s.r), seen = new Set();
+    for (let i = 0; i < mine.length; i++) {
+      if (seen.has(i)) continue;
+      const bay = [i]; seen.add(i);
+      for (let q = 0; q < bay.length; q++) for (let j = 0; j < mine.length; j++) if (!seen.has(j) && near(mine[bay[q]], mine[j], 14)) { seen.add(j); bay.push(j); }
+      const rects = bay.map(k => mine[k]), area = rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
+      ZONES.push({ name: t, col: TEAM_COL[t], rects, small: area < 1800 });
+    }
   }
-}));
-// the north wing's Abhishek & Jose share a pair of desks
-{ const [cx, cy] = pw(963, 287); for (const u of [-14, 14]) DESKS.push({ x: cx + u, y: cy - 7, f: "S", w: 27, bar: 5, i: 0, back: true, zone: ZONES.find(z => z.name === "Abhishek & Jose"), L: deskSpace(cx + u, cy - 7, "S") }); }
-DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, -15); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
+  // the open collab corners
+  for (const [n, label] of [["North collab", "Collab"], ["Collab / deep work", "Collab / deep work"], ["Lounge collab", "Lounge"]])
+    ZONES.push({ name: label, col: TEAM_COL[label] || TEAM_COL.Collab, rects: [areaRect(n)], collab: true, small: label === "Lounge" });
+}
+const zoneFor = (t, x, y) => ZONES.filter(z => z.name === t).sort((a, b) => Math.min(...a.rects.map(r => Math.hypot((r[0] + r[2]) / 2 - x, (r[1] + r[3]) / 2 - y))) - Math.min(...b.rects.map(r => Math.hypot((r[0] + r[2]) / 2 - x, (r[1] + r[3]) / 2 - y))))[0];
+
+/* Seats: only the chairs in the plan's last column are drawn, spread along the run and staggered so the
+   two sides don't line up. Each seat is a "desk": a monitor and a chair on the bench. */
+const DESKS = [];
+for (const R of DESK_RUNS) {
+  const ns = R.dir === "NS", L0 = ns ? R.y0 : R.x0, L = (ns ? R.y1 : R.x1) - L0, slot = L / R.n;
+  const sides = Object.entries(R.sides), double = sides.length > 1;
+  sides.forEach(([side, teams], si) => {
+    const off = si === 0 ? .25 : .75;
+    for (let k = 0; k < R.c; k++) {
+      const s = Math.min(R.n - 1, Math.round((k + off) * R.n / R.c)), u = L0 + slot * (s + .5);
+      const team = teams[Math.min(teams.length - 1, Math.floor((s + .5) / R.n * teams.length))];
+      const f = { E: "W", W: "E", N: "S", S: "N" }[side];                       // which way the sitter faces
+      const edge = side === "E" ? R.x1 : side === "W" ? R.x0 : side === "S" ? R.y1 : R.y0;
+      const x = ns ? edge + (side === "E" ? -7 : 7) : u, y = ns ? u : edge + (side === "S" ? -7 : 7);
+      // a chair that would stick into a walkway is tucked further under the bench
+      const Ld = deskSpace(x, y, f); let tuck = -14;
+      while (tuck < -4) { const [cx, cy] = Ld(0, tuck); if (!onWalkway(cx - 4, cy - 4, cx + 4, cy + 4)) break; tuck += 1; }
+      DESKS.push({ x, y, f, w: Math.min(slot, 24), run: R, side, back: double, bar: R.i, i: k, tuck, tight: tuck > -10, item: DESKS.length % 3 === 0, zone: zoneFor(team, x, y), team, L: Ld });
+    }
+  });
+}
+DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, Math.min(-11, d.tuck - 1)); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
 const CELL = 4, GW = Math.ceil(WX / CELL), GH = Math.ceil(WY / CELL);
@@ -3009,12 +3091,14 @@ function buildGrid() {
     const t = 2;
     blockRect(r.x0 - 1, r.y0 - 1, r.x1 + 1, r.y0 + t); blockRect(r.x0 - 1, r.y1 - t, r.x1 + 1, r.y1 + 1);
     blockRect(r.x0 - 1, r.y0 - 1, r.x0 + t, r.y1 + 1); blockRect(r.x1 - t, r.y0 - 1, r.x1 + 1, r.y1 + 1);
-    if (r.kind === "solid") { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
+    if (r.kind === "solid" || !r.door) { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
     const d = doorOf(r);
     clearRect(d.x0, d.y0, d.x1, d.y1);
-    r.table && blockRect(...r.table.box);
+    for (const t of r.tables || (r.table ? [r.table] : [])) blockRect(...t.box);
   }
-  for (const d of DESKS) { const a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); blockRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])); }
+  // the wall between the wings: solid but for the opening into Collab / deep work
+  for (const [a, b] of WING_WALL) blockRect(a - 1, WING_Y - 2, b + 1, WING_Y + 2);
+  for (const R of DESK_RUNS) blockRect(R.x0, R.y0, R.x1, R.y1);
   for (const [x, y] of PILLARS) blockRect(x - 5, y - 5, x + 5, y + 5);
   for (const f of FURNITURE) if (f.block) blockRect(...f.block);
   // fill the slivers between furniture you could step into and get stuck in: any open cell without
@@ -3032,7 +3116,10 @@ function buildGrid() {
 }
 // the gap in a room's wall, as a rectangle that crosses the wall
 function doorOf(r) {
-  const w = Math.min(12, (r.door === "N" || r.door === "S" ? r.x1 - r.x0 : r.y1 - r.y0) - 6), cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+  const along = r.door === "N" || r.door === "S", L = along ? r.x1 - r.x0 : r.y1 - r.y0, w = Math.min(12, L - 6);
+  // a door at one end sits just in from the corner
+  const off = (r.dpos || 0) * Math.max(0, L / 2 - w / 2 - 3);
+  const cx = (r.x0 + r.x1) / 2 + (along ? off : 0), cy = (r.y0 + r.y1) / 2 + (along ? 0 : off);
   if (r.door === "N") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y0 - 4, y1: r.y0 + 4, side: "N" };
   if (r.door === "S") return { x0: cx - w / 2, x1: cx + w / 2, y0: r.y1 - 4, y1: r.y1 + 4, side: "S" };
   if (r.door === "W") return { x0: r.x0 - 4, x1: r.x0 + 4, y0: cy - w / 2, y1: cy + w / 2, side: "W" };
@@ -3287,7 +3374,15 @@ function addRoom(r) {
   addItem(r.x0 + r.y1 - .4, r.x0, r.y1, r.x0, r.y1, HB, () => post(r.x0, r.y1, HB));
   // a table and chairs inside, sized to the room
   const w = r.x1 - r.x0, dd = r.y1 - r.y0, cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
-  if (r.kind === "booth" || Math.min(w, dd) < 34) {
+  if (r.kind === "odc") {
+    r.tables = []; r.chairs = [];
+    for (const top of [true, false]) {
+      const y0 = top ? r.y0 + 3 : r.y1 - 13, y1 = y0 + 10, x0 = r.x0 + 14, x1 = r.x1 - 6;
+      const t = { box: [x0, y0, x1, y1], top: "#ffffff" }; r.tables.push(t);
+      for (const k of [.3, .7]) r.chairs.push([x0 + (x1 - x0) * k + (top ? 0 : 8), top ? y1 + 6 : y0 - 6, top ? "N" : "S", "#3a3a3c"]);
+    }
+    r.table = r.tables[0];
+  } else if (r.kind === "booth" || Math.min(w, dd) < 34) {
     // a booth: a small round table and one chair
     r.table = { box: [cx - 4, cy - 4, cx + 4, cy + 4], round: true, top: "#ffffff" };
     addItem(cx + cy, cx - 5, cy - 5, cx + 5, cy + 5, 16, () => { ellipseFloor(g, cx, cy, 2.5, 0, null); seg(g, iso(cx, cy, 0), iso(cx, cy, 15), INK_LINE, .7); ellipseFloor(g, cx, cy, 4.5, 15, "#ffffff"); });
@@ -3296,7 +3391,7 @@ function addRoom(r) {
     addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, PAL.coral, w >= dd ? "x" : "y"));
   } else {
     // a table sized to the room's seats (2P, 4P ... 18P), with a chair or two a side rather than a crowd
-    const cap = +(r.seats.match(/(\d+)P/) || [0, 0])[1] || 4, perSide = cap >= 18 ? 3 : cap >= 8 ? 2 : 1;
+    const cap = +(r.seats.match(/(\d+)P/) || [0, 0])[1] || 4, chairs = r.kind === "cabin" ? 2 : cap >= 18 ? 8 : Math.max(2, Math.round(cap / 2)), perSide = Math.ceil(chairs / 2);
     const along = w >= dd, len = perSide * 13 + 6, dep = 12;
     const tw = Math.min(w - 16, along ? len : dep), td = Math.min(dd - 16, along ? dep : len), x0 = cx - tw / 2, y0 = cy - td / 2;
     r.table = { box: [x0, y0, x0 + tw, y0 + td] };
@@ -3313,6 +3408,8 @@ function addRoom(r) {
       const u = (along ? x0 : y0) + gap * (k + .5);
       const pts = along ? [[u, y0 - 5, "y"], [u, y0 + td + 5, "y"]] : [[x0 - 5, u, "x"], [x0 + tw + 5, u, "x"]];
       // a cabin has its own chair behind the desk and one for a visitor
+      // an odd count leaves the last place on the far side empty
+      if (r.kind !== "cabin" && chairs % 2 && k === perSide - 1) pts.pop();
       (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => r.chairs.push([x, y, f, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral]));
       (r.kind === "cabin" ? pts.slice(0, 2) : pts).forEach(([x, y, f]) => addItem(x + y, x - 4, y - 4, x + 4, y + 4, 14, () => chairSimple(g, x, y, r.kind === "cabin" ? "#3a3a3c" : r.n % 2 ? "#3a3a3c" : PAL.coral, f)));
     }
@@ -3491,14 +3588,14 @@ function buildNorth() {
 function buildDecor() {
   for (const [x, y] of PILLARS) addItem(x + y + 4, x - 5, y - 5, x + 5, y + 5, WH, () => pillar(x, y));
   // beanbags in the collab corners
-  [[930, 340, "#e0483e"], [955, 370, PAL.cobalt], [860, 150, PAL.yellow], [865, 185, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); FK = { kind: "beanbag", col }; furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
+  [[955, 325, "#e0483e"], [972, 366, PAL.cobalt], [874, 166, PAL.yellow], [888, 198, "#2f7f57"]].forEach(([a, b, col]) => { const [x, y] = pw(a, b); FK = { kind: "beanbag", col }; furn(x - 5, y - 5, x + 5, y + 5, 10, () => beanbag(x, y, col, false)); });
 }
 // plants dotted round, all in the agave style
 function buildPlants() {
-  const spots = [[470, 330, "palm"], [586, 402, "snake"], [884, 300, "fern"], [982, 410, "agave"], [876, 612, "snake"], [682, 612, "palm"], [478, 708, "fern"], [958, 712, "agave"], [570, 102, "snake"], [850, 228, "pothos"], [552, 225, "fiddle"], [980, 100, "palm"]];
+  const spots = [[400, 302, "palm"], [482, 300, "snake"], [984, 300, "fern"], [982, 398, "agave"], [980, 614, "snake"], [460, 620, "palm"], [398, 845, "fern"], [966, 848, "agave"], [902, 80, "snake"], [984, 236, "pothos"], [620, 240, "fiddle"], [984, 80, "palm"]];
   spots.forEach(([a, b, kind], i) => { const [x, y] = pw(a, b); if (!canPlace(x, y)) return; FK = { kind: "plant", plant: kind, pot: ["#ffffff", PAL.mint, PAL.coralLight, PAL.yellow, PAL.sky][i % 5] }; furn(x - 4, y - 4, x + 4, y + 4, 26, () => plant(g, x, y, 0, 1, kind, ["white", "mint", "pink", "yellow", "sky"][i % 5])); });
 }
-const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 26);
+const canPlace = (x, y) => onFloor(x - 5, y - 5) && onFloor(x + 5, y + 5) && !ROOMS.some(r => x > r.x0 - 6 && x < r.x1 + 6 && y > r.y0 - 6 && y < r.y1 + 6) && !DESKS.some(d => Math.hypot(d.x - x, d.y - y) < 20) && !DESK_RUNS.some(R => x > R.x0 - 6 && x < R.x1 + 6 && y > R.y0 - 6 && y < R.y1 + 6) && !onWalkway(x - 5, y - 5, x + 5, y + 5);
 
 /* ---------- The leaders ----------
    Each speaks in their own voice, the way they'd chat to someone who walked up to their desk.
@@ -3523,7 +3620,7 @@ const LEADERS = [
       ["How do you think about building the team?", ["Talent is our biggest moat. We look for people who can both think and build, and then we get out of their way.", "Our first ESOP buyback paid ₹15 crore to 199 people who've helped build Plum. When people build something, they should share in it."]],
       ["Who should I meet next?", "Debankur. If you want to see the promise actually being kept, that's where it happens."],
     ] },
-  { name: "Saurabh Arora", cta: ["See what we've shipped", "https://www.plumhq.com/releases"], title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
+  { name: "Saurabh Arora", cta: ["See what we've shipped", "https://www.plumhq.com/releases"], title: "Co-founder and CTO", zone: "Engineering, Product & Design", pod: [880, 760], he: true,
     say: [
       "Hey, I'm Saurabh. I co-founded Plum and look after technology.",
       "The simplest way to describe my job: insurance is full of steps nobody should have to do. Forms, follow-ups, someone retyping a hospital bill into another system. We try to make those steps disappear.",
@@ -3541,7 +3638,7 @@ const LEADERS = [
       ["Is AI really writing your code?", ["Over 90% of it. Product managers ship features themselves now.", "We handle five times the claims we did two years ago with the same team."]],
       ["Is my health data safe with you?", "We're audited for ISO 27001 every year and SOC 2 Type II every six months, and we follow GDPR. Health data is the last thing you get casual about."],
     ] },
-  { name: "Debankur Biswas", cta: ["How support works", "https://www.plumhq.com/support"], title: "COO", zone: "CS", pod: [828, 470], he: true,
+  { name: "Debankur Biswas", cta: ["How support works", "https://www.plumhq.com/support"], title: "COO", zone: "CS", pod: [702, 103], he: true,
     say: [
       "Hi, I'm Debankur. I run operations, which at Plum means everything that happens after a company signs up.",
       "Most people deal with their insurance twice: when they join a company, and when something goes wrong. We're there for both, but it's the second one we're built around.",
@@ -3558,7 +3655,7 @@ const LEADERS = [
       ["What's an endorsement?", "Every time someone joins or leaves a company, or has a baby, or gets married, the policy has to change. Endorsements keeps the list of who's covered right. Nobody notices it until it's wrong."],
       ["What happens on day one?", "Employees enrol in three clicks and get their health IDs straight away. A new hire's telehealth and checkups switch on the day they join."],
     ] },
-  { name: "Avik Bhandari", cta: ["Read customer stories", "https://www.plumhq.com/case-study"], title: "Chief Customer Officer", zone: "Account managers", pod: [955, 535], he: true,
+  { name: "Avik Bhandari", cta: ["Read customer stories", "https://www.plumhq.com/case-study"], title: "Chief Customer Officer", zone: "Account managers", pod: [835, 457], he: true,
     say: [
       "Hi, I'm Avik. My team looks after companies once they're on Plum.",
       "Group health insurance renews every year. So every year, every customer decides again whether to stay.",
@@ -3574,7 +3671,7 @@ const LEADERS = [
       ["Who do I call when something goes wrong?", "Your account manager. Every customer has a standing contact on my team. A real person who knows your company, not a ticket number."],
       ["Do customers stay?", "As of early 2025, 95% of our enterprise customers renewed. Every one of those was a choice they didn't have to make."],
     ] },
-  { name: "Akshay Golechha", cta: ["Book a demo", "https://www.plumhq.com/book-a-demo"], nick: "AG", title: "Chief Business Officer", zone: "Sales", pod: [935, 185], he: true,
+  { name: "Akshay Golechha", cta: ["Book a demo", "https://www.plumhq.com/book-a-demo"], nick: "AG", title: "Chief Business Officer", zone: "Sales", pod: [946, 175], he: true,
     say: [
       "Hi, I'm Akshay. Everyone here calls me AG.",
       "My team works with companies buying health insurance for their people for the first time.",
@@ -3591,7 +3688,7 @@ const LEADERS = [
       ["Do companies still need a salesperson?", "Some don't. Since this autumn, a company can confirm its benefits, upload documents and pay inside the dashboard. We're there when they want a person."],
       ["How are you different from CP?", "My team talks to companies buying cover for the first time. CP's team talks to companies that already have a policy. Different conversation, same goal."],
     ] },
-  { name: "Chaitaanya Pravin", cta: ["Get a quote", "https://www.plumhq.com/get-quote"], nick: "CP", title: "VP, Rollover Sales", zone: "Sales", pod: [715, 185], he: true,
+  { name: "Chaitaanya Pravin", cta: ["Get a quote", "https://www.plumhq.com/get-quote"], nick: "CP", title: "VP, Rollover Sales", zone: "Sales", pod: [743, 190], he: true,
     say: [
       "Hi, I'm Chaitaanya. Please call me CP, everyone does.",
       "My team works with companies that already have group health insurance and wonder if it could be better.",
@@ -3607,7 +3704,7 @@ const LEADERS = [
       ["When should a company start looking?", "A couple of months before renewal. Benchmarking, getting quotes from insurers and onboarding everyone all take time, and nobody makes a good decision in the last week."],
       ["Does switching hurt employees?", "It shouldn't. Cover carries on, and we onboard everyone so they know how to use it from the first day."],
     ] },
-  { name: "Sarthak Sinha", cta: ["Plum for enterprises", "https://www.plumhq.com/enterprise-solution"], title: "Senior Director, Enterprise Sales", zone: "Sales", pod: [935, 247], he: true,
+  { name: "Sarthak Sinha", cta: ["Plum for enterprises", "https://www.plumhq.com/enterprise-solution"], title: "Senior Director, Enterprise Sales", zone: "Sales", pod: [934, 262], he: true,
     say: [
       "Hi, I'm Sarthak. I work with our largest customers: big employers, and global companies with teams in India.",
       "Here's how I think about benefits. You can cancel an offsite in a tight year. You can't tell people that next year their parents won't be covered.",
@@ -3622,7 +3719,7 @@ const LEADERS = [
       ["How do you prove you're secure?", "ISO 27001 and SOC 2 Type II audits. That's usually the first thing an enterprise security team asks for, and it should be."],
       ["What's FlexCare?", "Flexible benefits. Instead of one fixed plan for everyone, people pick what fits their life. Its renewals start four months ahead, because there's more to get right."],
     ] },
-  { name: "Atul Mishra", cta: ["Explore Plum Personal", "https://www.plumhq.com/personal"], title: "SVP, Personal Insurance", zone: "Plum Personal", pod: [520, 595], he: true,
+  { name: "Atul Mishra", cta: ["Explore Plum Personal", "https://www.plumhq.com/personal"], title: "SVP, Personal Insurance", zone: "Plum Personal", pod: [546, 603], he: true,
     say: [
       "Hi, I'm Atul. I run Plum Personal.",
       "Here's the thing about the health cover you get at work: it belongs to the job, not to you. Change jobs, take a break, start something of your own, and it stays behind.",
@@ -3639,7 +3736,7 @@ const LEADERS = [
       ["What does term life do?", "It pays your family if something happens to you. Anyone from 18 to 65 can buy it. It's the least exciting thing you'll ever buy, and one of the kindest."],
       ["What's Lifetime Access?", "When you change jobs, your healthcare and personal insurance with Plum come with you."],
     ] },
-  { name: "Arun Veetil", cta: ["Explore business insurance", "https://www.plumhq.com/business"], title: "Director, Business Insurance", zone: "Plum Business", pod: [815, 265], he: true,
+  { name: "Arun Veetil", cta: ["Explore business insurance", "https://www.plumhq.com/business"], title: "Director, Business Insurance", zone: "Plum Business", pod: [906, 347], he: true,
     say: [
       "Hi, I'm Arun. I run Plum Business.",
       "Most of Plum looks after a company's people. My team looks after the company itself.",
@@ -3655,7 +3752,7 @@ const LEADERS = [
       ["What does cyber cover do?", "It pays for what follows a breach: working out what happened, legal advice, telling affected customers, and claims from the people affected. For most companies today, it's not a question of if."],
       ["When should a startup buy?", "Before it needs to. Usually around a funding round or the first big enterprise contract, which is when someone starts asking anyway."],
     ] },
-  { name: "Aditya Bagarka", cta: ["Partner with us", "https://www.plumhq.com/partner-with-us"], title: "Chief Commercial Officer", zone: "Insurance Partnerships", pod: [935, 436], he: true,
+  { name: "Aditya Bagarka", cta: ["Partner with us", "https://www.plumhq.com/partner-with-us"], title: "Chief Commercial Officer", zone: "Insurance Partnerships", pod: [916, 447], he: true,
     say: [
       "Hi, I'm Aditya. Can I tell you something most people don't know about Plum?",
       "Plum isn't the insurance company. Your policy comes from an insurer. Plum is a licensed broker, and we work with a lot of India's insurers.",
@@ -3671,7 +3768,7 @@ const LEADERS = [
       ["Do you just resell policies?", "No. We build products with insurers too, rather than only picking from what's already on the shelf."],
       ["How do you design benefits for a company?", "With a simple framework: Prioritise, Prevent, Personalise. What matters most to these people, what can we stop before it becomes a claim, and what can be shaped around them."],
     ] },
-  { name: "Prayat Shah", cta: ["Explore Plum Care", "https://www.plumhq.com/plum-care"], title: "VP, Healthcare & Wellness", zone: "Health & Wellness", pod: [790, 662], he: true,
+  { name: "Prayat Shah", cta: ["Explore Plum Care", "https://www.plumhq.com/plum-care"], title: "VP, Healthcare & Wellness", zone: "Health & Wellness", pod: [917, 658], he: true,
     say: [
       "Hi, I'm Prayat. I look after healthcare and wellness.",
       "Insurance pays out once you're already sick. My team works on everything before that.",
@@ -3688,7 +3785,7 @@ const LEADERS = [
       ["What's the health risk assessment?", "It looks at seven areas, from sleep to heart health, and puts one goal and your next step on your home screen. Most people don't think about their health until something's off. This tries to get there first."],
       ["What if it's an emergency?", "One tap in the app books an ambulance through Red Health, and you get a confirmation call straight away."],
     ] },
-  { name: "Ashish Khandelwal", cta: ["See the HR dashboard", "https://www.plumhq.com/admin-experience"], title: "VP, Product", zone: "Engineering, Product & Design", pod: [900, 760], he: true,
+  { name: "Ashish Khandelwal", cta: ["See the HR dashboard", "https://www.plumhq.com/admin-experience"], title: "VP, Product", zone: "Engineering, Product & Design", pod: [930, 806], he: true,
     say: [
       "Hi, I'm Ashish. I lead product.",
       "At a lot of companies, a product manager writes a spec and hands it to engineering. Here, product managers build and ship features themselves, with AI doing much of the coding.",
@@ -3703,7 +3800,7 @@ const LEADERS = [
       ["Who do you build for?", "Two people at once: the employee using their benefits, and the HR person running them. A feature that's easy for one and painful for the other isn't finished."],
       ["What did you ship this year?", "Eleven updates across the app and the HR dashboard this autumn. Reimbursements paid in minutes, claims that fill themselves in from a discharge summary, therapist matching, and companies setting up their cover without a call."],
     ] },
-  { name: "Shreyas Achar", cta: ["Read SOEB 2026", "https://www.plumhq.com/standard-of-employee-benefits"], title: "CMO", zone: "Marketing", pod: [935, 670], he: true,
+  { name: "Shreyas Achar", cta: ["Read SOEB 2026", "https://www.plumhq.com/standard-of-employee-benefits"], title: "CMO", zone: "Marketing", pod: [938, 582], he: true,
     say: [
       "Hi, I'm Shreyas. I run marketing.",
       "Insurance is a hard thing to market. Nobody wakes up wanting to read about it.",
@@ -3719,7 +3816,7 @@ const LEADERS = [
       ["What's SOEB?", "The Standard of Employee Benefits. It asks a simple question: what should good employee benefits in India actually look like? Go find the copy in the library."],
       ["What's Humanise?", ["Humanising Workplaces. We bring HR leaders into a room to talk about the human side of work.", "We run it end to end. There's a picture from Humanise hanging at reception."]],
     ] },
-  { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "HR cabin", he: false,
+  { name: "Priya Sunil Srinivasan", cta: ["Careers at Plum", "https://www.plumhq.com/careers"], title: "SVP, People Success", room: "Fig", he: false,
     say: [
       "Hi, welcome. I'm Priya. I lead People Success, which is what we call HR here.",
       "If I had to describe the culture here in one word, it'd be care.",
@@ -3740,9 +3837,9 @@ const LEADERS = [
 /* ---------- The team: who you'll meet, and where ----------
    Each person sits in their team's area from the layout. Who's in which team is a guess for now, and
    the dialogue is placeholder text: each person says hello, what their team does, and how. */
-const DESK_NEAR = (px, py) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken) { bd = dd; best = d; } } return best; };
+const DESK_NEAR = (px, py, team) => { const [x, y] = pw(px, py); let best = null, bd = 1e9; for (const d of DESKS) { const dd = Math.hypot(d.px - x, d.py - y); if (dd < bd && !d.taken && !d.tight && (!team || d.team === team)) { bd = dd; best = d; } } return best; };
 const BOARDROOM = ROOMS.find(r => r.seats === "18P board room"), TENP = ROOMS.find(r => r.seats === "10P meeting room");
-const COPIER_AT = pw(447, 576);
+const COPIER_AT = pw(443.5, 440);   // in the copier nook, open to the left spine
 // the team from the sketches, kept for later: only the leaders are in the office for now
 const TEAM = [
   { name: "Krtin", team: "Engineering, Product & Design", spot: [PX0w + 22, PY0w + 22, "N"], act: "stir" },
@@ -3823,7 +3920,7 @@ const NPCS = PEOPLE.map((p, i) => {
     m.stand = [r.x1 - 7, cy];
     m.act = "explain";
   } else if (p.desk || p.pod) {
-    const d = DESK_NEAR(...(p.desk || p.pod)); d.taken = true; d.person = m; m.desk = d;
+    const d = DESK_NEAR(...(p.desk || p.pod), p.zone); d.taken = true; d.person = m; m.desk = d;
     m.seat = { kind: "desk", place: "desk", x: d.px, y: d.py, f: d.f, seated: true };
     // stand beside their chair, a little back, where you can see them
     m.standOpts = [d.L(-22, -20), d.L(22, -20), d.L(0, -36)]; m.stand = d.L(0, -36);
@@ -3850,7 +3947,7 @@ function clockFor(m, now) {
 }
 
 /* ---------- You: you come in at reception ---------- */
-const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: RX0 + 52, y: RY0 + 78, f: "W", path: null, moving: false };
+const ME = { name: "You", seed: 777, variant: 0, role: "stand", hits: 0, x: pw(440, 336)[0], y: pw(440, 336)[1], f: "W", path: null, moving: false };
 ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a", pattern: "dots", trim: "#ffffff", pants: "#2c3a66", pantsDots: false, shoes: "#2b2b2e", hat: "santa" };
 
 /* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
@@ -3873,7 +3970,7 @@ const EGGS = [
     box: () => floorRect(PX0w + 30, PY0w, PX0w + 58, PY0w + 6, 30) },
 ];
 // four empty desks have someone's out-of-office board pinned up
-const BOARD_DESKS = [[715, 185], [745, 350], [900, 830], [425, 760]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
+const BOARD_DESKS = [[846, 104], [741, 347], [905, 846], [432, 710]].map(([a, b], k) => { const d = DESK_NEAR(a, b); d.taken = true; d.board = k; return d; });
 BOARD_DESKS.forEach((d, k) => EGGS.push({ id: "board" + k, name: `${BITS[k % BITS.length].who}'s desk`, hint: "Read the note on the desk", stand: d.L(0, -22), open: () => openCal(k),
   box: () => [iso(...d.L(-6, 6.3, 26)), iso(...d.L(6, 6.3, 26)), iso(...d.L(6, 6.3, 16)), iso(...d.L(-6, 6.3, 16))] }));
 let FOUND = new Set();
@@ -3940,7 +4037,6 @@ BOARD_DESKS.forEach(d => {
 DESKS.forEach(d => addItem(d.x + d.y, d.x - 18, d.y - 18, d.x + 18, d.y + 18, 30, now => drawDesk(d, d.person ? { F: figure(d.person, d.person.seat, pose(d.person, d.person.seat, clockFor(d.person, now))), seat: d.person.seat } : null, now), !!d.person));
 buildPlants();
 // nothing stands in the walkways
-for (let i = DESKS.length - 1; i >= 0; i--) { const d = DESKS[i], a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); if (onWalkway(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 2)) DESKS.splice(i, 1); }
 for (let i = FURNITURE.length - 1; i >= 0; i--) { const f = FURNITURE[i]; if (f.kind !== "tree" && f.block && onWalkway(...f.block, 2)) FURNITURE.splice(i, 1); }
 for (let i = PILLARS.length - 1; i >= 0; i--) { const [x, y] = PILLARS[i]; if (onWalkway(x - 5, y - 5, x + 5, y + 5, 1)) PILLARS.splice(i, 1); }
 buildGrid();
@@ -4073,6 +4169,8 @@ function floorPoly(pts, z, col, B = LIT, down = false) {
 }
 function buildShell() {
   for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f3efe7", FLAT, true); }
+  // the wall between the wings, floor to ceiling, with the opening into Collab / deep work left clear
+  for (const [a, b] of WING_WALL) box3(a, WING_Y - 1.5, 0, b, WING_Y + 1.5, CEIL, WALL3, { side: "#efece6" });
   // each team's area: a tint of its colour on the carpet, edged with tape
   for (const z of ZONES) {
     const tint = mixHex(CARPET3, z.col, .16), tape = mixHex(CARPET3, z.col, .6);
@@ -4187,16 +4285,17 @@ function buildRoom(r) {
   if (d.side === "W") panel(t, r.x0 - off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "W");
   if (d.side === "E") panel(t, r.x1 + off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "E");
   // the table and chairs
-  const T = r.table; if (!T) return;
+  for (const T of r.tables || (r.table ? [r.table] : [])) {
   const [x0, y0, x1, y1] = T.box;
   if (T.round) { cyl3(cx, cy, 0, 15, .6, INK3, { n: 6 }); cyl3(cx, cy, 15, 16, 4.6, T.top, { n: 16, ink: true }); cyl3(cx, cy, 0, .6, 3, INK3, { n: 10 }); }
   else {
     for (const [x, y] of [[x0 + 1.5, y0 + 1.5], [x1 - 1.5, y0 + 1.5], [x0 + 1.5, y1 - 1.5], [x1 - 1.5, y1 - 1.5]]) box3(x - .4, y - .4, 0, x + .4, y + .4, 14.5, INK3, { ink: false });
     box3(x0, y0, 14.5, x1, y1, 16, T.top, { side: shade(T.top, .9) });
     if (r.kind === "cabin") { const L = deskSpace(cx, y0 + 2, "S"); lbox3(L, -5, 0, 16, 5, 1, 23, "#2b2b2e"); }
-    else if (r.n % 2) { cyl3(cx, cy, 16, 18, 1.4, "#ffffff", { n: 8, ink: true }); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; leaf3([cx, cy, 18], [cx + Math.cos(a) * 2.2, cy + Math.sin(a) * 2.2, 20.5], .8, k % 2 ? "#5aa67a" : "#2f7f57"); } }
+    else if (r.n % 2 && !r.tables) { cyl3(cx, cy, 16, 18, 1.4, "#ffffff", { n: 8, ink: true }); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; leaf3([cx, cy, 18], [cx + Math.cos(a) * 2.2, cy + Math.sin(a) * 2.2, 20.5], .8, k % 2 ? "#5aa67a" : "#2f7f57"); } }
   }
-  for (const [x, y, f, col] of r.chairs || []) chair3(x, y, f === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N"), col);
+  }
+  for (const [x, y, f, col] of r.chairs || []) chair3(x, y, f === "x" ? (x < cx ? "E" : "W") : f === "y" ? (y < cy ? "S" : "N") : f, col);
 }
 // a chair facing a direction: seat, back and a post
 function chair3(x, y, face, col) {
@@ -4209,11 +4308,34 @@ function chair3(x, y, face, col) {
 }
 
 /* ---------- Desks: a white top, a divider, a monitor and a chair ---------- */
+/* A desk run: one long white bench, legs along it, and a low divider down the middle of a double run */
+function buildRun(R) {
+  const ns = R.dir === "NS", len = ns ? R.y1 - R.y0 : R.x1 - R.x0, double = Object.keys(R.sides).length > 1;
+  box3(R.x0, R.y0, 14, R.x1, R.y1, 15.4, "#ffffff", { side: "#ecebe7" });
+  const legs = Math.max(2, Math.round(len / 40) + 1);
+  for (let k = 0; k < legs; k++) {
+    const t = .02 + .96 * k / (legs - 1);
+    for (const e of [.08, .92]) {
+      const x = ns ? R.x0 + (R.x1 - R.x0) * e : R.x0 + len * t, y = ns ? R.y0 + len * t : R.y0 + (R.y1 - R.y0) * e;
+      box3(x - .4, y - .4, 0, x + .4, y + .4, 14, INK3, { ink: false });
+    }
+  }
+  const col = DIVIDER[R.i % 3];
+  if (double) { if (ns) { const m = (R.x0 + R.x1) / 2; box3(m - .6, R.y0, 15.4, m + .6, R.y1, 21.5, col); } else { const m = (R.y0 + R.y1) / 2; box3(R.x0, m - .6, 15.4, R.x1, m + .6, 21.5, col); } }
+  else {
+    // a single run has its low screen along the back, away from the chairs
+    const side = Object.keys(R.sides)[0];
+    if (side === "E") box3(R.x0, R.y0, 15.4, R.x0 + 1, R.y1, 21.5, col); if (side === "W") box3(R.x1 - 1, R.y0, 15.4, R.x1, R.y1, 21.5, col);
+    if (side === "S") box3(R.x0, R.y0, 15.4, R.x1, R.y0 + 1, 21.5, col); if (side === "N") box3(R.x0, R.y1 - 1, 15.4, R.x1, R.y1, 21.5, col);
+  }
+}
 function buildDesk(d) {
   const L = d.L, hw = d.w / 2, r = mulberry(d.seed);
-  for (const [u, v] of [[-hw + 1, -6], [hw - 1, -6], [-hw + 1, 6], [hw - 1, 6]]) { const [x, y] = L(u, v); box3(x - .4, y - .4, 0, x + .4, y + .4, 14, INK3, { ink: false }); }
-  lbox3(L, -hw, -7, 14, hw, 7, 15.4, "#ffffff", { side: "#ecebe7" });
-  if (d.back) lbox3(L, -hw, 6.4, 15.4, hw, 7.6, 25, DIVIDER[d.bar % 3]);
+  if (!d.run) {
+    for (const [u, v] of [[-hw + 1, -6], [hw - 1, -6], [-hw + 1, 6], [hw - 1, 6]]) { const [x, y] = L(u, v); box3(x - .4, y - .4, 0, x + .4, y + .4, 14, INK3, { ink: false }); }
+    lbox3(L, -hw, -7, 14, hw, 7, 15.4, "#ffffff", { side: "#ecebe7" });
+    if (d.back) lbox3(L, -hw, 6.4, 15.4, hw, 7.6, 25, DIVIDER[d.bar % 3]);
+  }
   lbox3(L, -1, 3, 15.4, 1, 4, 18.5, "#3a3a3c", { ink: false });
   lbox3(L, -6.5, 2.4, 18, 6.5, 3.2, 27, "#2b2b2e");
   // the screen's face, glowing a little, toward the chair
@@ -4221,13 +4343,14 @@ function buildDesk(d) {
   quad(FLAT, [a[0], a[1], 18.6], [b[0], b[1], 18.6], [b[0], b[1], 26.4], [a[0], a[1], 26.4], d.person || d.crowd ? "#4f73b0" : "#33415e");
   // a keyboard, and a few things people keep on their desks
   lbox3(L, -4, -4.5, 15.4, 4, -1.5, 15.9, "#e8e8e6", { ink: false });
-  const pick3 = Math.floor(r() * 5);
+  // at most one small thing for every three chairs; the rest of the bench stays clear
+  const pick3 = d.run ? (d.item ? Math.floor(r() * 3) : 9) : Math.floor(r() * 5);
   if (pick3 === 0) { const [x, y] = L(hw - 5, 4); cyl3(x, y, 15.4, 18, 1.4, "#ffffff", { n: 8, ink: true }); for (let k = 0; k < 5; k++) { const ang = k * 1.3; leaf3([x, y, 18], [x + Math.cos(ang) * 3, y + Math.sin(ang) * 3, 19 + k % 2], .9, k % 2 ? "#5aa67a" : "#2f7f57"); } }
   else if (pick3 === 1) { const [x, y] = L(hw - 4, 3.5); cyl3(x, y, 15.4, 22, 1.1, "#3a3a3c", { n: 8 }); }
   else if (pick3 === 2) { const [x, y] = L(-hw + 4, 3); cyl3(x, y, 15.4, 18, 1.3, PAL.coral, { n: 8, ink: true }); }
-  if (d.back && r() < .5) { const u = -hw + 3 + r() * (hw * 2 - 8); lbox3(L, u, 6.25, 21, u + 2.4, 6.35, 23.4, [PAL.yellow, "#f6a6c9", "#a6d8f6"][Math.floor(r() * 3)], { ink: false }); }
-  // the chair, tucked in a little
-  const [cx, cy] = L(0, -14);
+  if (d.back && !d.run && r() < .5) { const u = -hw + 3 + r() * (hw * 2 - 8); lbox3(L, u, 6.25, 21, u + 2.4, 6.35, 23.4, [PAL.yellow, "#f6a6c9", "#a6d8f6"][Math.floor(r() * 3)], { ink: false }); }
+  // the chair: pulled out where someone sits, tucked in where nobody does
+  const [cx, cy] = L(0, d.person || d.crowd ? Math.max(-14, d.tuck || -14) : Math.max(-11, d.tuck || -11));  // tight spots stay tucked right under
   box3(cx - .5, cy - .5, 0, cx + .5, cy + .5, 9, INK3, { ink: false });
   for (let k = 0; k < 5; k++) { const ang = k * 1.2566 + .3; box3(cx + Math.cos(ang) * 3 - .5, cy + Math.sin(ang) * 3 - .5, 0, cx + Math.cos(ang) * 3 + .5, cy + Math.sin(ang) * 3 + .5, .8, INK3, { ink: false }); }
   lbox3(deskSpace(cx, cy, d.f), -4, -4, 9, 4, 4, 10.6, "#3a3a3c");
@@ -4497,6 +4620,7 @@ function fallSnow(dt) {
 function buildOffice() {
   buildShell();
   ROOMS.forEach(buildRoom);
+  DESK_RUNS.forEach(buildRun);
   DESKS.forEach(buildDesk);
   buildFurniture();
   buildWallThings();
@@ -4943,7 +5067,7 @@ const TEAMMATES = [
   ["Geetanjali Arun Kumar", "People Success", "Priya"],
 ].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
 // a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
-const TEAM_ZONE = { "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
+const TEAM_ZONE = { "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
   "Fresh Sales": "Sales", "Rollover Sales": "Sales", "Plum Personal": "Plum Personal", "Plum Business": "Plum Business", "Healthcare & Wellness": "Health & Wellness", "Marketing": "Marketing" };
 function teammateLook(t) {
   const seed = [...t.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -4974,7 +5098,7 @@ function buildCrowd() {
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
     const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
-    const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd).sort((a, b) => dist(a) - dist(b))[0];
+    const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd && !d.tight).sort((a, b) => dist(a) - dist(b))[0];
     // no desk free in their area: they're up and about in it, chatting near the desks
     const zone = ZONES.find(z => z.name === home);
     if (zone && (!d || !d.zone || d.zone.name !== home)) {
@@ -4984,7 +5108,7 @@ function buildCrowd() {
       for (const [x0, y0, x1, y1] of zone.rects) for (let y = y0 + 6; y <= y1 - 6; y += 3) for (let x = x0 + 6; x <= x1 - 6; x += 3) {
         if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4)) continue;
         const room = Math.min(30, ...busy.map(([bx, by]) => Math.hypot(bx - x, by - y)));
-        if (room < 16) continue;
+        if (room < 22 || NPCS.some(l => Math.hypot(l.x - x, l.y - y) < 32)) continue;
         const sc = room * 3 - Math.hypot(x - lx, y - ly) * .1; if (sc > bd) { bd = sc; best = [x, y]; }
       }
       if (best) {
@@ -5003,7 +5127,8 @@ function buildCrowd() {
   const spots = ZONES.filter(z => z.labelAt).map(z => z.labelAt).filter(([x, y]) => canStand(x, y) && far(x, y));
   // whoever welcomes you: waiting a little way down the corridor from reception
   { const gt = TEAMMATES.find(t => t.name === GREETER_NAME);
-    let at = null; for (const d of [80, 95, 70, 110, 60]) { const x = ME.x + d, y = ME.y; if (canStand(x, y, 4)) { at = [x, y]; break; } }
+    // where the reception steps down to the long passage
+    let at = null; for (const [px, py] of [[479, 400], [483, 403], [470, 400], [460, 402]]) { const [x, y] = pw(px, py); if (canStand(x, y, 4)) { at = [x, y]; break; } }
     if (gt && at) { const m = addCrowd(at[0], at[1], false, gt.team, r, { walker: true, spots, wait: 1e9, name: gt.name, named: true, greeter: true, yaw: -Math.PI / 2 });
       m.look = teammateLook(gt); m.he = !m.look.fem; m.lines = teammateLines(gt, 3); } }
   const roamers = TEAMMATES.filter(t => t.roam);
@@ -5913,11 +6038,23 @@ const UTM = "utm_source=plum_office&utm_medium=game&utm_campaign=holiday_office"
 const withUtm = u => u + (u.includes("?") ? "&" : "?") + UTM;
 const zoneCol = n => (ZONES.find(z => z.name === n) || {}).col || "#b07a4a";
 
+// a team's spot for fast travel: on the walkway beside its biggest bay, looking into it
+function teamSpot(name) {
+  const area = z => z.rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
+  const z = ZONES.filter(z => z.name === name).sort((a, b) => area(b) - area(a))[0];
+  const bx = [Math.min(...z.rects.map(r => r[0])), Math.min(...z.rects.map(r => r[1])), Math.max(...z.rects.map(r => r[2])), Math.max(...z.rects.map(r => r[3]))];
+  const c = [(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2];
+  let best = null, bd = Infinity;
+  for (const [a, b, cc, d] of WALKWAYS) for (let y = b + 4; y <= d - 4; y += 3) for (let x = a + 4; x <= cc - 4; x += 3) {
+    if (!canStand(x, y, 4)) continue; const dd = Math.hypot(x - c[0], y - c[1]); if (dd < bd) { bd = dd; best = [x, y]; }
+  }
+  return best ? [name, best[0], best[1], c] : [name, ...z.labelAt];
+}
 // places you can jump to from the menu
 const PLACES = [
   ["Reception", RX0 + 40, RY0 + 80], ["Pantry", PX0w + 40, PY0w + 30], ["Pumpkin, the board room", BOARDROOM.x0 + 40, BOARDROOM.y0 + 7],
-  ...[...new Map(ZONES.filter(z => !z.small).map(z => [z.name, z])).values()].map(z => [z.name, ...z.labelAt]),
-  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.name === "HR cabin"))],
+  ...[...new Set(ZONES.filter(z => !z.small).map(z => z.name))].map(teamSpot),
+  ["North pantry", NPANTRY[0] + 40, NPANTRY[1] + 30], ["Fig, the HR cabin", ...(r => [(r.x0 + r.x1) / 2 - 16, r.y1 - 8])(ROOMS.find(r => r.seats === "HR cabin"))],
 ];
 
 /* ---------- Everyone into the 3D office ---------- */
@@ -6144,7 +6281,7 @@ const TARGETS = [
 // how far you can talk to someone from: across a desk or two, as long as nothing's in the way
 const TALK_NEAR = 60, TALK_FAR = 110;
 // what blocks your view at eye height: solid rooms, columns and the outside walls (glass doesn't)
-const OCCLUDE = [...ROOMS.filter(r => r.kind === "solid").map(r => [r.x0, r.y0, r.x1, r.y1]), ...PILLARS.map(([x, y]) => [x - 4.5, y - 4.5, x + 4.5, y + 4.5])];
+const OCCLUDE = [...WING_WALL.map(([a, b]) => [a, WING_Y - 1.5, b, WING_Y + 1.5]), ...ROOMS.filter(r => r.kind === "solid").map(r => [r.x0, r.y0, r.x1, r.y1]), ...PILLARS.map(([x, y]) => [x - 4.5, y - 4.5, x + 4.5, y + 4.5])];
 function canSee(t) {
   const [x, y] = t.pos(), d = Math.hypot(x - ME.x, y - ME.y), n = Math.ceil(d / 3);
   for (let i = 1; i < n; i++) {
@@ -6386,9 +6523,9 @@ function faceOpen() {
   P1.yaw = best; P1.pitch = -.06; P1.turnTo = P1.pitchTo = null;
 }
 function travelTo(i) {
-  const [, x, y] = PLACES[i];
+  const [, x, y, look] = PLACES[i];
   jumpTo(x, y);
-  faceOpen();
+  if (look) { P1.yaw = angTo(...look); P1.pitch = -.06; P1.turnTo = P1.pitchTo = null; } else faceOpen();
   [...$("travel").children].forEach((c, k) => c.setAttribute("aria-current", String(k === i)));
 }
 
@@ -6450,8 +6587,8 @@ function frame(now) {
   renderer.render(scene3, camera);
   requestAnimationFrame(frame);
 }
-// you start at reception, looking down the main corridor into the office
-P1.yaw = 0;
+// you start at reception, looking down to the long passage and into the office
+P1.yaw = Math.atan2(pw(0, 402)[1] - ME.y, pw(480, 0)[0] - ME.x);
 requestAnimationFrame(frame);
 
 </script>

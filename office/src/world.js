@@ -8,13 +8,13 @@ const pw = (x, y) => [(x - PX0) * PS, (y - PY0) * PS];
 const prect = (x0, y0, x1, y1) => { const [a, b] = pw(x0, y0), [c, d] = pw(x1, y1); return [a, b, c, d]; };
 const WX = 716, WY = 933;
 
-const FLOOR = [[558, 75], [989, 75], [989, 622], [971, 622], [971, 852], [805, 852], [805, 793], [840, 793], [840, 697], [494, 697], [494, 849], [393, 849], [393, 546], [442, 546], [442, 432], [454, 432], [454, 411], [393, 411], [393, 294], [488, 294], [488, 302], [558, 302]].map(p => pw(...p));
+const FLOOR = [[558, 75], [989, 75], [989, 622], [971, 622], [971, 852], [805, 852], [805, 793], [840, 793], [840, 715], [494, 715], [494, 849], [393, 849], [393, 546], [442, 546], [442, 432], [454, 432], [454, 411], [393, 411], [393, 294], [488, 294], [488, 302], [558, 302]].map(p => pw(...p));
 const FLOORS = [FLOOR];
 
 /* Open areas: no glass walls. open: the sides you walk in from. */
 const AREAS = [
   ["North pantry", 558, 78, 624, 111, "pantry"], ["North reception", 559, 233, 609, 302, "reception"], ["North collab", 860, 146, 901, 213, "collab"],
-  ["Main reception", 395, 296, 488, 374, "reception"], ["Copier nook", 442, 432, 475, 459, "nook"], ["Main pantry", 694, 548, 784, 602, "pantry"],
+  ["Main reception", 395, 296, 488, 374, "reception"], ["Copier nook", 442, 432, 475, 459, "nook"], ["Main pantry", 694, 548, 776, 602, "pantry"],
   ["Collab / deep work", 912, 302, 988, 392, "collab"], ["Lounge collab", 395, 615, 469, 635, "collab"],
 ].map(([name, a, b, c, d, kind]) => ({ name, kind, rect: prect(a, b, c, d) }));
 const areaRect = n => AREAS.find(a => a.name === n).rect;
@@ -23,7 +23,7 @@ const RECEPTION = areaRect("Main reception"), PANTRY = areaRect("Main pantry"), 
 // the main walkways, kept clear of desks, columns and furniture
 const WALKWAYS = [[455, 392, 985, 412], [475, 392, 494, 850], [673, 412, 692, 695], [776, 412, 797, 618], [873, 412, 893, 618], [673, 602, 984, 619],
   [609, 234, 915, 250], [609, 112, 623, 250], [609, 130, 988, 138], [577, 338, 596, 392], [841, 697, 858, 838], [841, 697, 970, 715],
-  [902, 186, 916, 302], [839, 621, 860, 697], [922, 282, 937, 394], [902, 280, 944, 302], [470, 374, 487, 394]]
+  [902, 186, 916, 302], [839, 621, 860, 697], [922, 282, 937, 394], [902, 280, 944, 302], [470, 374, 487, 394], [494, 697, 841, 715]]
   .map(r => prect(...r));
 const onWalkway = (x0, y0, x1, y1, pad = 0) => WALKWAYS.some(([a, b, c, d]) => x1 > a - pad && x0 < c + pad && y1 > b - pad && y0 < d + pad);
 
@@ -38,7 +38,7 @@ const ROOMS = [
   ["Papaya", "6P meeting room", 663, 250, 708, 302, "N", -1, "meet"],
   ["Watermelon", "10P meeting room", 708, 250, 782, 302, "N", 1, "meet"],
   ["Berry", "4P meeting room", 876, 82, 914, 123, "S", -1, "meet"],
-  ["HR cabin", "HR cabin", 914, 82, 967, 123, "S", -1, "cabin"],
+  ["Fig", "HR cabin", 914, 82, 967, 123, "S", -1, "cabin"],
   ["Avocado", "2P meeting room", 395, 375, 454, 410, "E", 0, "meet"],
   ["Almond", "6P meeting room", 489, 302, 543, 353, "W", 1, "meet"],
   ["Walnut", "2P meeting room", 489, 354, 543, 391, "W", -1, "meet"],
@@ -78,7 +78,7 @@ const PILLARS = [[655, 114], [655, 265], [812, 114], [812, 265], [969, 114], [96
 /* Desk runs, as on the plan. dir NS: long north to south, people on the E and W sides; EW: long east to
    west, people on N and S. sides: which side each team sits on (a pair splits that side down its length).
    n: desks along each side. c: chairs drawn on each side. */
-const T = { CS: "CS", SA: "Sales", AM: "Account managers", PB: "Plum Business", IP: "Insurance Partnerships", MK: "Marketing", PP: "Plum Personal", HW: "Health & Wellness", EPD: "Engineering, Product & Design", FO: "Founders' Office", PSIT: "PS + IT" };
+const TEAMK = { CS: "CS", SA: "Sales", AM: "Account managers", PB: "Plum Business", IP: "Insurance Partnerships", MK: "Marketing", PP: "Plum Personal", HW: "Health & Wellness", EPD: "Engineering, Product & Design", FO: "Founders' Office", PSIT: "PS + IT" };
 const DESK_RUNS = [
   [[624, 78, 633, 129], { E: "CS" }, 3, 1], [[655, 78, 672, 129], { E: "CS", W: "CS" }, 3, 1], [[694, 78, 711, 129], { E: "CS", W: "CS" }, 3, 1],
   [[733, 78, 750, 129], { E: "CS", W: "CS" }, 3, 1], [[772, 78, 789, 129], { E: "CS", W: "CS" }, 3, 1], [[811, 78, 828, 129], { E: "CS", W: "CS" }, 3, 1],
@@ -105,15 +105,66 @@ const DESK_RUNS = [
   [[395, 791, 469, 801], { N: "CS" }, 5, 1], [[395, 836, 469, 846], { N: "CS" }, 5, 1],
 ].map(([r, sides, n, c], i) => {
   const [x0, y0, x1, y1] = prect(...r), ns = (r[3] - r[1]) > (r[2] - r[0]);
-  for (const k in sides) sides[k] = [].concat(sides[k]).map(t => T[t]);
+  for (const k in sides) sides[k] = [].concat(sides[k]).map(t => TEAMK[t]);
   return { i, x0, y0, x1, y1, dir: ns ? "NS" : "EW", sides, n, c };
 });
 const TEAM_COL = { "CS": "#e8457d", "Sales": "#6b4fe0", "Account managers": "#2ea043", "Plum Business": "#d22b2b", "Insurance Partnerships": "#f0643c", "Marketing": "#2b2b2e",
   "Plum Personal": "#a3262e", "Health & Wellness": "#2bb7da", "Engineering, Product & Design": "#f29b17", "Founders' Office": "#3fb950", "PS + IT": "#b8860b", "Collab": "#c7b04a", "Collab / deep work": "#9aa0a6" };
 
-// desks come from the runs once the benches are placed
-const DESKS = [];
+/* Each team's areas: the half of a run they sit at and the strip where their chairs go. Strips close to
+   each other make one bay, with one tint and one sign. */
+const CHAIR_GAP = 12;
+const runSide = (R, side, a = 0, b = 1) => {
+  const ns = R.dir === "NS", mid = ns ? (R.x0 + R.x1) / 2 : (R.y0 + R.y1) / 2, double = Object.keys(R.sides).length > 1;
+  const L0 = ns ? R.y0 : R.x0, L1 = ns ? R.y1 : R.x1, s0 = L0 + (L1 - L0) * a, s1 = L0 + (L1 - L0) * b;
+  if (side === "E") return [double ? mid : R.x0, s0, R.x1 + CHAIR_GAP, s1];
+  if (side === "W") return [R.x0 - CHAIR_GAP, s0, double ? mid : R.x1, s1];
+  if (side === "S") return [s0, double ? mid : R.y0, s1, R.y1 + CHAIR_GAP];
+  return [s0, R.y0 - CHAIR_GAP, s1, double ? mid : R.y1];
+};
 const ZONES = [];
+{
+  const strips = [];
+  for (const R of DESK_RUNS) for (const [side, teams] of Object.entries(R.sides)) teams.forEach((t, k) => strips.push({ t, r: runSide(R, side, k / teams.length, (k + 1) / teams.length) }));
+  const near = (a, b, g) => a[0] < b[2] + g && b[0] < a[2] + g && a[1] < b[3] + g && b[1] < a[3] + g;
+  for (const t of new Set(strips.map(s => s.t))) {
+    const mine = strips.filter(s => s.t === t).map(s => s.r), seen = new Set();
+    for (let i = 0; i < mine.length; i++) {
+      if (seen.has(i)) continue;
+      const bay = [i]; seen.add(i);
+      for (let q = 0; q < bay.length; q++) for (let j = 0; j < mine.length; j++) if (!seen.has(j) && near(mine[bay[q]], mine[j], 14)) { seen.add(j); bay.push(j); }
+      const rects = bay.map(k => mine[k]), area = rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
+      ZONES.push({ name: t, col: TEAM_COL[t], rects, small: area < 1800 });
+    }
+  }
+  // the open collab corners
+  for (const [n, label] of [["North collab", "Collab"], ["Collab / deep work", "Collab / deep work"], ["Lounge collab", "Lounge"]])
+    ZONES.push({ name: label, col: TEAM_COL[label] || TEAM_COL.Collab, rects: [areaRect(n)], collab: true, small: label === "Lounge" });
+}
+const zoneFor = (t, x, y) => ZONES.filter(z => z.name === t).sort((a, b) => Math.min(...a.rects.map(r => Math.hypot((r[0] + r[2]) / 2 - x, (r[1] + r[3]) / 2 - y))) - Math.min(...b.rects.map(r => Math.hypot((r[0] + r[2]) / 2 - x, (r[1] + r[3]) / 2 - y))))[0];
+
+/* Seats: only the chairs in the plan's last column are drawn, spread along the run and staggered so the
+   two sides don't line up. Each seat is a "desk": a monitor and a chair on the bench. */
+const DESKS = [];
+for (const R of DESK_RUNS) {
+  const ns = R.dir === "NS", L0 = ns ? R.y0 : R.x0, L = (ns ? R.y1 : R.x1) - L0, slot = L / R.n;
+  const sides = Object.entries(R.sides), double = sides.length > 1;
+  sides.forEach(([side, teams], si) => {
+    const off = si === 0 ? .25 : .75;
+    for (let k = 0; k < R.c; k++) {
+      const s = Math.min(R.n - 1, Math.round((k + off) * R.n / R.c)), u = L0 + slot * (s + .5);
+      const team = teams[Math.min(teams.length - 1, Math.floor((s + .5) / R.n * teams.length))];
+      const f = { E: "W", W: "E", N: "S", S: "N" }[side];                       // which way the sitter faces
+      const edge = side === "E" ? R.x1 : side === "W" ? R.x0 : side === "S" ? R.y1 : R.y0;
+      const x = ns ? edge + (side === "E" ? -7 : 7) : u, y = ns ? u : edge + (side === "S" ? -7 : 7);
+      // a chair that would stick into a walkway is tucked further under the bench
+      const Ld = deskSpace(x, y, f); let tuck = -14;
+      while (tuck < -4) { const [cx, cy] = Ld(0, tuck); if (!onWalkway(cx - 4, cy - 4, cx + 4, cy + 4)) break; tuck += 1; }
+      DESKS.push({ x, y, f, w: Math.min(slot, 24), run: R, side, back: double, bar: R.i, i: k, tuck, tight: tuck > -10, item: DESKS.length % 3 === 0, zone: zoneFor(team, x, y), team, L: Ld });
+    }
+  });
+}
+DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, Math.min(-11, d.tuck - 1)); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
 const CELL = 4, GW = Math.ceil(WX / CELL), GH = Math.ceil(WY / CELL);
@@ -148,11 +199,11 @@ function buildGrid() {
     if (r.kind === "solid" || !r.door) { blockRect(r.x0, r.y0, r.x1, r.y1); continue; }
     const d = doorOf(r);
     clearRect(d.x0, d.y0, d.x1, d.y1);
-    r.table && blockRect(...r.table.box);
+    for (const t of r.tables || (r.table ? [r.table] : [])) blockRect(...t.box);
   }
   // the wall between the wings: solid but for the opening into Collab / deep work
   for (const [a, b] of WING_WALL) blockRect(a - 1, WING_Y - 2, b + 1, WING_Y + 2);
-  for (const d of DESKS) { const a = d.L(-d.w / 2, -7), b = d.L(d.w / 2, 7); blockRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])); }
+  for (const R of DESK_RUNS) blockRect(R.x0, R.y0, R.x1, R.y1);
   for (const [x, y] of PILLARS) blockRect(x - 5, y - 5, x + 5, y + 5);
   for (const f of FURNITURE) if (f.block) blockRect(...f.block);
   // fill the slivers between furniture you could step into and get stuck in: any open cell without

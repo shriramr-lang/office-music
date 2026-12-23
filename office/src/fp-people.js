@@ -365,7 +365,7 @@ const TEAMMATES = [
   ["Geetanjali Arun Kumar", "People Success", "Priya"],
 ].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
 // a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
-const TEAM_ZONE = { "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
+const TEAM_ZONE = { "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
   "Fresh Sales": "Sales", "Rollover Sales": "Sales", "Plum Personal": "Plum Personal", "Plum Business": "Plum Business", "Healthcare & Wellness": "Health & Wellness", "Marketing": "Marketing" };
 function teammateLook(t) {
   const seed = [...t.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -396,7 +396,7 @@ function buildCrowd() {
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
     const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
-    const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd).sort((a, b) => dist(a) - dist(b))[0];
+    const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd && !d.tight).sort((a, b) => dist(a) - dist(b))[0];
     // no desk free in their area: they're up and about in it, chatting near the desks
     const zone = ZONES.find(z => z.name === home);
     if (zone && (!d || !d.zone || d.zone.name !== home)) {
@@ -406,7 +406,7 @@ function buildCrowd() {
       for (const [x0, y0, x1, y1] of zone.rects) for (let y = y0 + 6; y <= y1 - 6; y += 3) for (let x = x0 + 6; x <= x1 - 6; x += 3) {
         if (!canStand(x, y, 4) || onWalkway(x - 4, y - 4, x + 4, y + 4)) continue;
         const room = Math.min(30, ...busy.map(([bx, by]) => Math.hypot(bx - x, by - y)));
-        if (room < 16) continue;
+        if (room < 22 || NPCS.some(l => Math.hypot(l.x - x, l.y - y) < 32)) continue;
         const sc = room * 3 - Math.hypot(x - lx, y - ly) * .1; if (sc > bd) { bd = sc; best = [x, y]; }
       }
       if (best) {
@@ -425,7 +425,8 @@ function buildCrowd() {
   const spots = ZONES.filter(z => z.labelAt).map(z => z.labelAt).filter(([x, y]) => canStand(x, y) && far(x, y));
   // whoever welcomes you: waiting a little way down the corridor from reception
   { const gt = TEAMMATES.find(t => t.name === GREETER_NAME);
-    let at = null; for (const d of [80, 95, 70, 110, 60]) { const x = ME.x + d, y = ME.y; if (canStand(x, y, 4)) { at = [x, y]; break; } }
+    // where the reception steps down to the long passage
+    let at = null; for (const [px, py] of [[479, 400], [483, 403], [470, 400], [460, 402]]) { const [x, y] = pw(px, py); if (canStand(x, y, 4)) { at = [x, y]; break; } }
     if (gt && at) { const m = addCrowd(at[0], at[1], false, gt.team, r, { walker: true, spots, wait: 1e9, name: gt.name, named: true, greeter: true, yaw: -Math.PI / 2 });
       m.look = teammateLook(gt); m.he = !m.look.fem; m.lines = teammateLines(gt, 3); } }
   const roamers = TEAMMATES.filter(t => t.roam);

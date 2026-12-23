@@ -116,6 +116,8 @@ function floorPoly(pts, z, col, B = LIT, down = false) {
 }
 function buildShell() {
   for (const f of FLOORS) { floorPoly(f, 0, CARPET3); floorPoly(f, CEIL, "#f3efe7", FLAT, true); }
+  // the wall between the wings, floor to ceiling, with the opening into Collab / deep work left clear
+  for (const [a, b] of WING_WALL) box3(a, WING_Y - 1.5, 0, b, WING_Y + 1.5, CEIL, WALL3, { side: "#efece6" });
   // each team's area: a tint of its colour on the carpet, edged with tape
   for (const z of ZONES) {
     const tint = mixHex(CARPET3, z.col, .16), tape = mixHex(CARPET3, z.col, .6);
@@ -230,16 +232,17 @@ function buildRoom(r) {
   if (d.side === "W") panel(t, r.x0 - off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "W");
   if (d.side === "E") panel(t, r.x1 + off, Math.max(r.y0 + w / 2 + 2, d.y0 - w / 2 - 1), zz, w, h, "E");
   // the table and chairs
-  const T = r.table; if (!T) return;
+  for (const T of r.tables || (r.table ? [r.table] : [])) {
   const [x0, y0, x1, y1] = T.box;
   if (T.round) { cyl3(cx, cy, 0, 15, .6, INK3, { n: 6 }); cyl3(cx, cy, 15, 16, 4.6, T.top, { n: 16, ink: true }); cyl3(cx, cy, 0, .6, 3, INK3, { n: 10 }); }
   else {
     for (const [x, y] of [[x0 + 1.5, y0 + 1.5], [x1 - 1.5, y0 + 1.5], [x0 + 1.5, y1 - 1.5], [x1 - 1.5, y1 - 1.5]]) box3(x - .4, y - .4, 0, x + .4, y + .4, 14.5, INK3, { ink: false });
     box3(x0, y0, 14.5, x1, y1, 16, T.top, { side: shade(T.top, .9) });
     if (r.kind === "cabin") { const L = deskSpace(cx, y0 + 2, "S"); lbox3(L, -5, 0, 16, 5, 1, 23, "#2b2b2e"); }
-    else if (r.n % 2) { cyl3(cx, cy, 16, 18, 1.4, "#ffffff", { n: 8, ink: true }); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; leaf3([cx, cy, 18], [cx + Math.cos(a) * 2.2, cy + Math.sin(a) * 2.2, 20.5], .8, k % 2 ? "#5aa67a" : "#2f7f57"); } }
+    else if (r.n % 2 && !r.tables) { cyl3(cx, cy, 16, 18, 1.4, "#ffffff", { n: 8, ink: true }); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; leaf3([cx, cy, 18], [cx + Math.cos(a) * 2.2, cy + Math.sin(a) * 2.2, 20.5], .8, k % 2 ? "#5aa67a" : "#2f7f57"); } }
   }
-  for (const [x, y, f, col] of r.chairs || []) chair3(x, y, f === "x" ? (x < cx ? "E" : "W") : (y < cy ? "S" : "N"), col);
+  }
+  for (const [x, y, f, col] of r.chairs || []) chair3(x, y, f === "x" ? (x < cx ? "E" : "W") : f === "y" ? (y < cy ? "S" : "N") : f, col);
 }
 // a chair facing a direction: seat, back and a post
 function chair3(x, y, face, col) {
@@ -252,11 +255,34 @@ function chair3(x, y, face, col) {
 }
 
 /* ---------- Desks: a white top, a divider, a monitor and a chair ---------- */
+/* A desk run: one long white bench, legs along it, and a low divider down the middle of a double run */
+function buildRun(R) {
+  const ns = R.dir === "NS", len = ns ? R.y1 - R.y0 : R.x1 - R.x0, double = Object.keys(R.sides).length > 1;
+  box3(R.x0, R.y0, 14, R.x1, R.y1, 15.4, "#ffffff", { side: "#ecebe7" });
+  const legs = Math.max(2, Math.round(len / 40) + 1);
+  for (let k = 0; k < legs; k++) {
+    const t = .02 + .96 * k / (legs - 1);
+    for (const e of [.08, .92]) {
+      const x = ns ? R.x0 + (R.x1 - R.x0) * e : R.x0 + len * t, y = ns ? R.y0 + len * t : R.y0 + (R.y1 - R.y0) * e;
+      box3(x - .4, y - .4, 0, x + .4, y + .4, 14, INK3, { ink: false });
+    }
+  }
+  const col = DIVIDER[R.i % 3];
+  if (double) { if (ns) { const m = (R.x0 + R.x1) / 2; box3(m - .6, R.y0, 15.4, m + .6, R.y1, 21.5, col); } else { const m = (R.y0 + R.y1) / 2; box3(R.x0, m - .6, 15.4, R.x1, m + .6, 21.5, col); } }
+  else {
+    // a single run has its low screen along the back, away from the chairs
+    const side = Object.keys(R.sides)[0];
+    if (side === "E") box3(R.x0, R.y0, 15.4, R.x0 + 1, R.y1, 21.5, col); if (side === "W") box3(R.x1 - 1, R.y0, 15.4, R.x1, R.y1, 21.5, col);
+    if (side === "S") box3(R.x0, R.y0, 15.4, R.x1, R.y0 + 1, 21.5, col); if (side === "N") box3(R.x0, R.y1 - 1, 15.4, R.x1, R.y1, 21.5, col);
+  }
+}
 function buildDesk(d) {
   const L = d.L, hw = d.w / 2, r = mulberry(d.seed);
-  for (const [u, v] of [[-hw + 1, -6], [hw - 1, -6], [-hw + 1, 6], [hw - 1, 6]]) { const [x, y] = L(u, v); box3(x - .4, y - .4, 0, x + .4, y + .4, 14, INK3, { ink: false }); }
-  lbox3(L, -hw, -7, 14, hw, 7, 15.4, "#ffffff", { side: "#ecebe7" });
-  if (d.back) lbox3(L, -hw, 6.4, 15.4, hw, 7.6, 25, DIVIDER[d.bar % 3]);
+  if (!d.run) {
+    for (const [u, v] of [[-hw + 1, -6], [hw - 1, -6], [-hw + 1, 6], [hw - 1, 6]]) { const [x, y] = L(u, v); box3(x - .4, y - .4, 0, x + .4, y + .4, 14, INK3, { ink: false }); }
+    lbox3(L, -hw, -7, 14, hw, 7, 15.4, "#ffffff", { side: "#ecebe7" });
+    if (d.back) lbox3(L, -hw, 6.4, 15.4, hw, 7.6, 25, DIVIDER[d.bar % 3]);
+  }
   lbox3(L, -1, 3, 15.4, 1, 4, 18.5, "#3a3a3c", { ink: false });
   lbox3(L, -6.5, 2.4, 18, 6.5, 3.2, 27, "#2b2b2e");
   // the screen's face, glowing a little, toward the chair
@@ -264,13 +290,14 @@ function buildDesk(d) {
   quad(FLAT, [a[0], a[1], 18.6], [b[0], b[1], 18.6], [b[0], b[1], 26.4], [a[0], a[1], 26.4], d.person || d.crowd ? "#4f73b0" : "#33415e");
   // a keyboard, and a few things people keep on their desks
   lbox3(L, -4, -4.5, 15.4, 4, -1.5, 15.9, "#e8e8e6", { ink: false });
-  const pick3 = Math.floor(r() * 5);
+  // at most one small thing for every three chairs; the rest of the bench stays clear
+  const pick3 = d.run ? (d.item ? Math.floor(r() * 3) : 9) : Math.floor(r() * 5);
   if (pick3 === 0) { const [x, y] = L(hw - 5, 4); cyl3(x, y, 15.4, 18, 1.4, "#ffffff", { n: 8, ink: true }); for (let k = 0; k < 5; k++) { const ang = k * 1.3; leaf3([x, y, 18], [x + Math.cos(ang) * 3, y + Math.sin(ang) * 3, 19 + k % 2], .9, k % 2 ? "#5aa67a" : "#2f7f57"); } }
   else if (pick3 === 1) { const [x, y] = L(hw - 4, 3.5); cyl3(x, y, 15.4, 22, 1.1, "#3a3a3c", { n: 8 }); }
   else if (pick3 === 2) { const [x, y] = L(-hw + 4, 3); cyl3(x, y, 15.4, 18, 1.3, PAL.coral, { n: 8, ink: true }); }
-  if (d.back && r() < .5) { const u = -hw + 3 + r() * (hw * 2 - 8); lbox3(L, u, 6.25, 21, u + 2.4, 6.35, 23.4, [PAL.yellow, "#f6a6c9", "#a6d8f6"][Math.floor(r() * 3)], { ink: false }); }
-  // the chair, tucked in a little
-  const [cx, cy] = L(0, -14);
+  if (d.back && !d.run && r() < .5) { const u = -hw + 3 + r() * (hw * 2 - 8); lbox3(L, u, 6.25, 21, u + 2.4, 6.35, 23.4, [PAL.yellow, "#f6a6c9", "#a6d8f6"][Math.floor(r() * 3)], { ink: false }); }
+  // the chair: pulled out where someone sits, tucked in where nobody does
+  const [cx, cy] = L(0, d.person || d.crowd ? Math.max(-14, d.tuck || -14) : Math.max(-11, d.tuck || -11));  // tight spots stay tucked right under
   box3(cx - .5, cy - .5, 0, cx + .5, cy + .5, 9, INK3, { ink: false });
   for (let k = 0; k < 5; k++) { const ang = k * 1.2566 + .3; box3(cx + Math.cos(ang) * 3 - .5, cy + Math.sin(ang) * 3 - .5, 0, cx + Math.cos(ang) * 3 + .5, cy + Math.sin(ang) * 3 + .5, .8, INK3, { ink: false }); }
   lbox3(deskSpace(cx, cy, d.f), -4, -4, 9, 4, 4, 10.6, "#3a3a3c");
@@ -540,6 +567,7 @@ function fallSnow(dt) {
 function buildOffice() {
   buildShell();
   ROOMS.forEach(buildRoom);
+  DESK_RUNS.forEach(buildRun);
   DESKS.forEach(buildDesk);
   buildFurniture();
   buildWallThings();
