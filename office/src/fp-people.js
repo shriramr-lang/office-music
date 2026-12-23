@@ -321,6 +321,7 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "Madhu Kesarkar G":{"fem":true,"skin":"#c68a5c","hairStyle":"pony","top":"#f4f4f2","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
   "Nakul Madhusudhan":{"fem":false,"skin":"#b97f55","hairStyle":"curly","glasses":{"col":"#141212","shape":""},
   "top":"#2b2b2e","hair":"#1f1b19","brows":true,"beard":null},
+  "Prasun Jain":{"fem":false,"skin":"#c98e64","hairStyle":"short","beard":"short","top":"#4a2c22","hair":"#1f1b19","brows":true,"glasses":{"col":"#6b6b6b","shape":"round"}},
   "Oshin Sharma":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","glasses":{"col":"#141212","shape":""},
   "top":"#d63a3a","hair":"#1f1b19","brows":false,"beard":null},
   "Ganapathi Ramanathan":{"fem":false,"skin":"#c68a5c","hairStyle":"messy","glasses":{"col":"#141212","shape":""},
@@ -376,6 +377,7 @@ const TEAMMATES = [
   ["Madhu Kesarkar G", "Healthcare & Wellness", "Prayat"],
   ["Nakul Madhusudhan", "Healthcare & Wellness", "Prayat"],
   ["Oshin Sharma", "Product", "Ashish"],
+  ["Prasun Jain", "Product", "Ashish"],
   ["Ganapathi Ramanathan", "Marketing", "Shreyas"],
   ["Ashmita Roy", "Marketing", "Shreyas"],
   ["Ruhani", "Marketing", "Shreyas"],
@@ -465,11 +467,14 @@ const EGG_HINTS = {
   album: "Psst. There's a Humanise picture up on a wall. Go and take a closer look.",
   clock: "Psst. Go and check the time on the pantry clock. Trust me.",
   snack: "Psst. Read the snack boxes in the pantry. Every one has a story.",
+  parcel: "Psst. There's a parcel at reception that isn't for us. Go and read the label.",
+  nazar: "Psst. Someone in Plum Business has a nazar battu on their desk. Go and say hi to it.",
 };
 function eggHint() {
   const left = EGGS.filter(e => !FOUND.has(e.id)); if (!left.length) return null;
   const e = left[Math.floor(Math.random() * left.length)];
   if (EGG_HINTS[e.id]) return EGG_HINTS[e.id];
+  if (!e.id.startsWith("board")) return null;
   const k = +e.id.slice(5), who = BITS[k % BITS.length].who;
   return `Psst. ${who}'s away for the holidays and left a note on the desk. Look for the sparkle.`;
 }
