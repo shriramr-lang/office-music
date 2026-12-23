@@ -48,7 +48,15 @@ function updateTrail(now) {
 }
 
 /* ---------- Drawing a map: shared by the small map and the big one ---------- */
-function paintFloorPlan(c, s, big) {
+// one label per team, on its biggest bay; short names when the map is small
+const SHORT_NAME = { "Engineering, Product & Design": "Engineering", "Account managers": "Accounts", "Insurance Partnerships": "Partnerships",
+  "Founders' Office": "Founders", "Health & Wellness": "Health", "Collab / deep work": "Deep work", "Plum Business": "Business", "Plum Personal": "Personal" };
+const LABEL_ZONES = (() => {
+  const area = z => z.rects.reduce((a, [x0, y0, x1, y1]) => a + (x1 - x0) * (y1 - y0), 0), best = {};
+  for (const z of ZONES) if (z.labelAt && !z.small && (!best[z.name] || area(z) > area(best[z.name]))) best[z.name] = z;
+  return Object.values(best);
+})();
+function paintFloorPlan(c, s, big, compact) {
   c.fillStyle = "#ffffff"; c.strokeStyle = "#3a3a3c"; c.lineWidth = 1.8 / s;
   for (const f of FLOORS) { c.beginPath(); f.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); c.stroke(); }
   for (const z of ZONES) { c.fillStyle = hexA(z.col, big ? .22 : .35); for (const [x0, y0, x1, y1] of z.rects) c.fillRect(x0, y0, x1 - x0, y1 - y0); }
@@ -60,10 +68,10 @@ function paintFloorPlan(c, s, big) {
   if (!big) return;
   // names: rooms small and grey, areas larger in their colour
   c.textAlign = "center"; c.textBaseline = "middle";
-  c.font = `400 ${11 / s}px ${FONT}`; c.fillStyle = "#6b6b6e";
-  for (const r of ROOMS) if (r.kind !== "booth" && r.x1 - r.x0 > 30) c.fillText(r.name, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
-  c.font = `500 ${15 / s}px ${FONT}`;
-  for (const z of ZONES) if (z.labelAt && !z.small) { c.fillStyle = mixHex(z.col, "#000000", .35); c.fillText(z.name, z.labelAt[0], z.labelAt[1] - 14); }
+  if (!compact) { c.font = `400 ${10 / s}px ${FONT}`; c.fillStyle = "#8a8a8e";
+    for (const r of ROOMS) if (r.kind !== "booth" && r.x1 - r.x0 > 40 && r.y1 - r.y0 > 24) c.fillText(r.name, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2); }
+  c.font = `500 ${(compact ? 11 : 14) / s}px ${FONT}`;
+  for (const z of LABEL_ZONES) { if (compact && /^Collab/.test(z.name)) continue; c.fillStyle = mixHex(z.col, "#000000", .4); c.fillText(compact ? SHORT_NAME[z.name] || z.name : z.name, z.labelAt[0], z.labelAt[1] - 14); }
   c.fillStyle = "#8a5a2b";
   for (const [n, [x0, y0, x1, y1]] of [["Reception", RECEPTION], ["Pantry", PANTRY]]) c.fillText(n, (x0 + x1) / 2, (y0 + y1) / 2);
 }
@@ -123,9 +131,10 @@ function drawBigMap(now) {
   cv._t = { s, ox, oy };
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
   c.setTransform(s, 0, 0, s, ox, oy);
-  paintFloorPlan(c, s / dpr, true);
+  const compact = box.width < 600;
+  paintFloorPlan(c, s / dpr, true, compact);
   // the leaders, by name
-  c.textAlign = "center"; c.textBaseline = "top"; c.font = `500 ${12 * dpr / s}px ${FONT}`;
+  c.textAlign = "center"; c.textBaseline = "top"; c.font = `400 ${(compact ? 10 : 12) * dpr / s}px ${FONT}`;
   for (const m of NPCS) {
     const errand = offerFrom(m), r = (errand ? 5 : 4) * dpr / s;
     c.fillStyle = errand ? "#e2a23b" : "#5b6ee1"; c.strokeStyle = "#ffffff"; c.lineWidth = 1.4 * dpr / s;

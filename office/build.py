@@ -3,7 +3,7 @@ from pathlib import Path
 
 src = Path(__file__).parent / "src"
 shell = (src / "shell.html").read_text()
-script = "\n".join((src / f).read_text() for f in ["pre.js", "lib.js", "portrait.js", "eggs.js", "eggs-css.js", "world.js", "scene.js", "leaders.js", "game.js", "fp-build.js", "fp-onboard.js", "fp-people.js", "fp-quests.js", "fp-ornaments.js", "fp-decor.js", "fp-map.js", "fp-play.js"])
+script = "\n".join((src / f).read_text() for f in ["pre.js", "lib.js", "portrait.js", "eggs.js", "eggs-css.js", "world.js", "scene.js", "leaders.js", "game.js", "fp-build.js", "fp-onboard.js", "fp-quips.js", "fp-people.js", "fp-quests.js", "fp-ornaments.js", "fp-decor.js", "fp-map.js", "fp-play.js"])
 import base64
 css = (src / "style.css").read_text()
 # the fonts we use most go inside the page, so they work where outside fonts are blocked

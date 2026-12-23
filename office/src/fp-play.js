@@ -192,7 +192,7 @@ view3.addEventListener("pointermove", e => {
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (Math.hypot(p.x - p.sx, p.y - p.sy) < 6) return;
   const k = e.pointerType === "touch" ? .0065 : .0045;
-  const sign = e.pointerType === "touch" ? -1 : 1;
+  const sign = 1;
   P1.yaw += dx * k * sign; P1.pitch = Math.max(-.75, Math.min(.6, P1.pitch - dy * k * sign)); P1.turnTo = P1.pitchTo = null;
 });
 const endPtr = e => {
@@ -216,9 +216,20 @@ function pickAt(cx, cy) {
   }
   for (const e of EGGS) { const h = ray.intersectObject(e.hit, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = { kind: "egg", e }; } }
   const w = ray.intersectObject(STATIC, false)[0];
+  // things you can use (the coffee machine, the copier, reception): a generous ball round each, since
+  // the thing itself is part of the room's geometry
+  for (const t of TARGETS) {
+    if (t.kind !== "thing") continue;
+    const [x, y, z] = t.pos(); _sph.center.set(x, z, y); const hit = ray.ray.intersectSphere(_sph, _tp);
+    if (!hit) continue;
+    const d = hit.distanceTo(ray.ray.origin);
+    // a thing wins over someone standing just in front of it
+    if ((d < bd || (best && best.kind === "person" && d < bd + 25)) && (!w || d < w.distance + 16)) { bd = d; best = { kind: "thing", t, d }; }
+  }
   if (w && w.distance < bd - 1) return w.point.y < .6 ? { kind: "floor", x: w.point.x, y: w.point.z } : null;
   return best;
 }
+const _sph = new T3.Sphere(new T3.Vector3(), 13), _tp = new T3.Vector3();
 let marker = null;
 function tapAt(cx, cy) {
   if (!$("intro").hidden) return;
@@ -227,7 +238,7 @@ function tapAt(cx, cy) {
   const hit = pickAt(cx, cy);
   if (!hit) return;
   if (hit.kind === "floor") { if (onFloor(hit.x, hit.y)) { walkTo(hit.x, hit.y); marker = { x: hit.x, y: hit.y, t: performance.now() }; } return; }
-  const t = hit.kind === "person" ? targetOf(hit.m) : TARGETS.find(t => t.e === hit.e);
+  const t = hit.kind === "person" ? targetOf(hit.m) : hit.kind === "thing" ? hit.t : TARGETS.find(t => t.e === hit.e);
   if (!t) return;
   // people: if you can see them and they're not far, just talk; otherwise walk over first
   if (inReach(t) || (t.kind === "npc" && hit.d < TALK_FAR && canSee(t))) t.use();
@@ -288,6 +299,8 @@ function talkTo(m) {
   const qt = m.crowd ? { lines: [], after: [] } : questTalk(m), first = !m.crowd && !QS.met.has(firstOf(m));
   // on a first meeting, their story; after that, a quick hello and straight to questions
   const lines = qt.lines.length ? [...qt.lines, ...(first ? m.lines : [])] : first || m.crowd ? m.lines : [AGAIN[Math.floor(Math.random() * AGAIN.length)]];
+  // people with their own patter say something new every time
+  const qp = !qt.lines.length && !m.onb && quipsFor(m); if (qp) { lines.splice(0, lines.length, ...(m.quipped ? [] : [QUIPS[m.name].hi]), ...qp); m.quipped = true; }
   Object.assign(dlg, { open: true, m, lines, i: 0, shown: 0, mode: "talk", sel: 0, asked: dlg.m === m ? dlg.asked : new Set(), after: qt.after, offer: null, quiz: null, closeAfter: false });
   m.talking = true;
   if (!m.crowd) metLeader(m);

@@ -167,6 +167,9 @@ for (const R of DESK_RUNS) {
   });
 }
 DESKS.forEach((d, i) => { d.id = i; const [px, py] = d.L(0, Math.min(-11, d.tuck - 1)); d.px = px; d.py = py; d.seed = 9001 + i * 37; });
+// two runs back to back across a narrow aisle: where two seats would put people in each other's laps,
+// the second seat stays empty with its chair pushed in
+DESKS.forEach((d, i) => { if (d.tight) return; for (let j = 0; j < i; j++) { const e = DESKS[j]; if (!e.tight && Math.hypot(d.px - e.px, d.py - e.py) < 16) { d.tight = true; d.tuck = Math.max(d.tuck, -6); break; } } });
 
 /* ---------- Walking: a grid over the floor, blocked by walls and furniture ---------- */
 const CELL = 4, GW = Math.ceil(WX / CELL), GH = Math.ceil(WY / CELL);

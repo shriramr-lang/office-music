@@ -575,6 +575,11 @@ function openShelf() {
   shelfEl.style.top = Math.max(8, Math.min(bh - h - 8, ay / LH * bh - h - 12)) + "px";
 }
 const SHELF_CSS = `
+.shelfpop .gotnote { display: flex; gap: 10px; align-items: center; margin: 8px 0 10px; padding: 10px 12px; background: #e6f4ea; border: 1px solid #2ea043; border-radius: 6px; animation: gotpop .5s ease-out; }
+.shelfpop .gotnote > span { font-size: 26px; }
+.shelfpop .gotnote b { display: block; font-weight: 500; color: #1d6b31; }
+.shelfpop .gotnote small { display: block; font-size: 13px; color: #3a3a3c; }
+@keyframes gotpop { 0% { transform: scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .shelfpop { position: absolute; z-index: 5; width: 640px; padding: 14px 16px 16px; background: #fff; border: 1px solid #3a3a3c; border-radius: 6px; box-shadow: 5px 6px 0 rgba(58,58,60,.14); font-family: var(--font-body); color: #2b2b2e; }
 .shelfpop .shh { display: flex; align-items: center; }
 .shelfpop .shh span { font: 400 11px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: #d6545a; }

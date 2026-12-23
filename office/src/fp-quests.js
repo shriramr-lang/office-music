@@ -118,9 +118,16 @@ function libraryVisit() {
   for (const q of QUESTS) {
     const s = curStep(q);
     if (!stepWants(s, null, "library")) continue;
-    toast(`${ITEM_ICON[s.take] || "•"} ${s.got || ""} Got: ${s.take}`);
+    toast(`${ITEM_ICON[s.take] || "•"} Got: ${s.take}. It's in your bag.`);
     advance(q, false, true);
-    return;
+    // say so on the shelf itself, where you're looking
+    const pop = typeof shelfEl !== "undefined" && shelfEl;
+    if (pop) {
+      const n = document.createElement("div"); n.className = "gotnote";
+      n.innerHTML = `<span aria-hidden="true">${ITEM_ICON[s.take] || "•"}</span><div><b>You've got it: ${s.take}</b><small>It's in your bag. ${s.got || ""} Next: ${taskText(q) || "head back"}.</small></div>`;
+      pop.insertBefore(n, pop.querySelector(".shl"));
+    }
+    return s.take;
   }
 }
 
