@@ -85,7 +85,7 @@ function buildDecor3() {
   }
   for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
     const a = f[i], b = f[(i + 1) % f.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-    const windows = (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2);
+    const windows = windowWall(a, b);
     if (windows || L < 60 || (Math.abs(dx) > .01 && Math.abs(dy) > .01)) continue;
     let nx = -dy / L, ny = dx / L; if (!onFloor((a[0] + b[0]) / 2 + nx * 3, (a[1] + b[1]) / 2 + ny * 3)) { nx = -nx; ny = -ny; }
     const face = nx > .5 ? "E" : nx < -.5 ? "W" : ny > .5 ? "S" : "N";

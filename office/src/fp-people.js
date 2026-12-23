@@ -337,9 +337,15 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "top":"#e9d3dc","hair":"#1f1b19","brows":false,"beard":null},
   "Lincy Kurian":{"fem":true,"skin":"#c68a5c","hairStyle":"straight","top":"#efe6d3","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
   "Aashikaa S":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#f0d5dc","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Naveen Majjiga":{"fem":false,"skin":"#a86e45","hairStyle":"short","glasses":{"col":"#8a8580","shape":""},
+  "top":"#1f1f22","hair":"#141110","brows":true,"beard":"stubble"},
+  "Poovarason":{"fem":false,"skin":"#7a4b2c","hairStyle":"short","glasses":{"col":"#1d1f26","shape":"round"},
+  "top":"#24252b","hair":"#100d0c","brows":true,"beard":"short"},
   "Geetanjali Arun Kumar":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null}};
 /* ---------- The team: real people, sitting near the leader of their team (a few wander about) ---------- */
 const TEAMMATES = [
+  ["Naveen Majjiga", "IT", "Priya"],
+  ["Poovarason", "IT", "Priya"],
   ["Rujul Dixitbhai Bhatt", "Founders' Office & Finance", "Abhishek"],
   ["Sarun Ramachandran", "Engineering & Design", "Saurabh"],
   ["Gayathri G Nair", "Engineering & Design", "Saurabh"],
@@ -386,7 +392,7 @@ const TEAMMATES = [
   ["Geetanjali Arun Kumar", "People Success", "Priya"],
 ].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
 // a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
-const TEAM_ZONE = { "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
+const TEAM_ZONE = { "IT": "PS + IT", "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
   "Fresh Sales": "Sales", "Rollover Sales": "Sales", "Plum Personal": "Plum Personal", "Plum Business": "Plum Business", "Healthcare & Wellness": "Health & Wellness", "Marketing": "Marketing" };
 function teammateLook(t) {
   const seed = [...t.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -464,14 +470,15 @@ function buildCrowd() {
   // the team first: at the free desks nearest their lead
   const away = [];
   // Nakul goes first so he always gets a desk in his own bay
-  TEAMMATES.map((t, k) => [t, k]).sort((a, b) => (b[0].name === JESTER) - (a[0].name === JESTER)).forEach(([t, k]) => {
+  const first = t => t.team === "IT" ? 2 : t.name === JESTER ? 1 : 0;
+  TEAMMATES.map((t, k) => [t, k]).sort((a, b) => first(b[0]) - first(a[0])).forEach(([t, k]) => {
     if (t.roam || t.name === GREETER_NAME) return;
     if (t.name === COFFEE_GUY) return;
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
-    if (k % 6 === 5 && t.name !== JESTER) { away.push([t, k]); return; }
+    if (k % 6 === 5 && !first(t)) { away.push([t, k]); return; }
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
-    const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
+    const home = TEAM_ZONE[t.team], dist = d => (t.team === "IT" ? d.px * 10 : Math.hypot(d.px - lx, d.py - ly)) + (d.zone && d.zone.name === home ? 0 : 1e5);
     const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd && !d.tight).sort((a, b) => dist(a) - dist(b))[0];
     // no desk free in their own bay: they're off somewhere else for now (walking about, in the pantry, in a meeting)
     if (ZONES.some(z => z.name === home) && (!d || !d.zone || d.zone.name !== home)) { away.push([t, k]); return; }

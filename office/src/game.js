@@ -117,7 +117,7 @@ ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a"
 /* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
 const B = BOARDROOM, W10 = TENP;
 const SHELF = (() => { const [x0, y0] = pw(978, 330), [, y1] = pw(0, 385); return [x0, y0, x0 + 8, y1, 13]; })();
-const PRINT = [RX0 + .2, RY0 + 74, RY0 + 94];   // on the reception wall, past the sign
+const PRINT = [RX0 + .2, RY0 + 72, RY0 + 88];   // on the reception wall, past the sign
 const CLOCK_AT = [NPANTRY[0] + 40, .2];          // on the north wing's back wall, over the pantry counter
 const EGGS = [
   { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [B.x0 + 40, B.y0 + 7], open: () => openScreen(),

@@ -10,6 +10,12 @@ const WX = 716, WY = 933;
 
 const FLOOR = [[558, 75], [989, 75], [989, 622], [971, 622], [971, 852], [805, 852], [805, 793], [840, 793], [840, 715], [494, 715], [494, 849], [393, 849], [393, 546], [442, 546], [442, 432], [454, 432], [454, 411], [393, 411], [393, 294], [488, 294], [488, 302], [558, 302]].map(p => pw(...p));
 const FLOORS = [FLOOR];
+// outer walls with windows: the north side, the east side, and the far south wall of the Engineering wing
+const SOUTH_GLASS = pw(805, 852)[1];
+function windowWall(a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  return (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2) || (Math.abs(dy) < .01 && Math.abs(a[1] - SOUTH_GLASS) < .5);
+}
 
 /* Open areas: no glass walls. open: the sides you walk in from. */
 const AREAS = [

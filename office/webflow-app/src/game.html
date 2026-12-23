@@ -2905,6 +2905,12 @@ const WX = 716, WY = 933;
 
 const FLOOR = [[558, 75], [989, 75], [989, 622], [971, 622], [971, 852], [805, 852], [805, 793], [840, 793], [840, 715], [494, 715], [494, 849], [393, 849], [393, 546], [442, 546], [442, 432], [454, 432], [454, 411], [393, 411], [393, 294], [488, 294], [488, 302], [558, 302]].map(p => pw(...p));
 const FLOORS = [FLOOR];
+// outer walls with windows: the north side, the east side, and the far south wall of the Engineering wing
+const SOUTH_GLASS = pw(805, 852)[1];
+function windowWall(a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  return (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2) || (Math.abs(dy) < .01 && Math.abs(a[1] - SOUTH_GLASS) < .5);
+}
 
 /* Open areas: no glass walls. open: the sides you walk in from. */
 const AREAS = [
@@ -3958,7 +3964,7 @@ ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a"
 /* ---------- Easter eggs: everything from the old office, hidden round the new one ---------- */
 const B = BOARDROOM, W10 = TENP;
 const SHELF = (() => { const [x0, y0] = pw(978, 330), [, y1] = pw(0, 385); return [x0, y0, x0 + 8, y1, 13]; })();
-const PRINT = [RX0 + .2, RY0 + 74, RY0 + 94];   // on the reception wall, past the sign
+const PRINT = [RX0 + .2, RY0 + 72, RY0 + 88];   // on the reception wall, past the sign
 const CLOCK_AT = [NPANTRY[0] + 40, .2];          // on the north wing's back wall, over the pantry counter
 const EGGS = [
   { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [B.x0 + 40, B.y0 + 7], open: () => openScreen(),
@@ -4202,13 +4208,13 @@ function buildShell() {
     if (!onFloor(x - 10, y - 6) || !onFloor(x + 10, y + 6)) continue;
     quad(FLAT, [x - 9, y - 5, CEIL - .1], [x + 9, y - 5, CEIL - .1], [x + 9, y + 5, CEIL - .1], [x - 9, y + 5, CEIL - .1], "#fffdf6", [0, 0, -1]);
   }
-  // the outer walls, with windows on the north and east sides
+  // the outer walls; windowWall() says which have windows
   for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
     const a = f[i], b = f[(i + 1) % f.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
     let nx = -dy / L, ny = dx / L;
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     if (!onFloor(mx + nx * 3, my + ny * 3)) { nx = -nx; ny = -ny; }   // the normal points into the office
-    const windows = (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2);
+    const windows = windowWall(a, b);
     wallRun(a, b, nx, ny, windows);
   }
 }
@@ -4581,11 +4587,13 @@ function buildOutside() {
   const mk = (x, y, w, h, face, rep) => { const t = sky.clone(); t.needsUpdate = true; t.repeat.set(rep, 1); const m = panel(t, x, y, h / 2 - 30, w, h, face); m.material.fog = false; };
   mk(WX / 2, -160, 2200, 420, "S", 3);
   mk(WX + 160, WY / 2, 2400, 420, "W", 3);
+  mk(pw(888, 0)[0], SOUTH_GLASS + 160, 900, 420, "N", 1.2);
   // snow falling just outside the windows
   const N = 1600, pos = new Float32Array(N * 3), r = mulberry(5);
   for (let i = 0; i < N; i++) {
-    const north = i % 2;
-    const x = north ? r() * (WX + 100) - 50 : WX + 6 + r() * 120, y = north ? -6 - r() * 120 : r() * (WY + 100) - 50;
+    const side = i % 5, north = side < 2, south = side === 4;
+    const x = south ? pw(805, 0)[0] - 40 + r() * 280 : north ? r() * (WX + 100) - 50 : WX + 6 + r() * 120;
+    const y = south ? SOUTH_GLASS + 6 + r() * 120 : north ? -6 - r() * 120 : r() * (WY + 100) - 50;
     pos[i * 3] = x; pos[i * 3 + 1] = r() * 90 - 20; pos[i * 3 + 2] = y;
   }
   const geo = new T3.BufferGeometry(); geo.setAttribute("position", new T3.BufferAttribute(pos, 3));
@@ -4707,7 +4715,7 @@ const PERSONA = {
     pool: ["Every tool we pay for should earn its seat. I check that it does.", "Ornaments are free, which is my favourite price."] },
   "Sarun Ramachandran": { hi: "Hi! I'm Sarun. I lead design: our landing pages, the app, and how it all feels.",
     pool: ["When something's confusing, we get in a room and fix it together.", "Good design is mostly saying no to the extra button."] },
-  "Gayathri G Nair": { hi: "Hi! I'm Gayathri. I make our visuals and product videos.",
+  "Gayathri G Nair": { hi: "Hi! I'm Gayathri, but everyone calls me G3. I make our visuals and product videos.",
     pool: ["Picking the background music takes longer than making the video. Every time.", "If you see a camera set up at reception, that's probably me."] },
   "Noirrit Chaki": { hi: "Hi! I'm Noirrit. I build our claims flows. And I'm usually right here by the coffee.",
     pool: [
@@ -4796,6 +4804,10 @@ const PERSONA = {
     pool: ["I build the tools that keep our website and marketing running.", "Sure. Working on it."] },
   "Asmi Jain": { hi: "Hi! I'm Asmi. I build marketing dashboards, and I check whether AI chatbots recommend Plum.",
     pool: ["Ask a chatbot about group health insurance. I hope it says Plum.", "Dashboards make everything clearer."] },
+  "Naveen Majjiga": { hi: "Hi! I'm Naveen, from IT. Laptops, Wi-Fi, access, anything that beeps. If it's broken, bring it to the IT bay.",
+    pool: ["Have you tried restarting it? I ask with love. And it usually works.", "Your Wi-Fi's fine, by the way. You're on the access point right above you. Great signal.", "Out-of-date drivers cause half the problems in this office. I update them quietly while you're at lunch."] },
+  "Poovarason": { hi: "Hi! I'm Poovarason, senior system admin. I keep our laptops, accounts and data safe.",
+    pool: ["Use your Plum email on work laptops. Personal logins are blocked now. It's for everyone's safety.", "If your laptop's been off for 75 days, I'll notice. I notice everything. Kindly.", "New joiner? Your laptop's set up before you walk in. That's us."] },
   "Lincy Kurian": { hi: "Hi again! I'm Lincy. I'm an HR business partner in People Success.",
     pool: ["Know someone great? Refer them! We're hiring.", "Every leader has an ornament. Some make you work for it."] },
   "Aashikaa S": { hi: "Hi! I'm Aashikaa. I'm in People Success, and I run our events.",
@@ -5143,9 +5155,15 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "top":"#e9d3dc","hair":"#1f1b19","brows":false,"beard":null},
   "Lincy Kurian":{"fem":true,"skin":"#c68a5c","hairStyle":"straight","top":"#efe6d3","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
   "Aashikaa S":{"fem":true,"skin":"#d8a070","hairStyle":"straight","top":"#f0d5dc","hair":"#1f1b19","brows":false,"beard":null,"glasses":null},
+  "Naveen Majjiga":{"fem":false,"skin":"#a86e45","hairStyle":"short","glasses":{"col":"#8a8580","shape":""},
+  "top":"#1f1f22","hair":"#141110","brows":true,"beard":"stubble"},
+  "Poovarason":{"fem":false,"skin":"#7a4b2c","hairStyle":"short","glasses":{"col":"#1d1f26","shape":"round"},
+  "top":"#24252b","hair":"#100d0c","brows":true,"beard":"short"},
   "Geetanjali Arun Kumar":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null}};
 /* ---------- The team: real people, sitting near the leader of their team (a few wander about) ---------- */
 const TEAMMATES = [
+  ["Naveen Majjiga", "IT", "Priya"],
+  ["Poovarason", "IT", "Priya"],
   ["Rujul Dixitbhai Bhatt", "Founders' Office & Finance", "Abhishek"],
   ["Sarun Ramachandran", "Engineering & Design", "Saurabh"],
   ["Gayathri G Nair", "Engineering & Design", "Saurabh"],
@@ -5192,7 +5210,7 @@ const TEAMMATES = [
   ["Geetanjali Arun Kumar", "People Success", "Priya"],
 ].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
 // a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
-const TEAM_ZONE = { "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
+const TEAM_ZONE = { "IT": "PS + IT", "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
   "Fresh Sales": "Sales", "Rollover Sales": "Sales", "Plum Personal": "Plum Personal", "Plum Business": "Plum Business", "Healthcare & Wellness": "Health & Wellness", "Marketing": "Marketing" };
 function teammateLook(t) {
   const seed = [...t.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -5270,14 +5288,15 @@ function buildCrowd() {
   // the team first: at the free desks nearest their lead
   const away = [];
   // Nakul goes first so he always gets a desk in his own bay
-  TEAMMATES.map((t, k) => [t, k]).sort((a, b) => (b[0].name === JESTER) - (a[0].name === JESTER)).forEach(([t, k]) => {
+  const first = t => t.team === "IT" ? 2 : t.name === JESTER ? 1 : 0;
+  TEAMMATES.map((t, k) => [t, k]).sort((a, b) => first(b[0]) - first(a[0])).forEach(([t, k]) => {
     if (t.roam || t.name === GREETER_NAME) return;
     if (t.name === COFFEE_GUY) return;
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
-    if (k % 6 === 5 && t.name !== JESTER) { away.push([t, k]); return; }
+    if (k % 6 === 5 && !first(t)) { away.push([t, k]); return; }
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
-    const home = TEAM_ZONE[t.team], dist = d => Math.hypot(d.px - lx, d.py - ly) + (d.zone && d.zone.name === home ? 0 : 1000);
+    const home = TEAM_ZONE[t.team], dist = d => (t.team === "IT" ? d.px * 10 : Math.hypot(d.px - lx, d.py - ly)) + (d.zone && d.zone.name === home ? 0 : 1e5);
     const d = DESKS.filter(d => !d.taken && !d.board && !d.crowd && !d.tight).sort((a, b) => dist(a) - dist(b))[0];
     // no desk free in their own bay: they're off somewhere else for now (walking about, in the pantry, in a meeting)
     if (ZONES.some(z => z.name === home) && (!d || !d.zone || d.zone.name !== home)) { away.push([t, k]); return; }
@@ -6033,7 +6052,7 @@ function buildDecor3() {
   }
   for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
     const a = f[i], b = f[(i + 1) % f.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-    const windows = (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2);
+    const windows = windowWall(a, b);
     if (windows || L < 60 || (Math.abs(dx) > .01 && Math.abs(dy) > .01)) continue;
     let nx = -dy / L, ny = dx / L; if (!onFloor((a[0] + b[0]) / 2 + nx * 3, (a[1] + b[1]) / 2 + ny * 3)) { nx = -nx; ny = -ny; }
     const face = nx > .5 ? "E" : nx < -.5 ? "W" : ny > .5 ? "S" : "N";

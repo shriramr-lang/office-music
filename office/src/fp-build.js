@@ -144,13 +144,13 @@ function buildShell() {
     if (!onFloor(x - 10, y - 6) || !onFloor(x + 10, y + 6)) continue;
     quad(FLAT, [x - 9, y - 5, CEIL - .1], [x + 9, y - 5, CEIL - .1], [x + 9, y + 5, CEIL - .1], [x - 9, y + 5, CEIL - .1], "#fffdf6", [0, 0, -1]);
   }
-  // the outer walls, with windows on the north and east sides
+  // the outer walls; windowWall() says which have windows
   for (const f of FLOORS) for (let i = 0; i < f.length; i++) {
     const a = f[i], b = f[(i + 1) % f.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
     let nx = -dy / L, ny = dx / L;
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     if (!onFloor(mx + nx * 3, my + ny * 3)) { nx = -nx; ny = -ny; }   // the normal points into the office
-    const windows = (Math.abs(dy) < .01 && a[1] < 1) || (Math.abs(dx) < .01 && a[0] > WX - 2);
+    const windows = windowWall(a, b);
     wallRun(a, b, nx, ny, windows);
   }
 }
@@ -523,11 +523,13 @@ function buildOutside() {
   const mk = (x, y, w, h, face, rep) => { const t = sky.clone(); t.needsUpdate = true; t.repeat.set(rep, 1); const m = panel(t, x, y, h / 2 - 30, w, h, face); m.material.fog = false; };
   mk(WX / 2, -160, 2200, 420, "S", 3);
   mk(WX + 160, WY / 2, 2400, 420, "W", 3);
+  mk(pw(888, 0)[0], SOUTH_GLASS + 160, 900, 420, "N", 1.2);
   // snow falling just outside the windows
   const N = 1600, pos = new Float32Array(N * 3), r = mulberry(5);
   for (let i = 0; i < N; i++) {
-    const north = i % 2;
-    const x = north ? r() * (WX + 100) - 50 : WX + 6 + r() * 120, y = north ? -6 - r() * 120 : r() * (WY + 100) - 50;
+    const side = i % 5, north = side < 2, south = side === 4;
+    const x = south ? pw(805, 0)[0] - 40 + r() * 280 : north ? r() * (WX + 100) - 50 : WX + 6 + r() * 120;
+    const y = south ? SOUTH_GLASS + 6 + r() * 120 : north ? -6 - r() * 120 : r() * (WY + 100) - 50;
     pos[i * 3] = x; pos[i * 3 + 1] = r() * 90 - 20; pos[i * 3 + 2] = y;
   }
   const geo = new T3.BufferGeometry(); geo.setAttribute("position", new T3.BufferAttribute(pos, 3));
