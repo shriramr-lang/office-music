@@ -5538,6 +5538,7 @@ function addCrowd(x, y, seated, team, r, extra = {}) {
   m.ask = []; m.cta = null;
   CROWD.push(m); return m;
 }
+const AT_DESK = new Set(["Ashmita Roy"]);
 function buildCrowd() {
   const r = mulberry(2026);
   // the team first: at the free desks nearest their lead
@@ -5556,7 +5557,8 @@ function buildCrowd() {
         usedChair.add(o.name + o.chairs.indexOf(ch)); const m = addCrowd(x, y, true, t.team, r, { room: o, f: face, name: t.name, named: true }); m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); return; }
     }
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
-    if (k % 6 === 5 && !first(t)) { away.push([t, k]); return; }
+    // (some people are always at their desks, so you can find them)
+    if (k % 6 === 5 && !first(t)) { if (!AT_DESK.has(t.name)) { away.push([t, k]); return; } away.push(null); }   // a gap keeps everyone else where they were
     const L = NPCS.find(l => l.name.split(" ")[0] === t.lead), lx = L ? L.x : ME.x, ly = L ? L.y : ME.y;
     // a desk in their own team's area if there's one free, otherwise the nearest one to their lead
     const home = TEAM_ZONE[t.team], dist = d => (t.team === "IT" ? d.px * 10 : Math.hypot(d.px - lx, d.py - ly)) + (d.zone && d.zone.name === home ? 0 : 1e5);
@@ -5586,7 +5588,8 @@ function buildCrowd() {
   { const cm = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
     if (cm) for (let i = stools.length - 1; i >= 0; i--) { const f = stools[i]; if (Math.hypot((f.x0 + f.x1) / 2 - cm.x0 - 16.5, (f.y0 + f.y1) / 2 - cm.y1) < 34) stools.splice(i, 1); } }
   let room = 0, inRoom = 0, stool = 0;
-  away.forEach(([t, k], j) => {
+  away.forEach((it, j) => {
+    if (!it) return; const [t, k] = it;
     const way = j % 3;
     if (way === 1) {
       // two to a room, spread over the meeting rooms
