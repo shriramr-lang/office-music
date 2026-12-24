@@ -49,6 +49,8 @@ const PERSONA = {
     pool: ["When a client needs something, I push to get it live fast.", "Our app does most things already. I help people find them."] },
   "Srishti Patil": { hi: "Hi! I'm Srishti. I look after our enterprise clients day to day.",
     pool: ["Adding a family member to a policy should take minutes. I make sure it does.", "Most questions are about what's covered. I love answering those."] },
+  "Ashirwad Ray": { hi: "Hi! I'm Ashirwad. I look after some of our biggest accounts.",
+    pool: ["This? It's my gada. Escalations take one look at it and sort themselves out.", "When a big client has a problem, it's my problem first. Then it's nobody's.", "I keep the gada by my desk. Nobody's asked to borrow it yet."] },
   "Priyancee": { hi: "Hi! I'm Priyancee. I'm an account manager.",
     pool: ["I keep track of our clients' health wallets, so employees can use them.", "Clear balances, happy clients."] },
   "Hritika Singh": { hi: "Hi! I'm Hritika. I'm in Sales, and I make sure every new lead reaches a rep fast.",

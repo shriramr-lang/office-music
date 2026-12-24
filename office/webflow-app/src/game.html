@@ -4958,6 +4958,8 @@ const PERSONA = {
     pool: ["When a client needs something, I push to get it live fast.", "Our app does most things already. I help people find them."] },
   "Srishti Patil": { hi: "Hi! I'm Srishti. I look after our enterprise clients day to day.",
     pool: ["Adding a family member to a policy should take minutes. I make sure it does.", "Most questions are about what's covered. I love answering those."] },
+  "Ashirwad Ray": { hi: "Hi! I'm Ashirwad. I look after some of our biggest accounts.",
+    pool: ["This? It's my gada. Escalations take one look at it and sort themselves out.", "When a big client has a problem, it's my problem first. Then it's nobody's.", "I keep the gada by my desk. Nobody's asked to borrow it yet."] },
   "Priyancee": { hi: "Hi! I'm Priyancee. I'm an account manager.",
     pool: ["I keep track of our clients' health wallets, so employees can use them.", "Clear balances, happy clients."] },
   "Hritika Singh": { hi: "Hi! I'm Hritika. I'm in Sales, and I make sure every new lead reaches a rep fast.",
@@ -5155,7 +5157,24 @@ function buildFigure(look, o = {}) {
   for (const s of [-1, 1]) {
     const nm = s < 0 ? "armL" : "armR", ax = s * sx, ay = shY - 1.2, sl = top;
     put(nm, SPH(8, 6), sl, TR(ax, ay, 0, 1.6));
-    if (seated) {
+    if (look.gada && s > 0) {
+      // upper arm down and forward, forearm up to a fist in front of the shoulder
+      const E = [ax + .6, ay - 5.4, 2.2], Hd = [ax - .2, ay - 1.4, 5.2];
+      const seg = (A, B, r1, r2, col) => { const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], L = Math.hypot(...d);
+        const q = new T3.Quaternion().setFromUnitVectors(new T3.Vector3(0, 1, 0), new T3.Vector3(d[0] / L, d[1] / L, d[2] / L)), e = new T3.Euler().setFromQuaternion(q);
+        put(nm, CYL(r1, r2, 8), col, TR((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, 1, L, 1, e.x, e.y, e.z)); };
+      seg([ax, ay, 0], E, 1.5, 1.35, sl); put(nm, SPH(6, 5), sl, TR(...E, 1.35)); seg(E, Hd, 1.35, 1.2, sl);
+      put(nm, SPH(6, 5), skin, TR(...Hd, 1.45));
+      // the gada: a gold shaft through the fist, leaning back over the shoulder to a big ribbed head
+      const gold = "#d9a520", dark = "#a8761a", bot = [Hd[0] + .3, Hd[1] - 4.5, Hd[2] + 1.6], top = [Hd[0] + 1.4, Hd[1] + 10.5, Hd[2] - 3.4];
+      seg(bot, top, .55, .55, dark); put(nm, SPH(6, 5), gold, TR(...bot, .9));
+      const dir = [top[0] - bot[0], top[1] - bot[1], top[2] - bot[2]], dl = Math.hypot(...dir), u = dir.map(v => v / dl);
+      const C = top.map((v, i) => v + u[i] * 3), q = new T3.Quaternion().setFromUnitVectors(new T3.Vector3(0, 1, 0), new T3.Vector3(...u)), e = new T3.Euler().setFromQuaternion(q);
+      put(nm, SPH(14, 10), gold, TR(...C, 3.4, 3.9, 3.4, e.x, e.y, e.z));
+      for (const k of [-1, 0, 1]) put(nm, TOR(.22, 6, 18), dark, TR(...C.map((v, i) => v + u[i] * k * 1.5), 3.35 - Math.abs(k) * .5, 3.35 - Math.abs(k) * .5, 3.35 - Math.abs(k) * .5, e.x + Math.PI / 2, e.y, e.z));
+      put(nm, CONE(8), gold, TR(...C.map((v, i) => v + u[i] * 4.6), .8, 1.8, .8, e.x, e.y, e.z));
+      put(nm, TOR(.3, 6, 14), dark, TR(...top, .9, .9, .9, e.x + Math.PI / 2, e.y, e.z));
+    } else if (seated) {
       const ex = ax + s * .2, ey = ay - 5.6, ez = 1.8;
       put(nm, CYL(1.5, 1.35, 8), sl, TR((ax + ex) / 2, (ay + ey) / 2, ez / 2, 1, 6, 1, -.3));
       put(nm, SPH(6, 5), sl, TR(ex, ey, ez, 1.35));
@@ -5385,6 +5404,7 @@ const TEAM_LOOKS = {"Rujul Dixitbhai Bhatt":{"fem":false,"skin":"#e0a77f","hairS
   "top":"#1f1f22","hair":"#141110","brows":true,"beard":"stubble"},
   "Poovarason":{"fem":false,"skin":"#7a4b2c","hairStyle":"short","glasses":{"col":"#1d1f26","shape":"round"},
   "top":"#24252b","hair":"#100d0c","brows":true,"beard":"short"},
+  "Ashirwad Ray":{"fem":false,"skin":"#c68a5c","hairStyle":"short","beard":"stubble","top":"#2b2b2e","collarCol":true,"hair":"#161414","brows":true,"glasses":null,"gada":true},
   "Geetanjali Arun Kumar":{"fem":true,"skin":"#e0a77f","hairStyle":"straight","top":"#2b2b2e","hair":"#1f1b19","brows":false,"beard":null,"glasses":null}};
 /* ---------- The team: real people, sitting near the leader of their team (a few wander about) ---------- */
 const TEAMMATES = [
@@ -5435,6 +5455,7 @@ const TEAMMATES = [
   ["Lincy Kurian", "People Success", "Priya"],
   ["Aashikaa S", "People Success", "Priya"],
   ["Geetanjali Arun Kumar", "People Success", "Priya"],
+  ["Ashirwad Ray", "Account Management", "Avik"],
 ].map(([name, team, lead, roam]) => ({ name, team, lead, roam: !!roam }));
 // a look that stays the same for each person: from their photo where we have one, otherwise picked by their name
 const TEAM_ZONE = { "IT": "PS + IT", "Founders' Office & Finance": "Founders' Office", "People Success": "PS + IT", "Insurance Partnerships": "Insurance Partnerships", "Engineering & Design": "Engineering, Product & Design", "Product": "Engineering, Product & Design", "Customer Success": "CS", "Account Management": "Account managers",
@@ -5545,7 +5566,7 @@ function buildCrowd() {
   const away = [];
   // Nakul goes first so he always gets a desk in his own bay
   const usedChair = new Set();
-  const first = t => t.team === "IT" ? 2 : t.name === JESTER ? 1 : 0;
+  const first = t => t.name === "Ashirwad Ray" ? 3 : t.team === "IT" ? 2 : t.name === JESTER ? 1 : 0;
   TEAMMATES.map((t, k) => [t, k]).sort((a, b) => first(b[0]) - first(a[0])).forEach(([t, k]) => {
     if (t.roam || t.name === GREETER_NAME) return;
     if (t.name === COFFEE_GUY) return;
@@ -5555,6 +5576,12 @@ function buildCrowd() {
       const ch = (o.chairs || []).slice().sort((a, b) => b[0] - a[0])[0];
       if (ch) { const [x, y, f] = ch, face = f === "x" ? (x < cx ? "E" : "W") : f === "y" ? (y < cy ? "S" : "N") : f;
         usedChair.add(o.name + o.chairs.indexOf(ch)); const m = addCrowd(x, y, true, t.team, r, { room: o, f: face, name: t.name, named: true }); m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); return; }
+    }
+    // Ashirwad sits at the east end of the south bench in the Account managers bay, by the windows
+    if (t.name === "Ashirwad Ray") {
+      const [ax, ay] = [700, 520], d = DESKS.filter(d => !d.taken && !d.crowd && d.zone && d.zone.name === "Account managers").sort((a, b) => Math.hypot(a.px - ax, a.py - ay) - Math.hypot(b.px - ax, b.py - ay))[0];
+      if (d) { const m = d.crowd = addCrowd(d.px, d.py, true, t.team, r, { f: d.f, desk: d, name: t.name, named: true }); m.look = teammateLook(t); m.he = !m.look.fem; m.lines = teammateLines(t, k); }
+      return;
     }
     // about one in six is away from their desk: in the pantry, in a meeting or walking about
     // (some people are always at their desks, so you can find them)
