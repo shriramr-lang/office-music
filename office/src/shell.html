@@ -65,8 +65,10 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .gotomenu[hidden] { display: none; }
 .gotomenu button { text-align: left; padding: 8px 10px; border: 0; background: none; color: #2b2b2d; cursor: pointer; font: 400 14px/1.2 var(--font-label); }
 .gotomenu button:hover, .gotomenu button:focus-visible { background: #f3f7fb; outline: none; }
-.mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 168px; height: 140px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
+.mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 190px; height: 240px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
 .mini canvas { width: 100%; height: 100%; display: block; }
+.mini.flash { animation: miniFlash 1.1s ease-in-out 4; }
+@keyframes miniFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,217,92,0); outline: 3px solid rgba(214,84,90,0); } 50% { box-shadow: 0 0 0 6px rgba(255,217,92,.9); outline: 3px solid #d6545a; } }
 .mini span { position: absolute; left: 6px; bottom: 4px; font: 400 10px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: #6b6b6e; pointer-events: none; }
 .prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
 .prompt kbd { font: 400 11px/1 var(--font-label); padding: 2px 5px; background: #fff; color: #2b2b2d; }
@@ -116,7 +118,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .intro .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 15px; }
 .intro .keys kbd { font: 400 12px/1 var(--font-label); padding: 4px 7px; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #3a3a3c; background: #fff; color: #2b2b2d; white-space: nowrap; justify-self: start; }
 @media (max-width: 640px) {
-  .mini { width: 120px; height: 100px; }
+  .mini { width: 112px; height: 146px; }
   .dlg-box { grid-template-columns: 64px 1fr; gap: 10px; padding: 12px 14px 16px 12px; }
   .dlg .face { width: 64px; height: 64px; }
   .dlg p.say { font-size: 15px; }
@@ -150,7 +152,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .bigmap .bl span { display: inline-flex; align-items: center; gap: 6px; }
 .bigmap .bl i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
 .bigmap .bl .you { background: #ee6f6a; clip-path: polygon(100% 50%, 0 0, 30% 50%, 0 100%); border-radius: 0; }
-.bigmap .bl .goal { background: #ee6f6a; border: 1px solid #2b2b2d; }
+.bigmap .bl .goal { background: radial-gradient(circle, #d6545a 0 28%, #ffd95c 32%); border: 1px solid #2b2b2d; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
 .bigmap .bl .lead { background: #5b6ee1; }
 .bigmap .bl .star { background: #e2a23b; }
 .bigmap .bl .walk { background: #e8cfa9; border-radius: 2px; width: 18px; }
@@ -257,7 +259,7 @@ body.mlook .crosshair { display: block; }
 </button>
 <div class="crosshair" aria-hidden="true"></div>
 <div class="lookhint" id="lookHint" hidden>Click to look around with your mouse · Esc for the menu</div>
-<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map · tap to open</span></div>
+<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="380" height="480"></canvas><span>Map · tap to open</span></div>
 <div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
 <div class="hint" id="hint" hidden></div>
 <div class="dlg" id="dlg" role="dialog" aria-live="polite" aria-label="Conversation" hidden>

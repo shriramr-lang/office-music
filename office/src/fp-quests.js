@@ -39,9 +39,9 @@ const QUESTS = [
       { who: "Akshay", task: () => "Bring both sign-offs to AG", need: "Sarthak's sign-off", needAlso: "CP's sign-off", say: ["Both of them? In one go? You're hired.", "Kidding. Mostly. Here, an honorary sales badge. Thank you!"] },
     ] },
   { id: "agreement", giver: "Aditya", title: "The partner agreement", reward: "Partnerships pin",
-    offer: ["Perfect timing, actually.", "I just sent a signed partner agreement to the printer by the copier. Could you fetch it for me before someone takes it by mistake?"],
+    offer: ["Perfect timing, actually.", "I just sent a signed partner agreement to the printer. Look for it on your map. Could you fetch it for me before someone takes it by mistake?"],
     steps: [
-      { thing: "copier", task: () => "Pick up the agreement from the copier", take: "Partner agreement", got: "Still warm from the printer." },
+      { thing: "copier", task: () => "Pick up the agreement from the printer", take: "Partner agreement", got: "Still warm from the printer." },
       { who: "Aditya", task: () => "Bring the agreement to Aditya", need: "Partner agreement", say: ["That's the one. Thank you!", "One more insurer and claims move even faster. Here, a partnerships pin for your trouble."] },
     ] },
   { id: "soeb", giver: "Saurabh", title: "A copy of SOEB", reward: "Plum laptop sticker",
@@ -103,7 +103,7 @@ const THINGS = (() => {
   const cnt = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
   if (cnt) L.push({ id: "coffee", name: "Coffee machine", pos: [cnt.x0 + 16.5, cnt.y0 + 5, 27], stand: [cnt.x0 + 16.5, cnt.y1 + 12], idle: "The coffee machine hums away. Someone round here probably needs a coffee." });
   const cop = FURNITURE.find(f => f.kind === "copier");
-  if (cop) L.push({ id: "copier", name: "Copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
+  if (cop) L.push({ id: "copier", name: "Printer and copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
   const rec = FURNITURE.find(f => f.kind === "recdesk");
   if (rec) L.push({ id: "reception", name: "Reception desk", pos: [(rec.x0 + rec.x1) / 2, (rec.y0 + rec.y1) / 2, 21], stand: [rec.x1 + 14, (rec.y0 + rec.y1) / 2], idle: "Reception. A bowl of sweets, a visitors' book and a lot of holiday cards." });
   // the Christmas tree at reception, to see what you've collected
@@ -231,9 +231,9 @@ $("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true, 
 function questGoal() {
   const q = trackedQuest(); if (!q) return null;
   const s = curStep(q); if (!s) return null;
-  if (s.ornAll) { let best = null, bd = Infinity; for (const m of NPCS) { const o = ORN_OF(firstOf(m)); if (!o || o.kind === "star" || QS.orn.has(o.id)) continue; const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
-  if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14 } : null; }
-  const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m } : null;
+  if (s.ornAll) { let best = null, bd = Infinity; for (const m of NPCS) { const o = ORN_OF(firstOf(m)); if (!o || o.kind === "star" || QS.orn.has(o.id)) continue; const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best, label: best.name.split(" ")[0] } : null; }
+  if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14, label: th.id === "copier" ? "Printer" : th.name } : null; }
+  const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m, label: m.name.split(" ")[0] } : null;
 }
 
 /* ---------- Markers in the office: a star over anyone with an errand for you, and an arrow to where you're going ---------- */

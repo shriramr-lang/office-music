@@ -82,11 +82,22 @@ function paintRoute(c, s, big, now) {
     c.setLineDash([(big ? 7 : 5) / s, (big ? 6 : 4) / s]); c.lineDashOffset = -now / 60 / s;
     c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.restore();
   }
-  if (g) {
-    const pulse = (now / 900) % 1, r0 = (big ? 7 : 5) / s;
-    c.strokeStyle = `rgba(238,111,106,${1 - pulse})`; c.lineWidth = 2 / s; c.beginPath(); c.arc(g.x, g.y, r0 + pulse * 14 / s, 0, 7); c.stroke();
-    c.fillStyle = "#ee6f6a"; c.strokeStyle = "#2b2b2d"; c.lineWidth = 1.4 / s; c.beginPath(); c.arc(g.x, g.y, r0, 0, 7); c.fill(); c.stroke();
+  if (g) paintGoal(c, s, big, now, g);
+}
+// where you're going: a big yellow pin with its name, and rings that pulse out from it
+function paintGoal(c, s, big, now, g) {
+  const u = 1 / s, R = (big ? 9 : 6.5) * u;
+  for (const k of [0, .5]) { const p = (now / 1100 + k) % 1; c.strokeStyle = `rgba(214,84,90,${.9 * (1 - p)})`; c.lineWidth = (big ? 3 : 2.2) * u; c.beginPath(); c.arc(g.x, g.y, R * .6 + p * (big ? 30 : 22) * u, 0, 7); c.stroke(); }
+  const H = R * 2.6, bob = Math.sin(now / 260) * 1.5 * u, tx = g.x, ty = g.y - H + bob;
+  c.save(); c.lineWidth = 1.6 * u; c.strokeStyle = "#2b2b2d"; c.fillStyle = "#ffd95c";
+  c.beginPath(); c.moveTo(g.x, g.y + bob * 0); c.lineTo(tx - R * .75, ty + R * .55); c.arc(tx, ty, R, Math.PI * .8, Math.PI * .2); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = "#d6545a"; c.beginPath(); c.arc(tx, ty, R * .42, 0, 7); c.fill();
+  if (g.label) {
+    c.font = `400 ${(big ? 13 : 10.5) * u}px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
+    const w = c.measureText(g.label).width + 10 * u, h = (big ? 19 : 15) * u, ly = ty - R - h / 2 - 3 * u;
+    c.fillStyle = "#2b2b2d"; c.fillRect(tx - w / 2, ly - h / 2, w, h); c.fillStyle = "#ffffff"; c.fillText(g.label, tx, ly + .5 * u);
   }
+  c.restore();
 }
 function paintYou(c, s, big) {
   const R = big ? 40 : 60;
@@ -143,12 +154,21 @@ function drawBigMap(now) {
     c.fillStyle = "#2b2b2d"; c.fillText((l && l.nick) || m.name.split(" ")[0], m.x, m.y + r + 1.5 * dpr / s);
   }
   if (TREE_AT) { c.font = `400 ${16 * dpr / s}px ${FONT}`; c.textBaseline = "middle"; c.fillText("🎄", TREE_AT[0], TREE_AT[1]); }
+  paintPrinter(c, s / dpr, true);
   paintRoute(c, s / dpr, true, now);
   paintYou(c, s / dpr, true);
 }
 
 /* ---------- The small map in the corner ---------- */
-let miniBase2 = null;
+let miniBase2 = null, miniGoalKey = null, miniFlashT = 0;
+// the printer, which people kept looking for
+function paintPrinter(c, s, big) {
+  const th = THINGS.find(t => t.id === "copier"); if (!th) return;
+  const u = 1 / s, [x, y] = th.pos; c.save(); c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = `400 ${(big ? 15 : 11) * u}px ${FONT}`; c.fillText("🖨️", x, y);
+  if (big) { c.font = `400 ${11 * u}px ${FONT}`; c.fillStyle = "#2b2b2d"; c.fillText("Printer", x, y + 14 * u); }
+  c.restore();
+}
 function drawMini2(now) {
   const w = mini.width, h = mini.height, s = Math.min(w / WX, h / WY) * .94, ox = (w - WX * s) / 2, oy = (h - WY * s) / 2;
   if (!miniBase2) {
@@ -158,7 +178,12 @@ function drawMini2(now) {
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.drawImage(miniBase2, 0, 0);
   mctx.setTransform(s, 0, 0, s, ox, oy); mini._t = { s, ox, oy };
   for (const m of NPCS) { const e = offerFrom(m); mctx.fillStyle = e ? "#e2a23b" : "#5b6ee1"; mctx.beginPath(); mctx.arc(m.x, m.y, (e ? 3.8 : 2.8) / s, 0, 7); mctx.fill(); }
+  paintPrinter(mctx, s, false);
   paintRoute(mctx, s, false, now);
   paintYou(mctx, s, false);
+  // a new place to go: the small map glows for a few seconds so you look at it
+  const g = routeGoal(), tq = g && trackedQuest(), key = g ? curStep(tq) : null;
+  if (g && key !== miniGoalKey) { mini.parentElement.classList.remove("flash"); void mini.offsetWidth; mini.parentElement.classList.add("flash"); clearTimeout(miniFlashT); miniFlashT = setTimeout(() => mini.parentElement.classList.remove("flash"), 4500); }
+  miniGoalKey = key;
 }
 function updateMaps(now) { updateRoute(now); updateTrail(now); drawMini2(now); drawBigMap(now); }
