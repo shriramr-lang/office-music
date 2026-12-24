@@ -183,6 +183,7 @@ function buildOrnaments() {
 function paintTree() {
   for (const p of ORN_SPRITES) { const f = QS.orn.has(p.o.id); p.sp.material.map = ornTex(p.o, f); p.sp.material.needsUpdate = true; }
   const el = $("treeCount"); if (el) el.textContent = `${QS.orn.size}/${ORNAMENTS.length}`;
+  if (window.__progReady) syncProgress();
 }
 
 /* ---------- Looking at the tree: what you've collected, and the shadows still to find ---------- */

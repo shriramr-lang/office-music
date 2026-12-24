@@ -438,7 +438,7 @@ function buildWallThings() {
   EGG3.album = [RX0 + .9, py, 31, pwid, 18, "y"];
   // the clock over the north pantry
   const clk = canvasTex(200, 200, () => {});
-  panel(clk, CLOCK_AT[0], .9, 38, 11, 11, "S", { alpha: true });
+  panel(clk, CLOCK_AT[0], CLOCK_AT[1] + .15, 41, 10, 10, "S", { alpha: true });
   LIVE.push({ tex: clk, every: 15000, draw: (x, w) => {
     x.clearRect(0, 0, w, w); x.beginPath(); x.arc(100, 100, 94, 0, 7); x.fillStyle = "#ffffff"; x.fill(); x.lineWidth = 8; x.strokeStyle = "#2b2b2e"; x.stroke();
     for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; x.fillStyle = "#2b2b2e"; x.fillRect(100 + Math.sin(a) * 78 - 3, 100 - Math.cos(a) * 78 - 3, 6, 6); }
@@ -446,7 +446,7 @@ function buildWallThings() {
     x.lineCap = "round"; x.lineWidth = 9; x.beginPath(); x.moveTo(100, 100); x.lineTo(100 + Math.sin(hA) * 46, 100 - Math.cos(hA) * 46); x.stroke();
     x.lineWidth = 5; x.beginPath(); x.moveTo(100, 100); x.lineTo(100 + Math.sin(mA) * 70, 100 - Math.cos(mA) * 70); x.stroke();
   } });
-  EGG3.clock = [CLOCK_AT[0], 1, 38, 11, 11, "x"];
+  EGG3.clock = [CLOCK_AT[0], CLOCK_AT[1] + .3, 41, 10, 10, "x"];
   // the snack boxes on the pantry counter, and the bookshelf
   EGG3.snack = [PX0w + 4 + 30 + 12, PY0w + 4, 25, 28, 8, "x"];
   EGG3.shelf = [SHELF[0] - .5, (SHELF[1] + SHELF[3]) / 2, 15, SHELF[3] - SHELF[1], 30, "y"];

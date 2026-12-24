@@ -154,6 +154,8 @@ function placeCamera(dt) {
 /* ---------- Keys ---------- */
 const keyOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 addEventListener("keydown", e => {
+  // a dialog box on screen (restart, postcard) gets the keys first: Esc closes it, nothing moves behind it
+  if (modalEl) { if (e.key === "Escape") { e.preventDefault(); closeModal(); } return; }
   if (e.target.closest && e.target.closest("input, textarea")) return;
   const k = keyOf(e);
   if (dlg.open) {
@@ -618,11 +620,87 @@ $("resumeBtn").onclick = () => setMenu(false);
 $("menuBtn").onclick = e => { e.stopPropagation(); setMenu($("menu").hidden); };
 $("menuClose").onclick = () => setMenu(false);
 $("helpBtn").onclick = () => { setMenu(false); $("intro").hidden = false; };
+/* ---------- A small dialog box, for the restart check and the postcard ---------- */
+let modalEl = null;
+function closeModal() { if (!modalEl) return false; modalEl.remove(); modalEl = null; return true; }
+function openModal(label, html) {
+  closeModal(); setMenu(false);
+  if (document.pointerLockElement) document.exitPointerLock();
+  modalEl = document.createElement("div"); modalEl.className = "modal"; modalEl.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="${label}"><button class="cx" aria-label="Close">×</button>${html}</div>`;
+  document.body.appendChild(modalEl);
+  modalEl.querySelector(".box").tabIndex = -1; modalEl.querySelector(".box").focus();
+  modalEl.addEventListener("click", e => { if (e.target === modalEl) closeModal(); e.stopPropagation(); });
+  modalEl.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeModal(); });
+  modalEl.querySelector(".cx").onclick = closeModal;
+  return modalEl;
+}
+
+/* ---------- Restart: ask first, then wipe everything this game saved and start fresh ---------- */
 $("resetBtn").onclick = () => {
-  FOUND = new Set(); Object.assign(QS, { met: new Set(), bag: [], q: { main: { step: 0 } }, track: "main" });
-  try { localStorage.removeItem("plum-office-eggs"); localStorage.removeItem("plum-office-quests"); } catch (e) {}
-  syncEggs(); syncQuests(); toast("Starting over: quests, bag and Easter eggs are reset");
+  const m = openModal("Restart the game", `<h2>Restart the game?</h2>
+    <p>You'll lose all your progress: the Easter eggs you've found, the ornaments on the tree, your errands and what's in your bag. This can't be undone.</p>
+    <div class="row"><button class="btn" type="button" data-k="no">Keep playing</button><button class="btn danger" type="button" data-k="yes">Restart</button></div>`);
+  m.querySelector('[data-k="no"]').onclick = closeModal;
+  m.querySelector('[data-k="yes"]').onclick = () => {
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-postcard") localStorage.removeItem(k); } catch (e) {}
+    location.reload();
+  };
+  m.querySelector('[data-k="no"]').focus();
 };
+
+/* ---------- Progress: every Easter egg and every ornament on the tree. At 100%, a postcard ---------- */
+// The HubSpot form that collects postcard emails (portal 7937560). Until it's set, finishers still get
+// the congratulations, without the email box.
+const POSTCARD_FORM = "";
+const progress = () => { const n = FOUND.size + QS.orn.size, t = EGGS.length + ORNAMENTS.length; return { n, t, pct: Math.floor(n / t * 100) }; };
+let progShown = null;
+function syncProgress() {
+  const { n, t, pct } = progress();
+  $("progFill").style.width = pct + "%"; $("progPct").textContent = pct + "%";
+  $("progBtn").classList.toggle("done", n >= t);
+  $("progBtn").title = `Your progress: ${FOUND.size} of ${EGGS.length} Easter eggs, ${QS.orn.size} of ${ORNAMENTS.length} ornaments`;
+  // the first time you reach 100%, the postcard pops up (once the star is on the tree)
+  if (progShown !== null && progShown < t && n >= t) setTimeout(openPostcard, 2600);
+  progShown = n;
+}
+const postcardState = () => { try { return localStorage.getItem("plum-office-postcard"); } catch (e) { return null; } };
+function openPostcard() {
+  const { n, t } = progress();
+  if (n < t) {
+    toast(`${FOUND.size} of ${EGGS.length} Easter eggs and ${QS.orn.size} of ${ORNAMENTS.length} ornaments. Get them all for a surprise.`);
+    return;
+  }
+  const sent = postcardState() === "sent";
+  const m = openModal("You finished", `<h2>100%. You found everything!</h2>
+    <p>Every Easter egg, and every ornament on the tree. You know Plum better than some of our new joiners.</p>
+    ${sent ? `<p>You're on the list for a postcard. We'll be in touch if you're picked.</p><div class="row"><button class="btn play" type="button" data-k="ok">Back to the office</button></div>`
+    : POSTCARD_FORM ? `<p>We're sending postcards to a few people who finish. Leave your email, and we'll write to you for your address if you're picked.</p>
+    <form novalidate><input type="text" name="firstname" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
+    <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
+    <p class="err" aria-live="polite"></p>
+    <div class="row"><button class="btn" type="button" data-k="ok">No thanks</button><button class="btn play" type="submit">Send me a postcard</button></div>
+    <p class="fine">We'll only use your email to get in touch about the postcard.</p></form>`
+    : `<div class="row"><button class="btn play" type="button" data-k="ok">Back to the office</button></div>`}`);
+  m.querySelector('[data-k="ok"]').onclick = closeModal;
+  const f = m.querySelector("form"); if (!f) return;
+  f.email.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const email = f.email.value.trim(), name = f.firstname.value.trim(), err = f.querySelector(".err");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "That email doesn't look right."; f.email.focus(); return; }
+    err.textContent = ""; const go = f.querySelector('[type="submit"]'); go.disabled = true; go.textContent = "Sending…";
+    try {
+      const r = await fetch(`https://api.hsforms.com/submissions/v3/integration/submit/7937560/${POSTCARD_FORM}`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: [{ name: "email", value: email }].concat(name ? [{ name: "firstname", value: name }] : []), context: { pageUri: location.href, pageName: "Plum Office" } }) });
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem("plum-office-postcard", "sent"); } catch (e2) {}
+      m.querySelector(".box").innerHTML = `<button class="cx" aria-label="Close">×</button><h2>You're on the list</h2><p>Thanks! We'll write to you if you're picked for a postcard. Happy holidays.</p><div class="row"><button class="btn play" type="button">Back to the office</button></div>`;
+      m.querySelector(".cx").onclick = closeModal; m.querySelector(".row .btn").onclick = closeModal;
+    } catch (e3) { err.textContent = "That didn't go through. Please try again."; go.disabled = false; go.textContent = "Send me a postcard"; }
+  };
+}
+$("progBtn").onclick = e => { e.stopPropagation(); openPostcard(); };
+window.__progReady = true; syncProgress();
 $("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }

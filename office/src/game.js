@@ -118,7 +118,7 @@ ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a"
 const B = BOARDROOM, W10 = TENP;
 const SHELF = (() => { const [x0, y0] = pw(978, 330), [, y1] = pw(0, 385); return [x0, y0, x0 + 8, y1, 13]; })();
 const PRINT = [RX0 + .2, RY0 + 72, RY0 + 88];   // on the reception wall, past the sign
-const CLOCK_AT = [NPANTRY[0] + 40, .2];          // on the north wing's back wall, over the pantry counter
+const CLOCK_AT = [NPANTRY[0] + 40, 9.7];         // on the front of the cabinets over the north pantry counter
 const EGGS = [
   { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [B.x0 + 40, B.y0 + 7], open: () => openScreen(),
     box: () => quadY(B.y0 + .4, B.x0 + 16, B.x0 + 64, 12, 30) },
@@ -128,7 +128,7 @@ const EGGS = [
     box: () => [iso(SHELF[0], SHELF[1], 26), iso(SHELF[2], SHELF[1], 26), iso(SHELF[2], SHELF[3], 0), iso(SHELF[0], SHELF[3], 0)] },
   { id: "album", name: "The Humanise album", hint: "Look at the picture", stand: [RX0 + 18, RY0 + 84], open: () => openAlbum(),
     box: () => quadX(PRINT[0], PRINT[1], PRINT[2], 22, 40) },
-  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [CLOCK_AT[0], 22], open: () => openClock(),
+  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [CLOCK_AT[0], 30], open: () => openClock(),
     box: () => quadY(CLOCK_AT[1] + .2, CLOCK_AT[0] - 6, CLOCK_AT[0] + 6, 30, 42) },
   { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 42, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
     box: () => floorRect(PX0w + 30, PY0w, PX0w + 58, PY0w + 6, 30) },
@@ -155,6 +155,7 @@ function foundEgg(e) {
 }
 function syncEggs() {
   $("eggCount").textContent = `${FOUND.size}/${EGGS.length}`;
+  if (window.__progReady) syncProgress();
   if ($("eggTab")) $("eggTab").textContent = `${FOUND.size}/${EGGS.length}`;
   $("eggList").innerHTML = EGGS.map(e => `<li class="${FOUND.has(e.id) ? "got" : ""}">${FOUND.has(e.id) ? e.name : "Not found yet"}</li>`).join("");
 }

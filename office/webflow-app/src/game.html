@@ -9,6 +9,18 @@
 <meta name="claude:search" content="A first-person 3D walk through a festive company office. You explore the floor, talk to team leaders and teammates, find hidden Easter eggs and collect ornaments to fill a bare Christmas tree. Looks like a cosy illustrated office game with a mini map, glowing route and quests.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Walk round Plum's office, meet the team and find the Easter eggs. Holiday edition.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plum Office: Holiday edition">
+<meta property="og:description" content="Walk round our office, meet the team, find 12 Easter eggs and fill the Christmas tree.">
+<meta property="og:url" content="https://www.plumhq.com/office/">
+<meta property="og:image" content="https://www.plumhq.com/office/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Christmas tree in Plum's office, with the title Plum Office, Holiday edition">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Plum Office: Holiday edition">
+<meta name="twitter:description" content="Walk round our office, meet the team, find 12 Easter eggs and fill the Christmas tree.">
+<meta name="twitter:image" content="https://www.plumhq.com/office/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Caveat:wght@400&display=swap">
@@ -656,6 +668,21 @@ body.mlook .crosshair { display: block; }
 .menu .bagl li.none { color: var(--muted); font-size: 13px; }
 .joy.run { border-color: #d6545a; background: rgba(238,111,106,.25); }
 @media (max-width: 640px) { .hud .lbl { display: none; } .hud .chip { padding: 0 10px; } .quest { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px); max-width: calc(100vw - 160px); padding: 7px 10px; } .quest strong { font-size: 14px; } .quest .qk, .quest small { font-size: 10px; } .quest #questTask { font-size: 13px; line-height: 1.3; } }
+.hud .prog { gap: 8px; }
+.pbar { position: relative; width: 70px; height: 9px; border: 1.5px solid #2b2b2d; border-radius: 6px; background: #fff; overflow: hidden; }
+.pbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #ee6f6a, #ffd95c); transition: width .5s ease; }
+.prog.done .pbar i { background: #2f7f57; }
+@media (max-width: 640px) { .hud .prog .pbar { display: none; } .hud #menuBtn span { display: none; } .hud #menuBtn { padding: 8px 12px; } .hud .prog.done { background: #e3f2e9; } }
+.modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(29,16,48,.35); padding: 16px; }
+.modal .box { position: relative; width: min(400px, 100%); padding: 24px 24px 22px; background: #fff; color: #2b2b2e; border: 1px solid #3a3a3c; box-shadow: 5px 5px 0 #cfd6e2, 5px 5px 0 1px #3a3a3c; font-family: var(--font-label); }
+.modal h2 { font: 400 26px/1.15 "GT Alpina", Georgia, serif; letter-spacing: -.03em; margin: 0 0 10px; }
+.modal p { font-size: 15px; line-height: 1.45; margin: 0 0 14px; color: #3a3a3c; }
+.modal .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+.modal input { width: 100%; box-sizing: border-box; font: 400 16px var(--font-label); padding: 10px 12px; border: 1px solid #3a3a3c; border-radius: 0; margin: 0 0 10px; }
+.modal .fine { font-size: 12px; color: #6b6b70; margin: 4px 0 0; }
+.modal .err { color: #c0392b; font-size: 13px; min-height: 1em; margin: 0 0 6px; }
+.modal .cx { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #3a3a3c; }
+.btn.danger, .btn.danger:hover { --top: #d6545a; color: #fff; }
 .touch-only { display: none; }
 .key-only { display: contents; }
 @media (hover: none) { .touch-only { display: contents; } .key-only { display: none; } }
@@ -668,8 +695,9 @@ body.mlook .crosshair { display: block; }
 </div>
 <a class="byline" href="https://www.plumhq.com/" target="_blank" rel="noopener" aria-label="By Plum"><span>by</span><img class="logo-img" src="data:image/png;base64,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" alt="Plum"></a>
 <div class="hud">
-  <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
+  <button class="btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3h12v1.6H1zM1 6.2h12v1.6H1zM1 9.4h12V11H1z"/></svg><span>Menu</span></button>
   <span class="chip" title="Easter eggs found"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2z" fill="#ee6f6a"/><path d="M1 4.5h14V7H1z" fill="#d6545a"/><path d="M7 4.5h2V15H7z" fill="#ffd95c"/><path d="M8 4.5C6 1 3.5 1.5 4.6 3.5 5.3 4.5 8 4.5 8 4.5zm0 0c2-3.5 4.5-3 3.4-1-.7 1-3.4 1-3.4 1z" fill="none" stroke="#2b2b2d" stroke-width="1"/></svg><span class="lbl">Easter eggs</span> <b id="eggCount">0/10</b></span>
+  <button class="chip prog" id="progBtn" type="button" title="Your progress: Easter eggs and ornaments" aria-label="Progress"><span class="pbar" aria-hidden="true"><i id="progFill"></i></span><span id="progPct">0%</span></button>
   <span class="chip where" id="where">Reception</span>
   <button class="chip tree" id="treeBtn" type="button" title="The Christmas tree"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l3 4H9.5l3 4H11l3 4H2l3-4H3.5l3-4H5z" fill="#2f7f57" stroke="#2b2b2d" stroke-width=".8" stroke-linejoin="round"/><path d="M7 13h2v2H7z" fill="#a0522d"/></svg><span class="lbl">Tree</span> <b id="treeCount">0/14</b></button>
   <button class="chip bag" id="bagBtn" type="button" title="Your bag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10l-1 9H4z" fill="#e2a23b" stroke="#2b2b2d" stroke-width="1"/><path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="#2b2b2d" stroke-width="1.2"/></svg><span class="lbl">Bag</span> <b id="bagCount">0</b></button>
@@ -747,8 +775,9 @@ body.mlook .crosshair { display: block; }
     <div class="transport">
       <button class="btn play" id="resumeBtn" type="button">Back to the office</button>
       <button class="btn" id="helpBtn" type="button">How to play</button>
+      <button class="btn" id="resetBtn" type="button">Restart game</button>
     </div>
-    <p class="mlinks">On plumhq.com: <a class="cta-link" href="https://www.plumhq.com/book-a-demo" target="_blank" rel="noopener">Book a demo</a> · <a class="cta-link" href="https://www.plumhq.com/careers" target="_blank" rel="noopener">Careers</a> · <a class="cta-link" href="https://www.plumhq.com/about" target="_blank" rel="noopener">About Plum</a><button class="mreset" id="resetBtn" type="button">Start over</button></p>
+    <p class="mlinks">On plumhq.com: <a class="cta-link" href="https://www.plumhq.com/book-a-demo" target="_blank" rel="noopener">Book a demo</a> · <a class="cta-link" href="https://www.plumhq.com/careers" target="_blank" rel="noopener">Careers</a> · <a class="cta-link" href="https://www.plumhq.com/about" target="_blank" rel="noopener">About Plum</a></p>
   </footer>
 </aside>
 <div class="fade" id="fade" hidden></div>
@@ -4052,7 +4081,7 @@ ME.look = { skin: "#f1c8a5", hair: "#3b2618", hairStyle: "short", top: "#c8323a"
 const B = BOARDROOM, W10 = TENP;
 const SHELF = (() => { const [x0, y0] = pw(978, 330), [, y1] = pw(0, 385); return [x0, y0, x0 + 8, y1, 13]; })();
 const PRINT = [RX0 + .2, RY0 + 72, RY0 + 88];   // on the reception wall, past the sign
-const CLOCK_AT = [NPANTRY[0] + 40, .2];          // on the north wing's back wall, over the pantry counter
+const CLOCK_AT = [NPANTRY[0] + 40, 9.7];         // on the front of the cabinets over the north pantry counter
 const EGGS = [
   { id: "screen", name: "Plum TV", hint: "Watch Plum TV", stand: [B.x0 + 40, B.y0 + 7], open: () => openScreen(),
     box: () => quadY(B.y0 + .4, B.x0 + 16, B.x0 + 64, 12, 30) },
@@ -4062,7 +4091,7 @@ const EGGS = [
     box: () => [iso(SHELF[0], SHELF[1], 26), iso(SHELF[2], SHELF[1], 26), iso(SHELF[2], SHELF[3], 0), iso(SHELF[0], SHELF[3], 0)] },
   { id: "album", name: "The Humanise album", hint: "Look at the picture", stand: [RX0 + 18, RY0 + 84], open: () => openAlbum(),
     box: () => quadX(PRINT[0], PRINT[1], PRINT[2], 22, 40) },
-  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [CLOCK_AT[0], 22], open: () => openClock(),
+  { id: "clock", name: "The pantry clock", hint: "Check the time", stand: [CLOCK_AT[0], 30], open: () => openClock(),
     box: () => quadY(CLOCK_AT[1] + .2, CLOCK_AT[0] - 6, CLOCK_AT[0] + 6, 30, 42) },
   { id: "snack", name: "The snack shelf", hint: "Read a snack box", stand: [PX0w + 42, PY0w + 22], open: () => openSnack(Math.floor(Math.random() * SNACK_BOXES.length)),
     box: () => floorRect(PX0w + 30, PY0w, PX0w + 58, PY0w + 6, 30) },
@@ -4089,6 +4118,7 @@ function foundEgg(e) {
 }
 function syncEggs() {
   $("eggCount").textContent = `${FOUND.size}/${EGGS.length}`;
+  if (window.__progReady) syncProgress();
   if ($("eggTab")) $("eggTab").textContent = `${FOUND.size}/${EGGS.length}`;
   $("eggList").innerHTML = EGGS.map(e => `<li class="${FOUND.has(e.id) ? "got" : ""}">${FOUND.has(e.id) ? e.name : "Not found yet"}</li>`).join("");
 }
@@ -4595,7 +4625,7 @@ function buildWallThings() {
   EGG3.album = [RX0 + .9, py, 31, pwid, 18, "y"];
   // the clock over the north pantry
   const clk = canvasTex(200, 200, () => {});
-  panel(clk, CLOCK_AT[0], .9, 38, 11, 11, "S", { alpha: true });
+  panel(clk, CLOCK_AT[0], CLOCK_AT[1] + .15, 41, 10, 10, "S", { alpha: true });
   LIVE.push({ tex: clk, every: 15000, draw: (x, w) => {
     x.clearRect(0, 0, w, w); x.beginPath(); x.arc(100, 100, 94, 0, 7); x.fillStyle = "#ffffff"; x.fill(); x.lineWidth = 8; x.strokeStyle = "#2b2b2e"; x.stroke();
     for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; x.fillStyle = "#2b2b2e"; x.fillRect(100 + Math.sin(a) * 78 - 3, 100 - Math.cos(a) * 78 - 3, 6, 6); }
@@ -4603,7 +4633,7 @@ function buildWallThings() {
     x.lineCap = "round"; x.lineWidth = 9; x.beginPath(); x.moveTo(100, 100); x.lineTo(100 + Math.sin(hA) * 46, 100 - Math.cos(hA) * 46); x.stroke();
     x.lineWidth = 5; x.beginPath(); x.moveTo(100, 100); x.lineTo(100 + Math.sin(mA) * 70, 100 - Math.cos(mA) * 70); x.stroke();
   } });
-  EGG3.clock = [CLOCK_AT[0], 1, 38, 11, 11, "x"];
+  EGG3.clock = [CLOCK_AT[0], CLOCK_AT[1] + .3, 41, 10, 10, "x"];
   // the snack boxes on the pantry counter, and the bookshelf
   EGG3.snack = [PX0w + 4 + 30 + 12, PY0w + 4, 25, 28, 8, "x"];
   EGG3.shelf = [SHELF[0] - .5, (SHELF[1] + SHELF[3]) / 2, 15, SHELF[3] - SHELF[1], 30, "y"];
@@ -6119,6 +6149,7 @@ function buildOrnaments() {
 function paintTree() {
   for (const p of ORN_SPRITES) { const f = QS.orn.has(p.o.id); p.sp.material.map = ornTex(p.o, f); p.sp.material.needsUpdate = true; }
   const el = $("treeCount"); if (el) el.textContent = `${QS.orn.size}/${ORNAMENTS.length}`;
+  if (window.__progReady) syncProgress();
 }
 
 /* ---------- Looking at the tree: what you've collected, and the shadows still to find ---------- */
@@ -6710,6 +6741,8 @@ function placeCamera(dt) {
 /* ---------- Keys ---------- */
 const keyOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 addEventListener("keydown", e => {
+  // a dialog box on screen (restart, postcard) gets the keys first: Esc closes it, nothing moves behind it
+  if (modalEl) { if (e.key === "Escape") { e.preventDefault(); closeModal(); } return; }
   if (e.target.closest && e.target.closest("input, textarea")) return;
   const k = keyOf(e);
   if (dlg.open) {
@@ -7174,11 +7207,87 @@ $("resumeBtn").onclick = () => setMenu(false);
 $("menuBtn").onclick = e => { e.stopPropagation(); setMenu($("menu").hidden); };
 $("menuClose").onclick = () => setMenu(false);
 $("helpBtn").onclick = () => { setMenu(false); $("intro").hidden = false; };
+/* ---------- A small dialog box, for the restart check and the postcard ---------- */
+let modalEl = null;
+function closeModal() { if (!modalEl) return false; modalEl.remove(); modalEl = null; return true; }
+function openModal(label, html) {
+  closeModal(); setMenu(false);
+  if (document.pointerLockElement) document.exitPointerLock();
+  modalEl = document.createElement("div"); modalEl.className = "modal"; modalEl.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="${label}"><button class="cx" aria-label="Close">×</button>${html}</div>`;
+  document.body.appendChild(modalEl);
+  modalEl.querySelector(".box").tabIndex = -1; modalEl.querySelector(".box").focus();
+  modalEl.addEventListener("click", e => { if (e.target === modalEl) closeModal(); e.stopPropagation(); });
+  modalEl.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeModal(); });
+  modalEl.querySelector(".cx").onclick = closeModal;
+  return modalEl;
+}
+
+/* ---------- Restart: ask first, then wipe everything this game saved and start fresh ---------- */
 $("resetBtn").onclick = () => {
-  FOUND = new Set(); Object.assign(QS, { met: new Set(), bag: [], q: { main: { step: 0 } }, track: "main" });
-  try { localStorage.removeItem("plum-office-eggs"); localStorage.removeItem("plum-office-quests"); } catch (e) {}
-  syncEggs(); syncQuests(); toast("Starting over: quests, bag and Easter eggs are reset");
+  const m = openModal("Restart the game", `<h2>Restart the game?</h2>
+    <p>You'll lose all your progress: the Easter eggs you've found, the ornaments on the tree, your errands and what's in your bag. This can't be undone.</p>
+    <div class="row"><button class="btn" type="button" data-k="no">Keep playing</button><button class="btn danger" type="button" data-k="yes">Restart</button></div>`);
+  m.querySelector('[data-k="no"]').onclick = closeModal;
+  m.querySelector('[data-k="yes"]').onclick = () => {
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-postcard") localStorage.removeItem(k); } catch (e) {}
+    location.reload();
+  };
+  m.querySelector('[data-k="no"]').focus();
 };
+
+/* ---------- Progress: every Easter egg and every ornament on the tree. At 100%, a postcard ---------- */
+// The HubSpot form that collects postcard emails (portal 7937560). Until it's set, finishers still get
+// the congratulations, without the email box.
+const POSTCARD_FORM = "";
+const progress = () => { const n = FOUND.size + QS.orn.size, t = EGGS.length + ORNAMENTS.length; return { n, t, pct: Math.floor(n / t * 100) }; };
+let progShown = null;
+function syncProgress() {
+  const { n, t, pct } = progress();
+  $("progFill").style.width = pct + "%"; $("progPct").textContent = pct + "%";
+  $("progBtn").classList.toggle("done", n >= t);
+  $("progBtn").title = `Your progress: ${FOUND.size} of ${EGGS.length} Easter eggs, ${QS.orn.size} of ${ORNAMENTS.length} ornaments`;
+  // the first time you reach 100%, the postcard pops up (once the star is on the tree)
+  if (progShown !== null && progShown < t && n >= t) setTimeout(openPostcard, 2600);
+  progShown = n;
+}
+const postcardState = () => { try { return localStorage.getItem("plum-office-postcard"); } catch (e) { return null; } };
+function openPostcard() {
+  const { n, t } = progress();
+  if (n < t) {
+    toast(`${FOUND.size} of ${EGGS.length} Easter eggs and ${QS.orn.size} of ${ORNAMENTS.length} ornaments. Get them all for a surprise.`);
+    return;
+  }
+  const sent = postcardState() === "sent";
+  const m = openModal("You finished", `<h2>100%. You found everything!</h2>
+    <p>Every Easter egg, and every ornament on the tree. You know Plum better than some of our new joiners.</p>
+    ${sent ? `<p>You're on the list for a postcard. We'll be in touch if you're picked.</p><div class="row"><button class="btn play" type="button" data-k="ok">Back to the office</button></div>`
+    : POSTCARD_FORM ? `<p>We're sending postcards to a few people who finish. Leave your email, and we'll write to you for your address if you're picked.</p>
+    <form novalidate><input type="text" name="firstname" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
+    <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
+    <p class="err" aria-live="polite"></p>
+    <div class="row"><button class="btn" type="button" data-k="ok">No thanks</button><button class="btn play" type="submit">Send me a postcard</button></div>
+    <p class="fine">We'll only use your email to get in touch about the postcard.</p></form>`
+    : `<div class="row"><button class="btn play" type="button" data-k="ok">Back to the office</button></div>`}`);
+  m.querySelector('[data-k="ok"]').onclick = closeModal;
+  const f = m.querySelector("form"); if (!f) return;
+  f.email.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const email = f.email.value.trim(), name = f.firstname.value.trim(), err = f.querySelector(".err");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "That email doesn't look right."; f.email.focus(); return; }
+    err.textContent = ""; const go = f.querySelector('[type="submit"]'); go.disabled = true; go.textContent = "Sending…";
+    try {
+      const r = await fetch(`https://api.hsforms.com/submissions/v3/integration/submit/7937560/${POSTCARD_FORM}`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: [{ name: "email", value: email }].concat(name ? [{ name: "firstname", value: name }] : []), context: { pageUri: location.href, pageName: "Plum Office" } }) });
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem("plum-office-postcard", "sent"); } catch (e2) {}
+      m.querySelector(".box").innerHTML = `<button class="cx" aria-label="Close">×</button><h2>You're on the list</h2><p>Thanks! We'll write to you if you're picked for a postcard. Happy holidays.</p><div class="row"><button class="btn play" type="button">Back to the office</button></div>`;
+      m.querySelector(".cx").onclick = closeModal; m.querySelector(".row .btn").onclick = closeModal;
+    } catch (e3) { err.textContent = "That didn't go through. Please try again."; go.disabled = false; go.textContent = "Send me a postcard"; }
+  };
+}
+$("progBtn").onclick = e => { e.stopPropagation(); openPostcard(); };
+window.__progReady = true; syncProgress();
 $("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
