@@ -314,7 +314,7 @@ function tapAt(cx, cy) {
 
 /* ---------- What's in reach: people and Easter eggs ---------- */
 const standNear = (x, y) => { if (canStand(x, y)) return [x, y]; const i = nearestFree(x, y); return i >= 0 ? [(i % GW) * CELL + 2, Math.floor(i / GW) * CELL + 2] : [x, y]; };
-const personTarget = m => ({ kind: "npc", m, pos: () => [m.x, m.y, m.seated ? 31 : 38], label: `Talk to ${m.leader ? m.name.split(" ")[0] : "them"}`, use: () => talkTo(m),
+const personTarget = m => ({ kind: "npc", m, pos: () => [m.x, m.y, m.seated ? 31 : 38], label: `Talk to ${m.leader || m.named ? m.name.split(" ")[0] : "them"}`, use: () => talkTo(m),
   stand: () => m.stand && !m.walker ? m.stand : standNear(m.x - Math.cos(angTo(m.x, m.y)) * 12, m.y - Math.sin(angTo(m.x, m.y)) * 12) });
 const TARGETS = [
   ...NPCS.map(personTarget), ...CROWD.map(personTarget),
