@@ -682,6 +682,10 @@ body.mlook .crosshair { display: block; }
 .modal .fine { font-size: 12px; color: #6b6b70; margin: 4px 0 0; }
 .modal .err { color: #c0392b; font-size: 13px; min-height: 1em; margin: 0 0 6px; }
 .modal .cx { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #3a3a3c; }
+.modal .box.wide { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+.modal canvas.card { display: block; width: 100%; height: auto; aspect-ratio: 1; border: 1px solid #3a3a3c; margin: 0 0 12px; background: #f6dfe8; }
+.modal .row.share { justify-content: flex-start; margin: 0 0 4px; }
+.modal .fine a { color: inherit; }
 .btn.danger, .btn.danger:hover { --top: #d6545a; color: #fff; }
 .touch-only { display: none; }
 .key-only { display: contents; }
@@ -7229,16 +7233,13 @@ $("resetBtn").onclick = () => {
     <div class="row"><button class="btn" type="button" data-k="no">Keep playing</button><button class="btn danger" type="button" data-k="yes">Restart</button></div>`);
   m.querySelector('[data-k="no"]').onclick = closeModal;
   m.querySelector('[data-k="yes"]').onclick = () => {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-postcard") localStorage.removeItem(k); } catch (e) {}
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-visitor" && k !== "plum-office-name") localStorage.removeItem(k); } catch (e) {}
     location.reload();
   };
   m.querySelector('[data-k="no"]').focus();
 };
 
-/* ---------- Progress: every Easter egg and every ornament on the tree. At 100%, a postcard ---------- */
-// The HubSpot form that collects postcard emails (portal 7937560). Until it's set, finishers still get
-// the congratulations, without the email box.
-const POSTCARD_FORM = "";
+/* ---------- Progress: every Easter egg and every ornament on the tree. At 100%, your own card to post ---------- */
 const progress = () => { const n = FOUND.size + QS.orn.size, t = EGGS.length + ORNAMENTS.length; return { n, t, pct: Math.floor(n / t * 100) }; };
 let progShown = null;
 function syncProgress() {
@@ -7246,47 +7247,84 @@ function syncProgress() {
   $("progFill").style.width = pct + "%"; $("progPct").textContent = pct + "%";
   $("progBtn").classList.toggle("done", n >= t);
   $("progBtn").title = `Your progress: ${FOUND.size} of ${EGGS.length} Easter eggs, ${QS.orn.size} of ${ORNAMENTS.length} ornaments`;
-  // the first time you reach 100%, the postcard pops up (once the star is on the tree)
-  if (progShown !== null && progShown < t && n >= t) setTimeout(openPostcard, 2600);
+  if (n >= t && !store("plum-office-done")) store("plum-office-done", String(playSecs()));
+  // the moment you reach 100%, your card pops up
+  if (progShown !== null && progShown < t && n >= t) setTimeout(openShareCard, 2600);
   progShown = n;
 }
-const postcardState = () => { try { return localStorage.getItem("plum-office-postcard"); } catch (e) { return null; } };
-function openPostcard() {
-  const { n, t } = progress();
-  if (n < t) {
-    toast(`${FOUND.size} of ${EGGS.length} Easter eggs and ${QS.orn.size} of ${ORNAMENTS.length} ornaments. Get them all for a surprise.`);
-    return;
-  }
-  const sent = postcardState() === "sent";
-  const m = openModal("You finished", `<h2>100%. You found everything!</h2>
-    <p>Every Easter egg, and every ornament on the tree. You know Plum better than some of our new joiners.</p>
-    ${sent ? `<p>You're on the list for a postcard. We'll be in touch if you're picked.</p><div class="row"><button class="btn play" type="button" data-k="ok">Back to the office</button></div>`
-    : POSTCARD_FORM ? `<p>We're sending postcards to a few people who finish. Leave your email, and we'll write to you for your address if you're picked.</p>
-    <form novalidate><input type="text" name="firstname" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
-    <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
-    <p class="err" aria-live="polite"></p>
-    <div class="row"><button class="btn" type="button" data-k="ok">No thanks</button><button class="btn play" type="submit">Send me a postcard</button></div>
-    <p class="fine">We'll only use your email to get in touch about the postcard.</p></form>`
-    : `<div class="row"><button class="btn play" type="button" data-k="ok">Back to the office</button></div>`}`);
-  m.querySelector('[data-k="ok"]').onclick = closeModal;
-  const f = m.querySelector("form"); if (!f) return;
-  f.email.focus();
-  f.onsubmit = async e => {
-    e.preventDefault();
-    const email = f.email.value.trim(), name = f.firstname.value.trim(), err = f.querySelector(".err");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "That email doesn't look right."; f.email.focus(); return; }
-    err.textContent = ""; const go = f.querySelector('[type="submit"]'); go.disabled = true; go.textContent = "Sending…";
-    try {
-      const r = await fetch(`https://api.hsforms.com/submissions/v3/integration/submit/7937560/${POSTCARD_FORM}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: [{ name: "email", value: email }].concat(name ? [{ name: "firstname", value: name }] : []), context: { pageUri: location.href, pageName: "Plum Office" } }) });
-      if (!r.ok) throw new Error(r.status);
-      try { localStorage.setItem("plum-office-postcard", "sent"); } catch (e2) {}
-      m.querySelector(".box").innerHTML = `<button class="cx" aria-label="Close">×</button><h2>You're on the list</h2><p>Thanks! We'll write to you if you're picked for a postcard. Happy holidays.</p><div class="row"><button class="btn play" type="button">Back to the office</button></div>`;
-      m.querySelector(".cx").onclick = closeModal; m.querySelector(".row .btn").onclick = closeModal;
-    } catch (e3) { err.textContent = "That didn't go through. Please try again."; go.disabled = false; go.textContent = "Send me a postcard"; }
-  };
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+/* ---------- How long you've played: counted while the page is open and in front ---------- */
+let playT = +(store("plum-office-time") || 0), playLast = performance.now();
+const playSecs = () => Math.round(playT);
+setInterval(() => { const now = performance.now(); if (!document.hidden && $("intro").hidden) playT += (now - playLast) / 1000; playLast = now; store("plum-office-time", String(Math.round(playT))); }, 5000);
+// your visitor number: made up once, and the same every time you look at your card
+const visitorNo = () => { let v = store("plum-office-visitor"); if (!v) { v = String(1000 + Math.floor(Math.random() * 9000)); store("plum-office-visitor", v); } return v; };
+const fmtTime = s => s < 60 ? "under a minute" : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} hr ${Math.round(s % 3600 / 60)} min`;
+
+/* ---------- Your card: something of your own to post when you've found everything ---------- */
+const WAVE_IMG = "data:image/jpeg;base64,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";
+const SHARE_URL = "https://www.plumhq.com/office";
+let waveImg = null;
+async function drawCard(cv, name) {
+  const c = cv.getContext("2d"), W = 1080, H = 1080; cv.width = W; cv.height = H;
+  if (!waveImg) { waveImg = new Image(); waveImg.src = WAVE_IMG; await waveImg.decode().catch(() => {}); }
+  const logo = document.querySelector(".byline img");
+  try { await Promise.all(['400 60px "GT Alpina"', 'italic 300 60px "GT Alpina"', '400 30px "Passenger Sans"'].map(f => document.fonts.load(f))); } catch (e) {}
+  c.fillStyle = "#f6dfe8"; c.fillRect(0, 0, W, H);
+  // the logo, as in the menu
+  if (logo && logo.naturalWidth) { const h = 62, w = logo.naturalWidth / logo.naturalHeight * h; c.drawImage(logo, 80, 78, w, h); c.fillStyle = "#1d1d1f"; c.font = 'italic 300 76px "GT Alpina", Georgia, serif'; c.textBaseline = "alphabetic"; c.fillText("Office", 80 + w + 18, 136); }
+  // the big line
+  c.fillStyle = "#1d1d1f"; c.font = '400 84px "GT Alpina", Georgia, serif'; c.letterSpacing = "-2px";
+  ["I found all " + EGGS.length, "Easter eggs and", "filled the tree."].forEach((t, k) => c.fillText(t, 80, 318 + k * 96));
+  c.letterSpacing = "0px";
+  // Lincy, waving
+  if (waveImg.naturalWidth) c.drawImage(waveImg, W - 470, H - 619, 470, 619);
+  // the details
+  c.font = '400 34px "Passenger Sans", sans-serif'; c.fillStyle = "#3a3a3c";
+  const done = +(store("plum-office-done") || playSecs()), when = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const rows = [name ? name.slice(0, 28) : null, `Finished in ${fmtTime(done)}`, `Card No. ${visitorNo()} · ${when}`].filter(Boolean);
+  rows.forEach((t, k) => { c.fillStyle = k === 0 && name ? "#1d1d1f" : "#3a3a3c"; c.fillText(t, 80, 700 + k * 52); });
+  c.fillStyle = "#d6545a"; c.font = '400 32px "Passenger Sans", sans-serif'; c.fillText("plumhq.com/office", 80, H - 84);
 }
-$("progBtn").onclick = e => { e.stopPropagation(); openPostcard(); };
+function shareText(site) {
+  const done = +(store("plum-office-done") || playSecs());
+  return site === "x" ? `I found all ${EGGS.length} Easter eggs and filled the Christmas tree in @getplumhq's office, in ${fmtTime(done)}. Can you beat that? 🎄`
+    : `I found all ${EGGS.length} Easter eggs and filled the Christmas tree in Plum's office, in ${fmtTime(done)}. Can you beat that? 🎄\n\nWalk round it yourself: ${SHARE_URL}`;
+}
+function openShareCard() {
+  const { n, t } = progress();
+  if (n < t) { toast(`${FOUND.size} of ${EGGS.length} Easter eggs and ${QS.orn.size} of ${ORNAMENTS.length} ornaments. Get them all for a surprise.`); return; }
+  const m = openModal("You found everything", `<h2>100%. You found everything!</h2>
+    <p>Here's your card. Post it on LinkedIn or X, tag Plum, and we'll send you a postcard.</p>
+    <canvas class="card" width="1080" height="1080" aria-label="Your Plum Office card"></canvas>
+    <input type="text" name="name" placeholder="Add your name to the card" maxlength="28" autocomplete="name" aria-label="Your name, for the card">
+    <div class="row share"><button class="btn" type="button" data-k="dl">Download card</button><button class="btn" type="button" data-k="li">Share on LinkedIn</button><button class="btn" type="button" data-k="x">Share on X</button></div>
+    <p class="fine">Tag <a href="https://www.linkedin.com/company/plumhq/" target="_blank" rel="noopener">Plum</a> on LinkedIn or <a href="https://x.com/getplumhq" target="_blank" rel="noopener">@getplumhq</a> on X, and add your card to the post. We'll message you for your address.</p>`);
+  m.querySelector(".box").classList.add("wide");
+  const cv = m.querySelector("canvas.card"), inp = m.querySelector('input[name="name"]');
+  inp.value = store("plum-office-name") || "";
+  const redraw = () => drawCard(cv, inp.value.trim());
+  redraw(); inp.addEventListener("input", () => { store("plum-office-name", inp.value.trim()); redraw(); });
+  const blob = () => new Promise(r => cv.toBlob(r, "image/png"));
+  const download = async () => { const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "plum-office-card.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  // on phones, share the card itself straight to the app; elsewhere, download it and open the post
+  const shareTo = async site => {
+    const b = await blob(), file = new File([b], "plum-office-card.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ files: [file], text: shareText(site) + (site === "x" ? " " + SHARE_URL : "") }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    await download();
+    const url = site === "x" ? `https://x.com/intent/post?text=${encodeURIComponent(shareText("x"))}&url=${encodeURIComponent(SHARE_URL)}`
+      : `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareText("li"))}`;
+    window.open(url, "_blank", "noopener");
+    toast("Your card is downloaded. Add it to the post, and tag Plum!");
+  };
+  m.querySelector('[data-k="dl"]').onclick = download;
+  m.querySelector('[data-k="li"]').onclick = () => shareTo("li");
+  m.querySelector('[data-k="x"]').onclick = () => shareTo("x");
+}
+$("progBtn").onclick = e => { e.stopPropagation(); openShareCard(); };
 window.__progReady = true; syncProgress();
 $("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
