@@ -518,8 +518,10 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .gotomenu[hidden] { display: none; }
 .gotomenu button { text-align: left; padding: 8px 10px; border: 0; background: none; color: #2b2b2d; cursor: pointer; font: 400 14px/1.2 var(--font-label); }
 .gotomenu button:hover, .gotomenu button:focus-visible { background: #f3f7fb; outline: none; }
-.mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 168px; height: 140px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
+.mini { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 50px); z-index: 5; width: 190px; height: 240px; background: #f6f3ee; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #cfd6e2, 2px 2px 0 #cfd6e2, 3px 3px 0 #cfd6e2, 3px 3px 0 1px #3a3a3c; cursor: pointer; }
 .mini canvas { width: 100%; height: 100%; display: block; }
+.mini.flash { animation: miniFlash 1.1s ease-in-out 4; }
+@keyframes miniFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,217,92,0); outline: 3px solid rgba(214,84,90,0); } 50% { box-shadow: 0 0 0 6px rgba(255,217,92,.9); outline: 3px solid #d6545a; } }
 .mini span { position: absolute; left: 6px; bottom: 4px; font: 400 10px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: #6b6b6e; pointer-events: none; }
 .prompt { position: fixed; z-index: 4; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 5px 9px; background: #2b2b2d; color: #fff; font: 400 13px/1 var(--font-label); white-space: nowrap; }
 .prompt kbd { font: 400 11px/1 var(--font-label); padding: 2px 5px; background: #fff; color: #2b2b2d; }
@@ -569,7 +571,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .intro .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 15px; }
 .intro .keys kbd { font: 400 12px/1 var(--font-label); padding: 4px 7px; border: 1px solid #3a3a3c; box-shadow: 1px 1px 0 #3a3a3c; background: #fff; color: #2b2b2d; white-space: nowrap; justify-self: start; }
 @media (max-width: 640px) {
-  .mini { width: 120px; height: 100px; }
+  .mini { width: 112px; height: 146px; }
   .dlg-box { grid-template-columns: 64px 1fr; gap: 10px; padding: 12px 14px 16px 12px; }
   .dlg .face { width: 64px; height: 64px; }
   .dlg p.say { font-size: 15px; }
@@ -603,7 +605,7 @@ canvas#officeX { position: absolute; inset: 0; display: block; outline: none; cu
 .bigmap .bl span { display: inline-flex; align-items: center; gap: 6px; }
 .bigmap .bl i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
 .bigmap .bl .you { background: #ee6f6a; clip-path: polygon(100% 50%, 0 0, 30% 50%, 0 100%); border-radius: 0; }
-.bigmap .bl .goal { background: #ee6f6a; border: 1px solid #2b2b2d; }
+.bigmap .bl .goal { background: radial-gradient(circle, #d6545a 0 28%, #ffd95c 32%); border: 1px solid #2b2b2d; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
 .bigmap .bl .lead { background: #5b6ee1; }
 .bigmap .bl .star { background: #e2a23b; }
 .bigmap .bl .walk { background: #e8cfa9; border-radius: 2px; width: 18px; }
@@ -710,7 +712,7 @@ body.mlook .crosshair { display: block; }
 </button>
 <div class="crosshair" aria-hidden="true"></div>
 <div class="lookhint" id="lookHint" hidden>Click to look around with your mouse · Esc for the menu</div>
-<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="336" height="280"></canvas><span>Map · tap to open</span></div>
+<div class="mini" title="Tap the map to walk there"><canvas id="mini" width="380" height="480"></canvas><span>Map · tap to open</span></div>
 <div class="prompt" id="prompt" hidden><kbd>Space</kbd><span id="promptText"></span></div>
 <div class="hint" id="hint" hidden></div>
 <div class="dlg" id="dlg" role="dialog" aria-live="polite" aria-label="Conversation" hidden>
@@ -5739,9 +5741,9 @@ const QUESTS = [
       { who: "Akshay", task: () => "Bring both sign-offs to AG", need: "Sarthak's sign-off", needAlso: "CP's sign-off", say: ["Both of them? In one go? You're hired.", "Kidding. Mostly. Here, an honorary sales badge. Thank you!"] },
     ] },
   { id: "agreement", giver: "Aditya", title: "The partner agreement", reward: "Partnerships pin",
-    offer: ["Perfect timing, actually.", "I just sent a signed partner agreement to the printer by the copier. Could you fetch it for me before someone takes it by mistake?"],
+    offer: ["Perfect timing, actually.", "I just sent a signed partner agreement to the printer. Look for it on your map. Could you fetch it for me before someone takes it by mistake?"],
     steps: [
-      { thing: "copier", task: () => "Pick up the agreement from the copier", take: "Partner agreement", got: "Still warm from the printer." },
+      { thing: "copier", task: () => "Pick up the agreement from the printer", take: "Partner agreement", got: "Still warm from the printer." },
       { who: "Aditya", task: () => "Bring the agreement to Aditya", need: "Partner agreement", say: ["That's the one. Thank you!", "One more insurer and claims move even faster. Here, a partnerships pin for your trouble."] },
     ] },
   { id: "soeb", giver: "Saurabh", title: "A copy of SOEB", reward: "Plum laptop sticker",
@@ -5803,7 +5805,7 @@ const THINGS = (() => {
   const cnt = FURNITURE.find(f => f.kind === "counter" && f.col === MAROON);
   if (cnt) L.push({ id: "coffee", name: "Coffee machine", pos: [cnt.x0 + 16.5, cnt.y0 + 5, 27], stand: [cnt.x0 + 16.5, cnt.y1 + 12], idle: "The coffee machine hums away. Someone round here probably needs a coffee." });
   const cop = FURNITURE.find(f => f.kind === "copier");
-  if (cop) L.push({ id: "copier", name: "Copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
+  if (cop) L.push({ id: "copier", name: "Printer and copier", pos: [(cop.x0 + cop.x1) / 2, (cop.y0 + cop.y1) / 2, 22], stand: [(cop.x0 + cop.x1) / 2, cop.y1 + 14], idle: "The copier whirrs. Nothing in the tray right now." });
   const rec = FURNITURE.find(f => f.kind === "recdesk");
   if (rec) L.push({ id: "reception", name: "Reception desk", pos: [(rec.x0 + rec.x1) / 2, (rec.y0 + rec.y1) / 2, 21], stand: [rec.x1 + 14, (rec.y0 + rec.y1) / 2], idle: "Reception. A bowl of sweets, a visitors' book and a lot of holiday cards." });
   // the Christmas tree at reception, to see what you've collected
@@ -5931,9 +5933,9 @@ $("bagBtn").addEventListener("click", e => { e.stopPropagation(); setMenu(true, 
 function questGoal() {
   const q = trackedQuest(); if (!q) return null;
   const s = curStep(q); if (!s) return null;
-  if (s.ornAll) { let best = null, bd = Infinity; for (const m of NPCS) { const o = ORN_OF(firstOf(m)); if (!o || o.kind === "star" || QS.orn.has(o.id)) continue; const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best } : null; }
-  if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14 } : null; }
-  const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m } : null;
+  if (s.ornAll) { let best = null, bd = Infinity; for (const m of NPCS) { const o = ORN_OF(firstOf(m)); if (!o || o.kind === "star" || QS.orn.has(o.id)) continue; const d = Math.hypot(m.x - ME.x, m.y - ME.y); if (d < bd) { bd = d; best = m; } } return best ? { x: best.x, y: best.y, z: best.seated ? 44 : 50, m: best, label: best.name.split(" ")[0] } : null; }
+  if (s.thing) { const th = THINGS.find(t => t.id === s.thing); return th ? { x: th.pos[0], y: th.pos[1], z: th.pos[2] + 14, label: th.id === "copier" ? "Printer" : th.name } : null; }
+  const m = leaderBy(s.who); return m ? { x: m.x, y: m.y, z: m.seated ? 44 : 50, m, label: m.name.split(" ")[0] } : null;
 }
 
 /* ---------- Markers in the office: a star over anyone with an errand for you, and an arrow to where you're going ---------- */
@@ -6508,11 +6510,22 @@ function paintRoute(c, s, big, now) {
     c.setLineDash([(big ? 7 : 5) / s, (big ? 6 : 4) / s]); c.lineDashOffset = -now / 60 / s;
     c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.restore();
   }
-  if (g) {
-    const pulse = (now / 900) % 1, r0 = (big ? 7 : 5) / s;
-    c.strokeStyle = `rgba(238,111,106,${1 - pulse})`; c.lineWidth = 2 / s; c.beginPath(); c.arc(g.x, g.y, r0 + pulse * 14 / s, 0, 7); c.stroke();
-    c.fillStyle = "#ee6f6a"; c.strokeStyle = "#2b2b2d"; c.lineWidth = 1.4 / s; c.beginPath(); c.arc(g.x, g.y, r0, 0, 7); c.fill(); c.stroke();
+  if (g) paintGoal(c, s, big, now, g);
+}
+// where you're going: a big yellow pin with its name, and rings that pulse out from it
+function paintGoal(c, s, big, now, g) {
+  const u = 1 / s, R = (big ? 9 : 6.5) * u;
+  for (const k of [0, .5]) { const p = (now / 1100 + k) % 1; c.strokeStyle = `rgba(214,84,90,${.9 * (1 - p)})`; c.lineWidth = (big ? 3 : 2.2) * u; c.beginPath(); c.arc(g.x, g.y, R * .6 + p * (big ? 30 : 22) * u, 0, 7); c.stroke(); }
+  const H = R * 2.6, bob = Math.sin(now / 260) * 1.5 * u, tx = g.x, ty = g.y - H + bob;
+  c.save(); c.lineWidth = 1.6 * u; c.strokeStyle = "#2b2b2d"; c.fillStyle = "#ffd95c";
+  c.beginPath(); c.moveTo(g.x, g.y + bob * 0); c.lineTo(tx - R * .75, ty + R * .55); c.arc(tx, ty, R, Math.PI * .8, Math.PI * .2); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = "#d6545a"; c.beginPath(); c.arc(tx, ty, R * .42, 0, 7); c.fill();
+  if (g.label) {
+    c.font = `400 ${(big ? 13 : 10.5) * u}px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
+    const w = c.measureText(g.label).width + 10 * u, h = (big ? 19 : 15) * u, ly = ty - R - h / 2 - 3 * u;
+    c.fillStyle = "#2b2b2d"; c.fillRect(tx - w / 2, ly - h / 2, w, h); c.fillStyle = "#ffffff"; c.fillText(g.label, tx, ly + .5 * u);
   }
+  c.restore();
 }
 function paintYou(c, s, big) {
   const R = big ? 40 : 60;
@@ -6569,12 +6582,21 @@ function drawBigMap(now) {
     c.fillStyle = "#2b2b2d"; c.fillText((l && l.nick) || m.name.split(" ")[0], m.x, m.y + r + 1.5 * dpr / s);
   }
   if (TREE_AT) { c.font = `400 ${16 * dpr / s}px ${FONT}`; c.textBaseline = "middle"; c.fillText("🎄", TREE_AT[0], TREE_AT[1]); }
+  paintPrinter(c, s / dpr, true);
   paintRoute(c, s / dpr, true, now);
   paintYou(c, s / dpr, true);
 }
 
 /* ---------- The small map in the corner ---------- */
-let miniBase2 = null;
+let miniBase2 = null, miniGoalKey = null, miniFlashT = 0;
+// the printer, which people kept looking for
+function paintPrinter(c, s, big) {
+  const th = THINGS.find(t => t.id === "copier"); if (!th) return;
+  const u = 1 / s, [x, y] = th.pos; c.save(); c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = `400 ${(big ? 15 : 11) * u}px ${FONT}`; c.fillText("🖨️", x, y);
+  if (big) { c.font = `400 ${11 * u}px ${FONT}`; c.fillStyle = "#2b2b2d"; c.fillText("Printer", x, y + 14 * u); }
+  c.restore();
+}
 function drawMini2(now) {
   const w = mini.width, h = mini.height, s = Math.min(w / WX, h / WY) * .94, ox = (w - WX * s) / 2, oy = (h - WY * s) / 2;
   if (!miniBase2) {
@@ -6584,8 +6606,13 @@ function drawMini2(now) {
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, w, h); mctx.drawImage(miniBase2, 0, 0);
   mctx.setTransform(s, 0, 0, s, ox, oy); mini._t = { s, ox, oy };
   for (const m of NPCS) { const e = offerFrom(m); mctx.fillStyle = e ? "#e2a23b" : "#5b6ee1"; mctx.beginPath(); mctx.arc(m.x, m.y, (e ? 3.8 : 2.8) / s, 0, 7); mctx.fill(); }
+  paintPrinter(mctx, s, false);
   paintRoute(mctx, s, false, now);
   paintYou(mctx, s, false);
+  // a new place to go: the small map glows for a few seconds so you look at it
+  const g = routeGoal(), tq = g && trackedQuest(), key = g ? curStep(tq) : null;
+  if (g && key !== miniGoalKey) { mini.parentElement.classList.remove("flash"); void mini.offsetWidth; mini.parentElement.classList.add("flash"); clearTimeout(miniFlashT); miniFlashT = setTimeout(() => mini.parentElement.classList.remove("flash"), 4500); }
+  miniGoalKey = key;
 }
 function updateMaps(now) { updateRoute(now); updateTrail(now); drawMini2(now); drawBigMap(now); }
 
