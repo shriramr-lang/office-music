@@ -156,6 +156,7 @@ function advance(q, late, quiet) {
 }
 function finishQuest(q, late) {
   const st = QS.q[q.id]; st.done = true; delete st.t0;
+  track("quest_complete", { quest_id: q.id });
   let reward = q.reward;
   if (q.timer && !late) reward = "Speedy runner badge";
   if (reward) bagAdd(reward);
@@ -170,6 +171,7 @@ function finishQuest(q, late) {
 }
 function acceptQuest(q) {
   QS.q[q.id] = { step: 0 };
+  track("quest_start", { quest_id: q.id });
   if (q.timer) QS.q[q.id].t0 = performance.now();
   if (q.give) bagAdd(q.give);
   QS.track = q.id;
@@ -182,6 +184,7 @@ const MAP_NEXT = { q: null };
 function metLeader(m) {
   const f = firstOf(m); if (!f || QS.met.has(f)) return;
   QS.met.add(f);
+  track("leader_met", { leader: f, leaders_met: QS.met.size });
   saveQS(); syncQuests();
 }
 // using a thing: pick up what a quest needs from it, or just have a look

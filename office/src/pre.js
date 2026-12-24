@@ -2,6 +2,11 @@
    The isometric crayon drawing from Office Harmony, on a floor built from the office's floor plan.
    World units: x right along the plan, y down it, z up. iso() projects into a logical frame; the
    camera scales and moves that frame to follow you. */
+/* ---------- Analytics: game moments go to Google Tag Manager's dataLayer, which sends them on to GA.
+   On plumhq.com the GTM container loads; elsewhere the pushes just sit in the array and go nowhere. ---------- */
+window.dataLayer = window.dataLayer || [];
+function track(event, params) { try { window.dataLayer.push(Object.assign({ event: "office_" + event }, params || {})); } catch (e) {} }
+
 const $ = id => document.getElementById(id);
 const K = 0.9, WH = 56;
 const OX = 987 * K + 40, OY = WH * K + 40;

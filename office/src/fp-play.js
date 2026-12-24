@@ -642,8 +642,8 @@ $("resetBtn").onclick = () => {
     <div class="row"><button class="btn" type="button" data-k="no">Keep playing</button><button class="btn danger" type="button" data-k="yes">Restart</button></div>`);
   m.querySelector('[data-k="no"]').onclick = closeModal;
   m.querySelector('[data-k="yes"]').onclick = () => {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-visitor" && k !== "plum-office-name") localStorage.removeItem(k); } catch (e) {}
-    location.reload();
+    track("restart", { progress_pct: progress().pct }); try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-visitor" && k !== "plum-office-name") localStorage.removeItem(k); } catch (e) {}
+    setTimeout(() => location.reload(), 400);   // a moment for the restart to reach analytics
   };
   m.querySelector('[data-k="no"]').focus();
 };
@@ -656,7 +656,7 @@ function syncProgress() {
   $("progFill").style.width = pct + "%"; $("progPct").textContent = pct + "%";
   $("progBtn").classList.toggle("done", n >= t);
   $("progBtn").title = `Your progress: ${FOUND.size} of ${EGGS.length} Easter eggs, ${QS.orn.size} of ${ORNAMENTS.length} ornaments`;
-  if (n >= t && !store("plum-office-done")) store("plum-office-done", String(playSecs()));
+  if (n >= t && !store("plum-office-done")) { store("plum-office-done", String(playSecs())); track("complete", { play_seconds: playSecs() }); }
   // the moment you reach 100%, your card pops up
   if (progShown !== null && progShown < t && n >= t) setTimeout(openShareCard, 2600);
   progShown = n;
@@ -719,6 +719,7 @@ function openShareCard() {
   const download = async () => { const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "plum-office-card.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   // on phones, share the card itself straight to the app; elsewhere, download it and open the post
   const shareTo = async site => {
+    track("share_card", { method: site === "x" ? "x" : "linkedin" });
     const b = await blob(), file = new File([b], "plum-office-card.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ files: [file], text: shareText(site) + (site === "x" ? " " + SHARE_URL : "") }); return; } catch (e) { if (e.name === "AbortError") return; }
@@ -729,13 +730,13 @@ function openShareCard() {
     window.open(url, "_blank", "noopener");
     toast("Your card is downloaded. Add it to the post, and tag Plum!");
   };
-  m.querySelector('[data-k="dl"]').onclick = download;
+  m.querySelector('[data-k="dl"]').onclick = () => { track("share_card", { method: "download" }); download(); };
   m.querySelector('[data-k="li"]').onclick = () => shareTo("li");
   m.querySelector('[data-k="x"]').onclick = () => shareTo("x");
 }
 $("progBtn").onclick = e => { e.stopPropagation(); openShareCard(); };
 window.__progReady = true; syncProgress();
-$("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
+$("introGo").onclick = () => { track("start", { returning: !!store("plum-office-seen") }); $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
 let seen = false;

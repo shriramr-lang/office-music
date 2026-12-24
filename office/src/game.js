@@ -147,6 +147,7 @@ try { FOUND = new Set(JSON.parse(localStorage.getItem("plum-office-eggs") || "[]
 function foundEgg(e) {
   if (FOUND.has(e.id)) return;
   FOUND.add(e.id);
+  track("egg_found", { egg_id: e.id, eggs_found: FOUND.size });
   try { localStorage.setItem("plum-office-eggs", JSON.stringify([...FOUND])); } catch (err) {}
   syncEggs();
   celebrate(e.pos || [e.stand[0], e.stand[1], 30], 60);

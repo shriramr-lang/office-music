@@ -794,6 +794,11 @@ body.mlook .crosshair { display: block; }
    The isometric crayon drawing from Office Harmony, on a floor built from the office's floor plan.
    World units: x right along the plan, y down it, z up. iso() projects into a logical frame; the
    camera scales and moves that frame to follow you. */
+/* ---------- Analytics: game moments go to Google Tag Manager's dataLayer, which sends them on to GA.
+   On plumhq.com the GTM container loads; elsewhere the pushes just sit in the array and go nowhere. ---------- */
+window.dataLayer = window.dataLayer || [];
+function track(event, params) { try { window.dataLayer.push(Object.assign({ event: "office_" + event }, params || {})); } catch (e) {} }
+
 const $ = id => document.getElementById(id);
 const K = 0.9, WH = 56;
 const OX = 987 * K + 40, OY = WH * K + 40;
@@ -4116,6 +4121,7 @@ try { FOUND = new Set(JSON.parse(localStorage.getItem("plum-office-eggs") || "[]
 function foundEgg(e) {
   if (FOUND.has(e.id)) return;
   FOUND.add(e.id);
+  track("egg_found", { egg_id: e.id, eggs_found: FOUND.size });
   try { localStorage.setItem("plum-office-eggs", JSON.stringify([...FOUND])); } catch (err) {}
   syncEggs();
   celebrate(e.pos || [e.stand[0], e.stand[1], 30], 60);
@@ -5858,6 +5864,7 @@ function advance(q, late, quiet) {
 }
 function finishQuest(q, late) {
   const st = QS.q[q.id]; st.done = true; delete st.t0;
+  track("quest_complete", { quest_id: q.id });
   let reward = q.reward;
   if (q.timer && !late) reward = "Speedy runner badge";
   if (reward) bagAdd(reward);
@@ -5872,6 +5879,7 @@ function finishQuest(q, late) {
 }
 function acceptQuest(q) {
   QS.q[q.id] = { step: 0 };
+  track("quest_start", { quest_id: q.id });
   if (q.timer) QS.q[q.id].t0 = performance.now();
   if (q.give) bagAdd(q.give);
   QS.track = q.id;
@@ -5884,6 +5892,7 @@ const MAP_NEXT = { q: null };
 function metLeader(m) {
   const f = firstOf(m); if (!f || QS.met.has(f)) return;
   QS.met.add(f);
+  track("leader_met", { leader: f, leaders_met: QS.met.size });
   saveQS(); syncQuests();
 }
 // using a thing: pick up what a quest needs from it, or just have a look
@@ -6045,6 +6054,7 @@ const GOSSIP = [
 function giveOrn(o) {
   if (QS.orn.has(o.id)) return;
   QS.orn.add(o.id);
+  track("ornament_added", { ornament_id: o.id, ornaments: QS.orn.size });
   const m = leaderBy(o.who);
   celebrate(m ? [m.x, m.y, 40] : [ME.x, ME.y, 34], 70);
   toast(`🎄 New ornament: ${o.name}. Hang it on the tree at reception!`);
@@ -7260,8 +7270,8 @@ $("resetBtn").onclick = () => {
     <div class="row"><button class="btn" type="button" data-k="no">Keep playing</button><button class="btn danger" type="button" data-k="yes">Restart</button></div>`);
   m.querySelector('[data-k="no"]').onclick = closeModal;
   m.querySelector('[data-k="yes"]').onclick = () => {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-visitor" && k !== "plum-office-name") localStorage.removeItem(k); } catch (e) {}
-    location.reload();
+    track("restart", { progress_pct: progress().pct }); try { for (const k of Object.keys(localStorage)) if (k.startsWith("plum-office-") && k !== "plum-office-visitor" && k !== "plum-office-name") localStorage.removeItem(k); } catch (e) {}
+    setTimeout(() => location.reload(), 400);   // a moment for the restart to reach analytics
   };
   m.querySelector('[data-k="no"]').focus();
 };
@@ -7274,7 +7284,7 @@ function syncProgress() {
   $("progFill").style.width = pct + "%"; $("progPct").textContent = pct + "%";
   $("progBtn").classList.toggle("done", n >= t);
   $("progBtn").title = `Your progress: ${FOUND.size} of ${EGGS.length} Easter eggs, ${QS.orn.size} of ${ORNAMENTS.length} ornaments`;
-  if (n >= t && !store("plum-office-done")) store("plum-office-done", String(playSecs()));
+  if (n >= t && !store("plum-office-done")) { store("plum-office-done", String(playSecs())); track("complete", { play_seconds: playSecs() }); }
   // the moment you reach 100%, your card pops up
   if (progShown !== null && progShown < t && n >= t) setTimeout(openShareCard, 2600);
   progShown = n;
@@ -7337,6 +7347,7 @@ function openShareCard() {
   const download = async () => { const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "plum-office-card.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   // on phones, share the card itself straight to the app; elsewhere, download it and open the post
   const shareTo = async site => {
+    track("share_card", { method: site === "x" ? "x" : "linkedin" });
     const b = await blob(), file = new File([b], "plum-office-card.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ files: [file], text: shareText(site) + (site === "x" ? " " + SHARE_URL : "") }); return; } catch (e) { if (e.name === "AbortError") return; }
@@ -7347,13 +7358,13 @@ function openShareCard() {
     window.open(url, "_blank", "noopener");
     toast("Your card is downloaded. Add it to the post, and tag Plum!");
   };
-  m.querySelector('[data-k="dl"]').onclick = download;
+  m.querySelector('[data-k="dl"]').onclick = () => { track("share_card", { method: "download" }); download(); };
   m.querySelector('[data-k="li"]').onclick = () => shareTo("li");
   m.querySelector('[data-k="x"]').onclick = () => shareTo("x");
 }
 $("progBtn").onclick = e => { e.stopPropagation(); openShareCard(); };
 window.__progReady = true; syncProgress();
-$("introGo").onclick = () => { $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
+$("introGo").onclick = () => { track("start", { returning: !!store("plum-office-seen") }); $("intro").hidden = true; $("lookHint").hidden = !lockHint(); startOnboarding(); try { localStorage.setItem("plum-office-seen", "1"); } catch (e) {} view3.focus(); };
 document.querySelectorAll("a.cta-link").forEach(a => { a.href = withUtm(a.href); });
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
 let seen = false;

@@ -73,6 +73,7 @@ const GOSSIP = [
 function giveOrn(o) {
   if (QS.orn.has(o.id)) return;
   QS.orn.add(o.id);
+  track("ornament_added", { ornament_id: o.id, ornaments: QS.orn.size });
   const m = leaderBy(o.who);
   celebrate(m ? [m.x, m.y, 40] : [ME.x, ME.y, 34], 70);
   toast(`🎄 New ornament: ${o.name}. Hang it on the tree at reception!`);
